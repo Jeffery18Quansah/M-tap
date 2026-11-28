@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <!-- Frozen sticker: the phone-back sticker turned icy, wrapped in frost, with a snowflake badge -->
+  <ellipse cx="170" cy="222" rx="96" ry="9" fill="#000" opacity=".08"/>
+  <g transform="rotate(8 176 122)">
+    <rect x="120" y="22" width="112" height="194" rx="24" fill="#151515"/>
+    <rect x="136" y="38" width="36" height="50" rx="11" fill="#2B2B2E"/>
+    <circle cx="154" cy="53" r="8" fill="#3D3D42"/>
+    <circle cx="154" cy="73" r="8" fill="#3D3D42"/>
+    <rect x="128" y="94" width="96" height="96" rx="26" fill="#EDF4FF" stroke="#3977D5" stroke-opacity=".35" stroke-width="3"/>
+    <circle cx="176" cy="142" r="32" fill="#C9DBF5"/>
+    <path d="M170 132a12 12 0 0 1 0 20M178 126a21 21 0 0 1 0 32M186 120a30 30 0 0 1 0 44" stroke="#3977D5" stroke-opacity=".55" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M138 110l14-8M138 124l26-15" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <path d="M196 178l16-9" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <circle cx="246" cy="56" r="28" fill="#3977D5"/>
+  <g stroke="#fff" stroke-width="4.5" stroke-linecap="round">
+    <path d="M246 39v34M231.3 47.5l29.4 17M231.3 64.5l29.4-17"/>
+    <path d="M240.5 42l5.5 4.5 5.5-4.5M240.5 70l5.5-4.5 5.5 4.5"/>
+  </g>
+  <path d="M70 120q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10Z" fill="#3977D5" opacity=".7"/>
+  <circle cx="92" cy="170" r="5" fill="#3977D5" opacity=".4"/>
+</svg>

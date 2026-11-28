@@ -1,0 +1,67 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+
+import { phoneFormSchema, type PhoneFormValues } from "@/schemas/auth";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import StepHeading from "@/components/step-heading";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { toGhanaE164 } from "@/lib/phone";
+
+interface PhoneStepInterface {
+  isSubmitting: boolean;
+  errorMessage?: string;
+  onSubmit: (e164: string) => void;
+}
+
+export default function PhoneStep({ isSubmitting, errorMessage, onSubmit }: PhoneStepInterface) {
+  // hooks
+  const form = useForm<PhoneFormValues>({
+    resolver: zodResolver(phoneFormSchema),
+    defaultValues: { phone: "" },
+  });
+
+  // variables
+  const fieldError = form.formState.errors.phone;
+
+  return (
+    <form
+      onSubmit={form.handleSubmit((values) => {
+        const e164 = toGhanaE164(values.phone);
+        if (e164) onSubmit(e164);
+      })}
+      className="flex flex-col gap-7"
+      noValidate
+    >
+      <StepHeading title="Welcome back" description="Sign in with your mobile money number." />
+
+      <Field data-invalid={Boolean(fieldError)}>
+        <FieldLabel htmlFor="phone">Mobile money number</FieldLabel>
+        <Input
+          id="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="024 123 4567"
+          autoFocus
+          aria-invalid={Boolean(fieldError)}
+          className="h-13 rounded-2xl bg-card px-5 text-base"
+          {...form.register("phone")}
+        />
+        <FieldError errors={[fieldError]} />
+      </Field>
+
+      {errorMessage && (
+        <p role="alert" className="text-sm text-destructive">
+          {errorMessage}
+        </p>
+      )}
+
+      <Button type="submit" size="lg" disabled={isSubmitting}>
+        {isSubmitting ? "Sending code…" : "Continue"}
+      </Button>
+    </form>
+  );
+}

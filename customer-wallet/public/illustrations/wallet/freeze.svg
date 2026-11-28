@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <!-- Frozen card: a blue card held inside a block of ice, with a snowflake badge -->
+  <ellipse cx="160" cy="218" rx="104" ry="9" fill="#000" opacity=".08"/>
+  <rect x="68" y="44" width="184" height="164" rx="30" fill="#EDF4FF" stroke="#3977D5" stroke-opacity=".3" stroke-width="3"/>
+  <path d="M90 66l24-12M88 86l46-24" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+  <g transform="rotate(-8 160 130)">
+    <rect x="98" y="92" width="124" height="80" rx="13" fill="#3977D5"/>
+    <rect x="114" y="108" width="26" height="19" rx="5" fill="#FFCC00"/>
+    <rect x="114" y="148" width="58" height="7" rx="3.5" fill="#fff" opacity=".5"/>
+  </g>
+  <path d="M206 188l18-10M196 196l30-18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="246" cy="52" r="30" fill="#3977D5"/>
+  <g stroke="#fff" stroke-width="4.5" stroke-linecap="round">
+    <path d="M246 34v36M230.4 43l31.2 18M230.4 61l31.2-18"/>
+    <path d="M240 37l6 5 6-5M240 67l6-5 6 5"/>
+  </g>
+  <path d="M52 140q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10Z" fill="#3977D5" opacity=".7"/>
+</svg>

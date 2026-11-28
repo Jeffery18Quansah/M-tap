@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none">
+  <!-- Sign-in hero (made for the dark ink panel): a yellow card tapping a phone, a receipt and a success tick -->
+  <ellipse cx="248" cy="330" rx="170" ry="14" fill="#fff" opacity=".06"/>
+  <g transform="rotate(-8 92 96)">
+    <path d="M52 40h84v104l-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8-10.5-8-10.5 8Z" fill="#fff"/>
+    <rect x="66" y="58" width="40" height="8" rx="4" fill="#151515" opacity=".85"/>
+    <rect x="66" y="78" width="56" height="7" rx="3.5" fill="#D9DEE7"/>
+    <rect x="66" y="94" width="44" height="7" rx="3.5" fill="#D9DEE7"/>
+    <rect x="66" y="112" width="56" height="9" rx="4.5" fill="#FFCC00"/>
+  </g>
+  <g transform="rotate(7 300 170)">
+    <rect x="232" y="34" width="150" height="276" rx="32" fill="#2B2B2E"/>
+    <rect x="242" y="46" width="130" height="252" rx="24" fill="#FAFAF8"/>
+    <rect x="285" y="54" width="44" height="10" rx="5" fill="#2B2B2E"/>
+    <circle cx="307" cy="146" r="42" fill="#FFF4CC"/>
+    <path d="M298 132a17 17 0 0 1 0 28M309 124a29 29 0 0 1 0 44M320 116a41 41 0 0 1 0 60" stroke="#151515" stroke-width="6" stroke-linecap="round"/>
+    <rect x="270" y="214" width="76" height="11" rx="5.5" fill="#E5E7EB"/>
+    <rect x="270" y="236" width="76" height="34" rx="17" fill="#FFCC00"/>
+  </g>
+  <g transform="rotate(-18 172 236)">
+    <rect x="86" y="186" width="176" height="110" rx="18" fill="#FFCC00"/>
+    <rect x="106" y="208" width="36" height="27" rx="7" fill="#151515" opacity=".85"/>
+    <rect x="106" y="262" width="96" height="9" rx="4.5" fill="#151515" opacity=".25"/>
+    <path d="M222 214a12 12 0 0 1 0 20M231 207a22 22 0 0 1 0 34" stroke="#151515" stroke-width="4.5" stroke-linecap="round"/>
+  </g>
+  <path d="M206 150a18 18 0 0 1 22-12M196 136a34 34 0 0 1 40-22" stroke="#FFCC00" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="404" cy="64" r="28" fill="#18C99A"/>
+  <path d="M391 64l9 9 17-18" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M418 214q0 14 14 14-14 0-14 14 0-14-14-14 14 0 14-14Z" fill="#FFCC00"/>
+  <path d="M46 216q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10Z" fill="#fff" opacity=".8"/>
+  <circle cx="190" cy="40" r="6" fill="#3977D5"/>
+</svg>

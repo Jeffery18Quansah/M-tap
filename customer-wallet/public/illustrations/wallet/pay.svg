@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none">
+  <!-- Pay hero (made for the dark ink panel): a phone tapping an M-Tap counter pod, with a success tick -->
+  <ellipse cx="238" cy="330" rx="160" ry="14" fill="#fff" opacity=".06"/>
+  <rect x="128" y="176" width="196" height="146" rx="32" fill="#2B2B2E"/>
+  <rect x="148" y="160" width="156" height="30" rx="15" fill="#FFCC00"/>
+  <rect x="158" y="206" width="136" height="54" rx="14" fill="#151515"/>
+  <rect x="174" y="222" width="62" height="11" rx="5.5" fill="#FFCC00"/>
+  <rect x="174" y="240" width="40" height="7" rx="3.5" fill="#fff" opacity=".35"/>
+  <circle cx="186" cy="290" r="9" fill="#3D3D42"/>
+  <circle cx="226" cy="290" r="9" fill="#3D3D42"/>
+  <circle cx="266" cy="290" r="9" fill="#3D3D42"/>
+  <path d="M206 128a18 18 0 0 1 24-10M194 112a36 36 0 0 1 46-20" stroke="#FFCC00" stroke-width="6" stroke-linecap="round"/>
+  <g transform="rotate(14 318 116)">
+    <rect x="262" y="18" width="114" height="196" rx="26" fill="#3D3D42"/>
+    <rect x="271" y="29" width="96" height="174" rx="19" fill="#FAFAF8"/>
+    <rect x="301" y="36" width="36" height="8" rx="4" fill="#3D3D42"/>
+    <circle cx="319" cy="92" r="26" fill="#E7F8F2"/>
+    <path d="M308 92l8 8 15-16" stroke="#18C99A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="291" y="134" width="56" height="10" rx="5" fill="#151515" opacity=".85"/>
+    <rect x="299" y="152" width="40" height="7" rx="3.5" fill="#D9DEE7"/>
+    <rect x="287" y="172" width="64" height="20" rx="10" fill="#FFCC00"/>
+  </g>
+  <circle cx="98" cy="210" r="22" fill="#fff"/>
+  <circle cx="98" cy="210" r="14" stroke="#151515" stroke-opacity=".25" stroke-width="3"/>
+  <circle cx="118" cy="236" r="16" fill="#fff"/>
+  <circle cx="118" cy="236" r="9" stroke="#151515" stroke-opacity=".25" stroke-width="3"/>
+  <path d="M410 250q0 14 14 14-14 0-14 14 0-14-14-14 14 0 14-14Z" fill="#FFCC00"/>
+  <path d="M84 96q0 10 10 10-10 0-10 10 0-10-10-10 10 0 10-10Z" fill="#fff" opacity=".8"/>
+  <circle cx="420" cy="60" r="6" fill="#18C99A"/>
+</svg>

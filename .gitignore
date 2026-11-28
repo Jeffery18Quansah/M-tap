@@ -1,0 +1,23 @@
+# Shared rules for every app in this repo.
+# Each app also has its own .gitignore inside its folder.
+
+# dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# env files (keep the example files)
+.env*
+!.env.example
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# misc
+.DS_Store
+*.pem
+npm-debug.log*
+.pnpm-debug.log*
