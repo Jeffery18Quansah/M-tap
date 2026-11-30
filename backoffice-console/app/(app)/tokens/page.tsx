@@ -1,0 +1,37 @@
+import type { Metadata } from "next";
+
+import PageContainer from "@/components/page-container";
+import PageHeader from "@/components/page-header";
+import FadeIn from "@/components/fade-in";
+
+import InventoryTiles from "./_components/inventory-tiles";
+import BatchesTable from "./_components/batches-table";
+import BatchUpload from "./_components/batch-upload";
+import TagLookup from "./_components/tag-lookup";
+
+export const metadata: Metadata = {
+  title: "Tokens",
+};
+
+// Rendered in the browser only by AuthGuard; see app/(app)/layout.tsx.
+export const instant = false;
+
+export default function TokensPage() {
+  return (
+    <PageContainer>
+      <FadeIn>
+        <PageHeader title="Tokens" description="NFC cards and stickers, from the factory batch to the customer." />
+      </FadeIn>
+      <FadeIn delay={0.03}>
+        <InventoryTiles />
+      </FadeIn>
+      <FadeIn delay={0.06} className="grid gap-6 xl:grid-cols-2 xl:items-start">
+        <TagLookup />
+        <BatchUpload />
+      </FadeIn>
+      <FadeIn delay={0.09}>
+        <BatchesTable />
+      </FadeIn>
+    </PageContainer>
+  );
+}
