@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <!-- SoftPOS: an Android phone running the M-Tap till (for light, tinted card backgrounds) -->
+  <ellipse cx="160" cy="220" rx="80" ry="9" fill="#000" opacity=".08"/>
+  <g transform="rotate(-6 160 118)">
+    <rect x="108" y="14" width="104" height="196" rx="22" fill="#151515"/>
+    <rect x="116" y="26" width="88" height="172" rx="15" fill="#fff"/>
+    <circle cx="160" cy="34" r="3.5" fill="#151515"/>
+    <rect x="128" y="50" width="64" height="44" rx="10" fill="#FFF4CC"/>
+    <rect x="138" y="62" width="34" height="8" rx="4" fill="#151515"/>
+    <rect x="138" y="76" width="22" height="6" rx="3" fill="#151515" opacity=".3"/>
+    <rect x="128" y="104" width="64" height="8" rx="4" fill="#E5E7EB"/>
+    <rect x="128" y="118" width="46" height="8" rx="4" fill="#E5E7EB"/>
+    <path d="M150 150a10 10 0 0 1 0 16M157 145a18 18 0 0 1 0 26" stroke="#151515" stroke-width="4" stroke-linecap="round"/>
+    <rect x="128" y="178" width="64" height="12" rx="6" fill="#FFCC00"/>
+  </g>
+  <path d="M226 96a20 20 0 0 1 0 34M238 86a34 34 0 0 1 0 54" stroke="#18C99A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M74 70q0 11 11 11-11 0-11 11 0-11-11-11 11 0 11-11Z" fill="#FFCC00"/>
+  <circle cx="252" cy="54" r="6" fill="#151515" opacity=".2"/>
+</svg>

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+  <!-- M-Tap counter pod (for light, tinted card backgrounds) -->
+  <ellipse cx="160" cy="214" rx="104" ry="10" fill="#000" opacity=".08"/>
+  <rect x="72" y="92" width="176" height="118" rx="30" fill="#151515"/>
+  <rect x="88" y="74" width="144" height="28" rx="14" fill="#FFCC00"/>
+  <rect x="96" y="118" width="128" height="50" rx="14" fill="#2B2B2E"/>
+  <rect x="112" y="134" width="60" height="10" rx="5" fill="#FFCC00"/>
+  <rect x="112" y="150" width="38" height="6" rx="3" fill="#fff" opacity=".35"/>
+  <circle cx="122" cy="188" r="7" fill="#3D3D42"/>
+  <circle cx="160" cy="188" r="7" fill="#3D3D42"/>
+  <circle cx="198" cy="188" r="7" fill="#3D3D42"/>
+  <path d="M146 54a18 18 0 0 1 28 0M136 42a32 32 0 0 1 48 0" stroke="#18C99A" stroke-width="5" stroke-linecap="round"/>
+  <path d="M268 64q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12Z" fill="#FFCC00"/>
+  <path d="M48 108q0 9 9 9-9 0-9 9 0-9-9-9 9 0 9-9Z" fill="#FFCC00"/>
+</svg>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360" fill="none">
+  <!-- Payout setup hero (made for the dark ink panel): money flowing from the counter
+       to a mobile money wallet and a bank, with a success tick -->
+  <ellipse cx="240" cy="330" rx="190" ry="14" fill="#fff" opacity=".06"/>
+  <!-- pod on the left -->
+  <rect x="44" y="194" width="118" height="92" rx="24" fill="#2B2B2E"/>
+  <rect x="58" y="180" width="90" height="22" rx="11" fill="#FFCC00"/>
+  <rect x="62" y="214" width="82" height="34" rx="10" fill="#151515"/>
+  <rect x="72" y="225" width="40" height="8" rx="4" fill="#FFCC00"/>
+  <!-- flowing coins -->
+  <path d="M170 220c40-60 90-80 140-60" stroke="#FFCC00" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <path d="M170 240c50 10 100 20 150 50" stroke="#FFCC00" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
+  <circle cx="222" cy="176" r="15" fill="#fff"/>
+  <circle cx="222" cy="176" r="8" stroke="#151515" stroke-opacity=".25" stroke-width="3"/>
+  <circle cx="246" cy="262" r="13" fill="#fff"/>
+  <circle cx="246" cy="262" r="7" stroke="#151515" stroke-opacity=".25" stroke-width="2.5"/>
+  <!-- phone with MoMo wallet, top right -->
+  <g transform="rotate(8 360 120)">
+    <rect x="316" y="44" width="92" height="160" rx="20" fill="#3D3D42"/>
+    <rect x="324" y="54" width="76" height="140" rx="14" fill="#FAFAF8"/>
+    <rect x="336" y="72" width="52" height="36" rx="8" fill="#151515"/>
+    <rect x="336" y="72" width="52" height="10" rx="5" fill="#FFCC00"/>
+    <circle cx="378" cy="96" r="4" fill="#FFCC00"/>
+    <rect x="336" y="120" width="52" height="8" rx="4" fill="#151515" opacity=".85"/>
+    <rect x="336" y="134" width="34" height="6" rx="3" fill="#D9DEE7"/>
+    <rect x="336" y="166" width="52" height="14" rx="7" fill="#18C99A"/>
+  </g>
+  <!-- bank, bottom right -->
+  <path d="M322 258l52-26 52 26Z" fill="#fff"/>
+  <rect x="326" y="260" width="96" height="8" rx="2" fill="#fff"/>
+  <rect x="334" y="272" width="10" height="34" rx="3" fill="#D9DEE7"/>
+  <rect x="358" y="272" width="10" height="34" rx="3" fill="#D9DEE7"/>
+  <rect x="382" y="272" width="10" height="34" rx="3" fill="#D9DEE7"/>
+  <rect x="406" y="272" width="10" height="34" rx="3" fill="#D9DEE7"/>
+  <rect x="322" y="308" width="104" height="10" rx="3" fill="#fff"/>
+  <!-- tick -->
+  <circle cx="432" cy="58" r="22" fill="#18C99A"/>
+  <path d="M422 58l7 7 13-14" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M90 92q0 12 12 12-12 0-12 12 0-12-12-12 12 0 12-12Z" fill="#FFCC00"/>
+  <circle cx="190" cy="70" r="6" fill="#18C99A"/>
+</svg>

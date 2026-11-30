@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * M-Tap brand palette (see landing/M-TAP-DESIGN-SYSTEM.md), mapped onto shadcn tokens.
+ * Yellow is the primary action colour; ink text sits on top of it.
+ * Fonts: Bricolage Grotesque for headings, Poppins for body text.
+ */
+
+@theme inline {
+  --font-sans: var(--font-poppins), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-bricolage), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* M-Tap status colours (token badges, settlement states) */
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-brand-mint: var(--brand-mint);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  --background: #fafaf8;
+  --foreground: #151515;
+  --card: #ffffff;
+  --card-foreground: #151515;
+  --popover: #ffffff;
+  --popover-foreground: #151515;
+  --primary: #ffcc00;
+  --primary-foreground: #000000;
+  --secondary: #f5f5f3;
+  --secondary-foreground: #151515;
+  --muted: #f5f5f3;
+  --muted-foreground: #737e8f;
+  --accent: #fff4cc;
+  --accent-foreground: #151515;
+  --destructive: #d94b4b;
+  --destructive-soft: #fff0f0;
+  --border: #d9dee7;
+  --input: #d9dee7;
+  --ring: #151515;
+
+  --success: #159b72;
+  --success-soft: #e7f8f2;
+  --warning: #d98a16;
+  --warning-soft: #fff5e3;
+  --info: #3977d5;
+  --info-soft: #edf4ff;
+  --brand-mint: #18c99a;
+
+  --chart-1: #ffcc00;
+  --chart-2: #18c99a;
+  --chart-3: #3977d5;
+  --chart-4: #d98a16;
+  --chart-5: #151515;
+
+  /* Dark ink sidebar in both themes, with yellow for the active item */
+  --sidebar: #151515;
+  --sidebar-foreground: #b9bec8;
+  --sidebar-primary: #ffcc00;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: rgb(255 255 255 / 8%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #ffcc00;
+}
+
+.dark {
+  --background: #0b0b0c;
+  --foreground: #f5f5f3;
+  --card: #161618;
+  --card-foreground: #f5f5f3;
+  --popover: #161618;
+  --popover-foreground: #f5f5f3;
+  --primary: #ffcc00;
+  --primary-foreground: #000000;
+  --secondary: #232326;
+  --secondary-foreground: #f5f5f3;
+  --muted: #232326;
+  --muted-foreground: #a1a9b6;
+  --accent: #2b2510;
+  --accent-foreground: #fff4cc;
+  --destructive: #ef6b6b;
+  --destructive-soft: #341a1a;
+  --border: rgb(255 255 255 / 10%);
+  --input: rgb(255 255 255 / 15%);
+  --ring: #ffcc00;
+
+  --success: #2bd4a4;
+  --success-soft: #0f2a22;
+  --warning: #f0a83a;
+  --warning-soft: #2e2210;
+  --info: #6b9ff0;
+  --info-soft: #14223a;
+  --brand-mint: #18c99a;
+
+  --chart-1: #ffcc00;
+  --chart-2: #18c99a;
+  --chart-3: #6b9ff0;
+  --chart-4: #f0a83a;
+  --chart-5: #f5f5f3;
+
+  --sidebar: #000000;
+  --sidebar-foreground: #a1a9b6;
+  --sidebar-primary: #ffcc00;
+  --sidebar-primary-foreground: #000000;
+  --sidebar-accent: rgb(255 255 255 / 8%);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: rgb(255 255 255 / 8%);
+  --sidebar-ring: #ffcc00;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-heading;
+  }
+}

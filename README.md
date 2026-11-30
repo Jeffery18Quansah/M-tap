@@ -6,9 +6,9 @@ independent Next.js app with its own dependencies.
 | Folder | App | Status |
 |---|---|---|
 | `landing/` | Marketing site + `/activate` tag activation flow (npm) | Existing |
-| `customer-wallet/` | Customer Wallet PWA — `app.mtap.gh` (pnpm) | Built (some endpoints mocked) |
+| `customer-wallet/` | Customer Wallet PWA — `app.mtap.gh` (pnpm, port 3000) | Built (some endpoints mocked) |
+| `merchant-dashboard/` | Merchant Counter Dashboard — `merchant.mtap.gh` (pnpm, port 3001) | Built (endpoints mocked, Paystack payouts are placeholders) |
 
-Planned: Merchant Counter Dashboard (`merchant.mtap.gh`) and Backoffice
-Console (`ops.mtap.gh`).
+Planned: Backoffice Console (`ops.mtap.gh`).
 
 Run an app from its own folder, e.g. `cd customer-wallet; pnpm dev`.
