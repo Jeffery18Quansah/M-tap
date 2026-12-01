@@ -1,17 +1,13 @@
-# M-Tap SVG illustration pack
+# M-Tap illustrations
 
-Eight standalone editable SVGs:
-- 01 Tap to pay — hero visual and payment explanation
-- 02 Instant settlement — merchant payout benefit
-- 03 Secure transactions — security / PIN authorization
-- 04 Easy activation — tag setup and onboarding
-- 05 Financial overview — settlement and transaction dashboard
-- 06 Merchant empowerment — merchant benefits section
-- 07 Seamless connectivity — technology / integration section
-- 08 Payment success — confirmation and success states
+Images used by the `/activate` flow (`components/activation/activation-illustration.tsx`):
 
-`mtap-website-placement.svg` is an editable page-placement concept showing the recommended locations.
+- `m-tap-phone-interaction-no-chat-bubble` (.svg and .webp)
+- `provider-neutral-momo-input.webp`
+- `03-secure-transactions.svg`
+- `m-tap-completion-illustration.webp`
 
-Palette: `#FFCC00` yellow, `#000000` black, `#FFFFFF` white, with restrained charcoal/slate supporting tones.
+The `.svg` files next to a `.webp` are the editable originals of those images.
 
-Next.js: put the files in `public/illustrations/` and use `<Image src="/illustrations/01-tap-to-pay.svg" alt="Tap to pay" width={800} height={600} />`.
+The landing page illustrations are not image files: they are drawn in code in
+`components/illustrations/` so they can be animated.

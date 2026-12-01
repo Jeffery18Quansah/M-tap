@@ -1,0 +1,71 @@
+import Link from "next/link";
+
+import { MtapLogo } from "@/components/brand/mtap-logo";
+import { appLinks } from "@/lib/app-links";
+
+// Internal links use Link; the Wallet and Merchant Dashboard are separate sites, so they use <a>.
+const columns = [
+  {
+    title: "Product",
+    links: [
+      { label: "How it works", href: "#how-it-works", isExternal: false },
+      { label: "Security", href: "#security", isExternal: false },
+      { label: "For business", href: "#for-business", isExternal: false },
+      { label: "FAQ", href: "#faq", isExternal: false },
+    ],
+  },
+  {
+    title: "Apps",
+    links: [
+      { label: "Activate a tag", href: appLinks.activate, isExternal: false },
+      { label: "M-Tap Wallet", href: appLinks.wallet, isExternal: true },
+      { label: "Merchant dashboard", href: appLinks.merchant, isExternal: true },
+    ],
+  },
+  {
+    title: "Contact",
+    links: [{ label: "Call us: 054 600 7121", href: appLinks.contactPhone, isExternal: true }],
+  },
+];
+
+export function SiteFooter() {
+  return (
+    <footer className="border-t border-neutral-100 bg-white">
+      <div className="mx-auto grid max-w-[1200px] gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.2fr_2fr]">
+        <div>
+          <MtapLogo height={32} />
+          <p className="mt-4 max-w-[260px] text-sm leading-6 text-neutral-500">
+            One small tap. A simpler way to pay. Built in Ghana by Boron Labs.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+          {columns.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <p className="text-sm font-semibold text-black">{column.title}</p>
+              <ul className="mt-4 flex flex-col gap-3">
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    {link.isExternal ? (
+                      <a href={link.href} className="text-sm text-neutral-600 transition-colors hover:text-black">
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link href={link.href} className="text-sm text-neutral-600 transition-colors hover:text-black">
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+      </div>
+      <div className="border-t border-neutral-100">
+        <p className="mx-auto max-w-[1200px] px-5 py-6 text-xs text-neutral-500 sm:px-8">
+          © {new Date().getFullYear()} Boron Labs Technologies Ltd. All rights reserved.
+        </p>
+      </div>
+    </footer>
+  );
+}

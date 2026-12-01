@@ -15,7 +15,8 @@ export const MtapLogo: React.FC<MtapLogoProps> = ({
   asLink = true,
   href = "/",
 }) => {
-  const width = Math.round(height * 4);
+  // The transparent logo from the Wallet (1154 x 318), so it sits cleanly on any background.
+  const width = Math.round((height * 1154) / 318);
 
   const imageElement = (
     <div
@@ -23,12 +24,12 @@ export const MtapLogo: React.FC<MtapLogoProps> = ({
       style={{ height, width }}
     >
       <Image
-        src="/brand/Minimal%20M-Tap%20Yellow%20Ribbon%20Logo.png"
+        src="/brand/mtap-logo.png"
         alt="M-TAP"
         width={width}
         height={height}
         priority
-        className="h-full w-full object-cover"
+        className="h-full w-full object-contain"
       />
     </div>
   );

@@ -5,7 +5,7 @@ independent Next.js app with its own dependencies.
 
 | Folder | App | Status |
 |---|---|---|
-| `landing/` | Marketing site + `/activate` tag activation flow (npm) | Existing |
+| `landing/` | Marketing site + `/activate` tag activation flow (npm, port 3003) | Built (links to the Wallet and Merchant Dashboard) |
 | `customer-wallet/` | Customer Wallet PWA — `app.mtap.gh` (pnpm, port 3000) | Built (some endpoints mocked) |
 | `merchant-dashboard/` | Merchant Counter Dashboard — `merchant.mtap.gh` (pnpm, port 3001) | Built (endpoints mocked, Paystack payouts are placeholders) |
 | `backoffice-console/` | Backoffice Console — `ops.mtap.gh` (pnpm, port 3002) | Built (endpoints and staff login mocked) |

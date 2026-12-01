@@ -125,100 +125,6 @@ html {
   scroll-behavior: smooth;
 }
 
-@keyframes marketing-hero-enter {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.marketing-hero-copy {
-  animation: marketing-hero-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-
-.marketing-hero-art {
-  animation: marketing-hero-enter 750ms cubic-bezier(0.2, 0.7, 0.2, 1) 100ms both;
-}
-
-@keyframes marketing-scroll-reveal {
-  from {
-    opacity: 0.45;
-    transform: translateY(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@supports (animation-timeline: view()) {
-  .marketing-scroll-reveal {
-    animation: marketing-scroll-reveal linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 35%;
-  }
-}
-
-.marketing-reveal-card {
-  transition:
-    transform 220ms ease,
-    box-shadow 220ms ease,
-    border-color 220ms ease;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .marketing-reveal-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.08);
-  }
-}
-
-@keyframes marketing-callout-float {
-  0%, 78%, 100% {
-    transform: translateY(0);
-  }
-
-  83% {
-    transform: translateY(-5px);
-  }
-
-  88% {
-    transform: translateY(0);
-  }
-
-  93% {
-    transform: translateY(-2px);
-  }
-}
-
-.marketing-flow-callout {
-  animation: marketing-callout-float 5.4s ease-in-out 1s infinite;
-}
-
-@keyframes marketing-callout-check {
-  0%, 80%, 100% {
-    transform: scale(1);
-  }
-
-  85% {
-    transform: scale(1.2) rotate(-8deg);
-  }
-
-  90% {
-    transform: scale(1) rotate(0);
-  }
-}
-
-.marketing-flow-check {
-  animation: marketing-callout-check 5.4s ease-in-out 1s infinite;
-}
-
 @keyframes activation-stage-enter {
   from {
     opacity: 0;
@@ -307,21 +213,5 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-
-  .marketing-hero-copy,
-  .marketing-hero-art {
-    animation: none;
-  }
-
-  .marketing-scroll-reveal {
-    animation: none !important;
-    opacity: 1;
-    transform: none;
-  }
-
-  .marketing-flow-callout,
-  .marketing-flow-check {
-    animation: none;
   }
 }
