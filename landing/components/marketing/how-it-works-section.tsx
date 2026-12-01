@@ -21,8 +21,8 @@ const steps: Step[] = [
   },
   {
     title: "Link your MoMo number",
-    body: "Scan the QR code on the packaging, or ask the cashier at an M-Tap counter. Type your mobile money number and confirm the 6-digit code we text you.",
-    Scene: StepLinkScene,
+    body: "Scan the QR code on the packaging, then choose your mobile money number and network. Approve a one-off GH₵ 1.00 linking fee with your PIN and the tag is yours. The fee isn't refunded.",
+    Scene: StepLinkFeeScene,
   },
   {
     title: "Tap and approve",
@@ -30,6 +30,11 @@ const steps: Step[] = [
     Scene: StepTapScene,
   },
 ];
+
+// Step 2 shows the GH₵ 1.00 prompt rather than the SMS code.
+function StepLinkFeeScene({ className }: { className?: string }) {
+  return <StepLinkScene className={className} variant="fee" />;
+}
 
 interface StepItemInterface {
   step: Step;

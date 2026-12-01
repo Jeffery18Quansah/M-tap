@@ -1,38 +1,37 @@
 "use client";
 
-import { useEffect } from "react";
 import { AlertCircle, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
 
-export default function Error({
-  error,
-  reset,
-}: {
+interface ActivateErrorInterface {
   error: Error & { digest?: string };
   reset: () => void;
-}) {
+}
+
+export default function ActivateError({ error, reset }: ActivateErrorInterface) {
+  // effect
+  // Keeps the details in the browser console for debugging; the customer sees a plain message.
   useEffect(() => {
     console.error("Activation route error:", error);
   }, [error]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-page p-6">
-      <div className="w-full max-w-md bg-white p-8 rounded-[18px] border border-neutral-200 shadow-card text-center">
-        <div className="w-14 h-14 rounded-full bg-state-danger-soft text-state-danger flex items-center justify-center mx-auto mb-4">
-          <AlertCircle className="w-8 h-8" />
-        </div>
-        <h2 className="text-xl font-bold text-brand-ink mb-2">
-          Unable to load activation
-        </h2>
-        <p className="text-sm text-neutral-600 mb-6 leading-relaxed">
-          An unexpected error occurred while initializing the activation session.
-        </p>
-        <Button variant="primary" fullWidth onClick={() => reset()}>
-          <RotateCcw className="w-4 h-4" />
-          <span>Reload session</span>
-        </Button>
+    <div className="flex min-h-screen items-center justify-center bg-white p-6">
+      <div className="w-full max-w-md text-center">
+        <span className="mx-auto mb-5 flex size-14 items-center justify-center rounded-2xl bg-state-danger-soft text-state-danger">
+          <AlertCircle className="size-7" aria-hidden="true" />
+        </span>
+        <h1 className="text-2xl font-semibold text-black">Something went wrong</h1>
+        <p className="mt-2 text-sm leading-6 text-neutral-600">This page didn&apos;t load properly. Please try again.</p>
+        <button
+          type="button"
+          onClick={() => reset()}
+          className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-black px-7 text-sm font-semibold text-white hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
+        >
+          <RotateCcw className="size-4" aria-hidden="true" />
+          Try again
+        </button>
       </div>
     </div>
   );
 }
-

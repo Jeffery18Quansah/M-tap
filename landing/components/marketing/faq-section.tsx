@@ -25,7 +25,12 @@ const questions = [
   {
     question: "How do I activate my tag?",
     answer:
-      "Scan the QR code on the packaging, or ask the cashier at an M-Tap counter. Enter your mobile money number and confirm the 6-digit code we send by SMS.",
+      "Scan the QR code on the packaging, or go to Activate on this site. Choose your mobile money number and network, type the code Paystack texts you, then approve a GH₵ 1.00 linking fee with your PIN.",
+  },
+  {
+    question: "Why does linking cost GH₵ 1.00?",
+    answer:
+      "Paying a small amount from your number is how we know the number is really yours, and that it can receive MoMo prompts when you tap. It's a one-off fee for each tag and it isn't refunded.",
   },
   {
     question: "I run a shop. How do I start taking M-Tap?",

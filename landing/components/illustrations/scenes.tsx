@@ -76,9 +76,23 @@ export function StepStickScene({ className }: { className?: string }) {
   );
 }
 
-export function StepLinkScene({ className }: { className?: string }) {
+interface StepLinkSceneInterface {
+  className?: string;
+  // "code": Paystack's SMS code. "fee": the GH₵ 1.00 MoMo prompt that links the tag.
+  variant?: "code" | "fee";
+}
+
+export function StepLinkScene({ className, variant = "code" }: StepLinkSceneInterface) {
   return (
-    <Scene viewBox="0 0 400 300" label="A customer receives a 6-digit code by SMS to link their number." className={className}>
+    <Scene
+      viewBox="0 0 400 300"
+      label={
+        variant === "code"
+          ? "A customer receives a 6-digit code by SMS from Paystack."
+          : "A customer approves a GH₵ 1.00 mobile money prompt with their PIN."
+      }
+      className={className}
+    >
       <circle cx="170" cy="170" r="120" fill={palette.creamDeep} />
 
       <Person
@@ -99,19 +113,35 @@ export function StepLinkScene({ className }: { className?: string }) {
         </Phone>
       </Person>
 
-      {/* the SMS */}
+      {/* the SMS, or the MoMo prompt */}
       <CardShadow x={222} y={50} width={160} height={100} rx={20} />
       <rect x="222" y="50" width="160" height="100" rx="20" fill={palette.white} />
       <path d="M236 140L214 170L262 148Z" fill={palette.white} />
-      <text x="242" y="80" fontSize="13" fontWeight="700" fill={palette.ink} fontFamily="inherit">
-        M-Tap
-      </text>
-      <text x="242" y="100" fontSize="12" fill={palette.inkMuted} fontFamily="inherit">
-        Your code is
-      </text>
-      <text x="242" y="132" fontSize="26" fontWeight="700" letterSpacing="3" fill={palette.ink} fontFamily="inherit">
-        482 190
-      </text>
+      {variant === "code" ? (
+        <>
+          <text x="242" y="80" fontSize="13" fontWeight="700" fill={palette.ink} fontFamily="inherit">
+            Paystack
+          </text>
+          <text x="242" y="100" fontSize="12" fill={palette.inkMuted} fontFamily="inherit">
+            Your code is
+          </text>
+          <text x="242" y="132" fontSize="26" fontWeight="700" letterSpacing="3" fill={palette.ink} fontFamily="inherit">
+            482 190
+          </text>
+        </>
+      ) : (
+        <>
+          <text x="242" y="80" fontSize="12" fill={palette.inkMuted} fontFamily="inherit">
+            Pay M-Tap
+          </text>
+          <text x="242" y="106" fontSize="24" fontWeight="700" fill={palette.ink} fontFamily="inherit">
+            GH₵ 1.00
+          </text>
+          {[0, 1, 2, 3].map((dot) => (
+            <circle key={dot} cx={248 + dot * 18} cy={128} r={6} fill={palette.ink} />
+          ))}
+        </>
+      )}
 
       <Sparkle x={360} y={190} size={12} />
       <Sparkle x={62} y={92} size={9} fill={palette.mint} />

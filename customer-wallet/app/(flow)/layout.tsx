@@ -1,9 +1,5 @@
-import AuthGuard from "@/components/auth-guard";
-
-// Full-screen flows (add a card, pay) that need a signed-in customer but not the app sidebar.
-// AuthGuard renders in the browser only, so opt out of Next.js's dev-only instant-navigation check.
-export const instant = false;
-
+// Full-screen flows (link a tag, pay) without the app sidebar. Linking works signed out too
+// (that's how first-time customers get in), so sign-in is checked per page instead of here.
 export default function FlowLayout({ children }: LayoutProps<"/">) {
-  return <AuthGuard>{children}</AuthGuard>;
+  return children;
 }

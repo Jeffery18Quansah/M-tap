@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 import { useRequestLoginOtp, useSession, useVerifyLoginOtp } from "@/hooks";
 import FullScreenLoader from "@/components/full-screen-loader";
@@ -10,15 +11,18 @@ import FlowShell from "@/components/flow-shell";
 import Logo from "@/components/logo";
 import OtpForm from "@/components/otp-form";
 import { getErrorMessage } from "@/lib/api-error";
-import { DEMO_LOGIN_CODE } from "@/lib/mock-api";
+import { DEMO_LOGIN_CODE, DEMO_NEW_CUSTOMER_HINT } from "@/lib/mock-api";
 import { maskPhone } from "@/lib/phone";
 import { routes } from "@/routes";
 
 import PhoneStep from "./phone-step";
+import NoTagStep from "./no-tag-step";
 
 export default function LoginFlow() {
   // state
   const [phone, setPhone] = useState<string | null>(null);
+  // A number with no tag linked can't sign in; it's sent to link a tag instead.
+  const [unlinkedPhone, setUnlinkedPhone] = useState<string | null>(null);
 
   // hooks
   const { data: session, isPending: isSessionPending } = useSession();
@@ -41,7 +45,9 @@ export default function LoginFlow() {
 
   // functions
   const handlePhoneSubmit = (e164: string) => {
-    requestOtp.mutate(undefined, { onSuccess: () => setPhone(e164) });
+    requestOtp.mutate(e164, {
+      onSuccess: (check) => (check.has_linked_tag ? setPhone(e164) : setUnlinkedPhone(e164)),
+    });
   };
 
   const handleCodeSubmit = (code: string) => {
@@ -51,7 +57,9 @@ export default function LoginFlow() {
 
   const handleChangeNumber = () => {
     verifyOtp.reset();
+    requestOtp.reset();
     setPhone(null);
+    setUnlinkedPhone(null);
   };
 
   if (isSessionPending || session) {
@@ -71,8 +79,10 @@ export default function LoginFlow() {
       <Logo className="h-9 lg:hidden" />
 
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
-        <StepTransition stepKey={phone ? "otp" : "phone"}>
-          {phone ? (
+        <StepTransition stepKey={phone ? "otp" : unlinkedPhone ? "no-tag" : "phone"}>
+          {unlinkedPhone ? (
+            <NoTagStep phone={unlinkedPhone} onChangeNumber={handleChangeNumber} />
+          ) : phone ? (
             <div className="flex flex-col gap-4">
               <OtpForm
                 destination={maskPhone(phone)}
@@ -85,7 +95,7 @@ export default function LoginFlow() {
                   </p>
                 }
                 onSubmit={handleCodeSubmit}
-                onResend={() => requestOtp.mutate()}
+                onResend={() => requestOtp.mutate(phone)}
               />
               <button
                 type="button"
@@ -96,11 +106,22 @@ export default function LoginFlow() {
               </button>
             </div>
           ) : (
-            <PhoneStep
-              isSubmitting={requestOtp.isPending}
-              errorMessage={requestOtp.error ? getErrorMessage(requestOtp.error, "We couldn't send a code.") : undefined}
-              onSubmit={handlePhoneSubmit}
-            />
+            <div className="flex flex-col gap-6">
+              <PhoneStep
+                isSubmitting={requestOtp.isPending}
+                errorMessage={requestOtp.error ? getErrorMessage(requestOtp.error, "We couldn't send a code.") : undefined}
+                onSubmit={handlePhoneSubmit}
+              />
+              <p className="text-center text-sm text-muted-foreground">
+                New to M-Tap?{" "}
+                <Link href={routes.activate} className="font-semibold text-foreground underline-offset-4 hover:underline">
+                  Link your tag
+                </Link>
+              </p>
+              <p className="text-center text-xs text-muted-foreground">
+                Demo mode: {DEMO_NEW_CUSTOMER_HINT} have no tag yet, so they show the linking route.
+              </p>
+            </div>
           )}
         </StepTransition>
       </div>

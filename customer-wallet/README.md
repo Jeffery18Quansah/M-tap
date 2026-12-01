@@ -27,12 +27,12 @@ Open http://localhost:3000.
 
 | Route | What it does |
 |---|---|
-| `/login` | Mobile money number, then a 6-digit code |
+| `/login` | Mobile money number, then a 6-digit code. A number with no tag linked is sent to `/activate` first |
 | `/` | Spent today vs daily limit, your cards, recent activity, controls panel |
 | `/cards` | All cards with Freeze/Unfreeze and Revoke (`/cards?uid=…` opens one directly) |
 | `/activity` | Full payment history, grouped by day, with "Load more" |
 | `/account` | Number, daily limit, light/dark/system, sign out |
-| `/activate` | Add a card: scan QR, tap (NFC) or type the code, then confirm by SMS |
+| `/activate` | Link a tag (signed out for a first tag, signed in to add more): find the tag, choose number and network, pay the one-off GH₵ 1.00 fee |
 | `/pay?tx=…` | Reverse Tap checkout: review, approve with MoMo PIN, result |
 
 ## Live vs mock endpoints
@@ -41,8 +41,7 @@ The backend's API docs (`/docs` on the API) only list three customer endpoints s
 
 | Feature | Status |
 |---|---|
-| Add a card: send code (`POST /tags/initiate-pairing`) | **Live**: sends a real SMS |
-| Add a card: verify code (`POST /tags/verify-otp`) | **Live**: activates the real tag |
+| Link a tag: GH₵ 1.00 Paystack check (start, Paystack code, approval status) | **Mock** (`services/linking.ts`); no endpoints yet |
 | Revoke (`POST /tags/revoke`) | Endpoint exists, but goes through the mock for now (it's permanent) |
 | Login, card list, freeze, spend limit, activity, Reverse Tap | **Mock** (`lib/mock-api.ts`) |
 
@@ -52,7 +51,10 @@ Mock data lives in memory, so it resets when the page reloads (the mock sign-in 
 ### Demo tips
 
 - Sign in with any Ghana number and the code `123456`.
-- **Add a card sends a real SMS** to the number you signed in with, so use your own.
+- Numbers ending in 5 have no tag yet, so sign-in sends them to link one. Linking signs them in.
+- Linking: Paystack code `123456` works; `000000` = declined, `111111` = not enough balance, `999999` = no answer.
+  Tag `04B89DE1207191` is already linked to someone else; `04EE55AA112233` is revoked.
+- Linking costs a one-off, non-refundable GH₵ 1.00 (mocked: nothing is charged).
 - `/pay?tx=anything` approves after about 5 seconds; `/pay?tx=demo-decline-1` is declined.
 
 ## How API calls work
@@ -82,7 +84,7 @@ there are no CORS issues.
 
 ## Money rule
 
-All amounts from the backend are integer **pesewas** (`2500` = `GH¢ 25.00`).
+All amounts from the backend are integer **pesewas** (`2500` = `GH₵ 25.00`).
 Format them for display only; never do floating-point maths on money.
 
 ## Checks

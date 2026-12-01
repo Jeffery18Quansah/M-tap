@@ -3,14 +3,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { FreezeTokenPayload, TokenModel } from "@/models/token";
 
 import {
-  initiatePairingService,
   setTokenFrozenService,
-  verifyPairingService,
   revokeTokenService,
   getTokensService,
 } from "@/services/tags";
 
-const tokensQueryKey = ["tokens"];
+export const tokensQueryKey = ["tokens"];
 
 export const useTokens = () => useQuery({ queryKey: tokensQueryKey, queryFn: getTokensService });
 
@@ -36,17 +34,6 @@ export const useSetTokenFrozen = () => {
       queryClient.setQueryData(tokensQueryKey, context?.previous);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: tokensQueryKey }),
-  });
-};
-
-export const useInitiatePairing = () => useMutation({ mutationFn: initiatePairingService });
-
-export const useVerifyPairing = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: verifyPairingService,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: tokensQueryKey }),
   });
 };
 

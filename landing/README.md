@@ -17,11 +17,23 @@ Merchant Dashboard on 3001 and the Backoffice on 3002).
 ## Routes
 
 - `/` — M-Tap product landing page (light mode only). It links out to the Customer Wallet and the Merchant Dashboard, which are separate sites.
-- `/activate` — guided test-tag activation flow. It uses `04A38CF2196880` unless a `uid` query parameter supplies another 14-character hexadecimal UID.
+- `/activate` — link a tag to a mobile money number (the quick activation, no sign-in). Opening it
+  from the packaging QR code (`?uid=04A38CF2196880`) fills in the tag.
 
-The activation flow calls `/api/v1/tags/initiate-pairing` and
-`/api/v1/tags/verify-otp`. Requesting a code sends a real SMS through the
-backend. Set `MTAP_API_BASE_URL` to override the default hosted backend URL.
+### Linking a tag: the GH₵ 1.00 check (mocked)
+
+Linking proves the number belongs to the customer with a one-off, **non-refundable GH₵ 1.00**
+Paystack mobile money charge: choose number and network, agree to the fee, type the code Paystack
+texts, then approve the GH₵ 1.00 USSD prompt with your PIN. The tag is linked when the payment succeeds.
+
+The backend endpoints don't exist yet, so `/activate` uses `lib/linking-mock.ts`. Swap each mock
+function for a real call when the endpoints ship.
+
+Demo: Paystack code `123456` links the tag; `000000` = declined, `111111` = not enough balance,
+`999999` = no answer. Tag `04B89DE1207191` is already linked to someone else. Mock data resets on reload.
+
+Network logos are in `public/networks/` (MTN from Wikimedia Commons; Telecel and AT from their own
+websites). Swap in official files from each network's brand kit before launch.
 
 ## Checks
 

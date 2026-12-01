@@ -56,7 +56,7 @@ export default function LimitForm({ currentLimit, onDone }: LimitFormInterface) 
           Daily limit in cedis
         </FieldLabel>
         <div className="flex h-16 items-center gap-2 rounded-2xl border bg-card px-5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 has-aria-invalid:border-destructive">
-          <span className="font-heading text-2xl font-bold text-muted-foreground">GH¢</span>
+          <span className="font-heading text-2xl font-bold text-muted-foreground">GH₵</span>
           <input
             id="daily-limit"
             inputMode="decimal"

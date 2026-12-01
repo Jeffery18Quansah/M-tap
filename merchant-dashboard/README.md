@@ -85,7 +85,7 @@ there are no CORS issues.
 
 ## Money rule
 
-All amounts from the backend are integer **pesewas** (`2500` = `GH¢ 25.00`).
+All amounts from the backend are integer **pesewas** (`2500` = `GH₵ 25.00`).
 Format them for display only; never do floating-point maths on money.
 
 ## Checks

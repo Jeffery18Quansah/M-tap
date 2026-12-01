@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { cedisTextToPesewas } from "@/lib/money";
 
-// Assumed bounds until the backend confirms them: GH¢ 1.00 to GH¢ 5,000.00.
+// Assumed bounds until the backend confirms them: GH₵ 1.00 to GH₵ 5,000.00.
 const MIN_DAILY_LIMIT_PESEWAS = 100;
 const MAX_DAILY_LIMIT_PESEWAS = 500_000;
 
@@ -15,7 +15,7 @@ export const dailyLimitFormSchema = z.object({
       const pesewas = cedisTextToPesewas(value) ?? 0;
 
       return pesewas >= MIN_DAILY_LIMIT_PESEWAS && pesewas <= MAX_DAILY_LIMIT_PESEWAS;
-    }, "Choose a limit between GH¢ 1.00 and GH¢ 5,000.00."),
+    }, "Choose a limit between GH₵ 1.00 and GH₵ 5,000.00."),
 });
 
 export type DailyLimitFormValues = z.infer<typeof dailyLimitFormSchema>;

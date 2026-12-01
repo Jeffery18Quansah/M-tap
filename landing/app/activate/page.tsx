@@ -1,24 +1,19 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ActivationShell } from "@/components/activation/activation-shell";
-import { Loader2 } from "lucide-react";
 
-function LoadingFallback() {
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-surface-page">
-      <div className="flex flex-col items-center gap-3">
-        <Loader2 className="w-8 h-8 animate-spin text-black" />
-        <p className="text-sm font-medium text-neutral-500">
-          Reading M-Tap token credentials...
-        </p>
-      </div>
-    </div>
-  );
-}
+import ActivateFlow from "./_components/activate-flow";
+import Loading from "./loading";
+
+export const metadata: Metadata = {
+  title: "Link your tag — M-Tap",
+  description: "Link your M-Tap tag to your mobile money number with a one-off GH₵ 1.00 linking fee.",
+};
 
 export default function ActivatePage() {
   return (
-    <Suspense fallback={<LoadingFallback />}>
-      <ActivationShell />
+    // ActivateFlow reads ?uid= from the URL, which needs a Suspense boundary.
+    <Suspense fallback={<Loading />}>
+      <ActivateFlow />
     </Suspense>
   );
 }

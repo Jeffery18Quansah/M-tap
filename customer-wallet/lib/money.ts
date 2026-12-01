@@ -1,4 +1,4 @@
-// Money from the backend is always a whole number of pesewas (100 pesewas = GH¢ 1.00).
+// Money from the backend is always a whole number of pesewas (100 pesewas = GH₵ 1.00).
 // These helpers only format or parse text; they never do floating-point maths on amounts.
 
 export function formatPesewas(pesewas: number): string {
@@ -7,7 +7,7 @@ export function formatPesewas(pesewas: number): string {
   const cedis = Math.trunc(absolute / 100);
   const remainder = absolute % 100;
 
-  return `${sign}GH¢ ${cedis.toLocaleString("en-US")}.${String(remainder).padStart(2, "0")}`;
+  return `${sign}GH₵ ${cedis.toLocaleString("en-US")}.${String(remainder).padStart(2, "0")}`;
 }
 
 // "500.00" style text for prefilling an amount input.

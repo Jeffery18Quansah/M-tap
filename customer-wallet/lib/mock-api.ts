@@ -3,7 +3,8 @@
  *
  * The live Go backend (see /docs on the API) only exposes initiate-pairing, verify-otp
  * and revoke for customers. This file stands in for endpoints that are not deployed yet:
- * customer login, token list, freeze, spend limit, transactions and Reverse Tap checkout. Revoke has a live
+ * customer login, tag linking (the GH₵ 1.00 Paystack check), token list, freeze, spend limit,
+ * transactions and Reverse Tap checkout. Revoke has a live
  * endpoint but goes through here for now (see services/tags.ts). Field names follow the
  * database tables in the master spec.
  *
@@ -13,14 +14,60 @@
 
 import type { CheckoutIntentModel, CheckoutStatusModel, ReverseTapPayload } from "@/models/checkout";
 import type { TransactionModel, TransactionPageModel } from "@/models/transaction";
-import type { SessionModel, SpendSummaryModel } from "@/models/customer";
+import type { LoginCheckModel, SessionModel, SpendSummaryModel } from "@/models/customer";
+import type {
+  SubmitLinkingCodePayload,
+  LinkingAttemptModel,
+  StartLinkingPayload,
+  LinkingStatusModel,
+  LinkingStatus,
+} from "@/models/linking";
 import type { FreezeTokenPayload, RevokeTokenPayload, TokenModel } from "@/models/token";
 
+import { LINKING_FEE_PESEWAS } from "@/lib/networks";
 import { isToday } from "@/lib/dates";
 
 export const DEMO_LOGIN_CODE = "123456";
 
 const SESSION_KEY = "mtap.mock-session";
+
+// ---- Linking demo rules (what to type to try each outcome) ----
+// Sign-in: a number ending in 5 has no tag yet (a first-time customer) until it links one.
+// Paystack code: 123456 links the tag. 000000 = prompt declined, 111111 = not enough balance,
+// 999999 = the prompt is never answered. Any other code is treated as wrong.
+// Tags: 04B89DE1207191 is already linked to someone else; 04EE55AA112233 has been revoked.
+export const DEMO_PAYSTACK_CODE = "123456";
+export const DEMO_NEW_CUSTOMER_HINT = "numbers ending in 5";
+const LINKED_NUMBERS_KEY = "mtap.mock-linked-numbers";
+const TAG_LINKED_ELSEWHERE = "04B89DE1207191";
+const TAG_REVOKED = "04EE55AA112233";
+const LINK_APPROVAL_DELAY_MS = 5000;
+
+const codeOutcomes: Record<string, LinkingStatus> = {
+  "123456": "LINKED",
+  "000000": "DECLINED",
+  "111111": "INSUFFICIENT_FUNDS",
+  "999999": "TIMED_OUT",
+};
+
+interface LinkingAttempt extends StartLinkingPayload {
+  outcome: LinkingStatus | null;
+  promptSentAt: number | null;
+  linkedAt: string | null;
+}
+
+// Linking attempts started in this tab: reference -> attempt.
+const linkingAttempts = new Map<string, LinkingAttempt>();
+
+function readLinkedNumbers(): string[] {
+  const saved = localStorage.getItem(LINKED_NUMBERS_KEY);
+
+  return saved ? (JSON.parse(saved) as string[]) : [];
+}
+
+function hasLinkedTag(phone_number: string): boolean {
+  return !phone_number.endsWith("5") || readLinkedNumbers().includes(phone_number);
+}
 
 function wait(ms = 500) {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -73,8 +120,11 @@ const transactions: TransactionModel[] = Array.from({ length: 32 }, (_, index) =
 });
 
 export const mockApi = {
-  async requestLoginOtp(): Promise<void> {
+  // Customers can only sign in once a tag is linked to their number, so this answers that first.
+  async requestLoginOtp(phone_number: string): Promise<LoginCheckModel> {
     await wait();
+
+    return { has_linked_tag: hasLinkedTag(phone_number) };
   },
 
   async verifyLoginOtp(phone_number: string, otp: string): Promise<SessionModel> {
@@ -84,7 +134,7 @@ export const mockApi = {
       throw new Error("That code is incorrect or has expired.");
     }
 
-    const session = { phone_number };
+    const session: SessionModel = { phone_number };
     localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 
     return session;
@@ -100,14 +150,70 @@ export const mockApi = {
     localStorage.removeItem(SESSION_KEY);
   },
 
+  async startLinking(payload: StartLinkingPayload): Promise<LinkingAttemptModel> {
+    await wait(900);
+
+    if (payload.tag_uid === TAG_REVOKED) {
+      throw new Error("This tag has been switched off and can't be linked. Use a different tag.");
+    }
+    if (payload.tag_uid === TAG_LINKED_ELSEWHERE) {
+      throw new Error("This tag is already linked to another number. A tag can only belong to one number.");
+    }
+    if (tokens.some((token) => token.tag_uid === payload.tag_uid && token.status !== "REVOKED")) {
+      throw new Error("This tag is already linked to your number.");
+    }
+
+    const reference = `link_${Date.now().toString(36)}`;
+    linkingAttempts.set(reference, { ...payload, outcome: null, promptSentAt: null, linkedAt: null });
+
+    return { reference, amount_pesewas: LINKING_FEE_PESEWAS };
+  },
+
+  async submitLinkingCode({ reference, code }: SubmitLinkingCodePayload): Promise<void> {
+    await wait(800);
+
+    const attempt = linkingAttempts.get(reference);
+    if (!attempt) throw new Error("This linking attempt has expired. Please start again.");
+
+    const outcome = codeOutcomes[code];
+    if (!outcome) throw new Error("That code is incorrect. Check the SMS from Paystack and try again.");
+
+    linkingAttempts.set(reference, { ...attempt, outcome, promptSentAt: Date.now() });
+  },
+
+  async getLinkingStatus(reference: string): Promise<LinkingStatusModel> {
+    await wait(300);
+
+    const attempt = linkingAttempts.get(reference);
+    if (!attempt) throw new Error("This linking attempt has expired. Please start again.");
+
+    const isWaiting = !attempt.outcome || !attempt.promptSentAt || Date.now() - attempt.promptSentAt < LINK_APPROVAL_DELAY_MS;
+    const status: LinkingStatus = isWaiting ? "AWAITING_APPROVAL" : (attempt.outcome as LinkingStatus);
+
+    // First time we see it linked: save the tag and number, and sign a first-time customer in.
+    if (status === "LINKED" && !attempt.linkedAt) {
+      const linkedAt = new Date().toISOString();
+      linkingAttempts.set(reference, { ...attempt, linkedAt });
+      mockApi.recordActivatedToken(attempt.tag_uid, linkedAt);
+      localStorage.setItem(LINKED_NUMBERS_KEY, JSON.stringify([...readLinkedNumbers(), attempt.phone_number]));
+
+      if (!localStorage.getItem(SESSION_KEY)) {
+        const session: SessionModel = { phone_number: attempt.phone_number, network: attempt.network };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      }
+    }
+
+    return { reference, status, tag_uid: attempt.tag_uid, linked_at: linkingAttempts.get(reference)?.linkedAt ?? null };
+  },
+
   async getTokens(): Promise<TokenModel[]> {
     await wait();
 
     return [...tokens];
   },
 
-  // Called after a real verify-otp succeeds, so the new token shows in the mock card list.
-  // The backend doesn't say what kind of token it was yet, so it's added as a sticker.
+  // Called when a tag is linked, so the new token shows in the mock card list.
+  // The backend doesn't say what kind of token it is yet, so it's added as a sticker.
   recordActivatedToken(tag_uid: string, activated_at: string) {
     tokens = [
       { tag_uid, token_type: "PHYSICAL_TAG", status: "ACTIVE", activated_at },

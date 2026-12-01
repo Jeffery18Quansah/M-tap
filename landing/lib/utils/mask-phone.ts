@@ -40,3 +40,14 @@ export function formatTagUid(uid: string): string {
   return cleaned;
 }
 
+
+/**
+ * Masks a 233XXXXXXXXX number the way people read local numbers
+ * Example: 233201234567 -> 020 ••• 4567
+ */
+export function maskLocalPhone(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  const local = digits.startsWith("233") ? `0${digits.slice(3)}` : digits;
+
+  return `${local.slice(0, 3)} ••• ${local.slice(-4)}`;
+}

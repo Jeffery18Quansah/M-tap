@@ -4,15 +4,21 @@ import { motion } from "motion/react";
 import Link from "next/link";
 
 import SuccessCheck from "@/components/success-check";
+import { LINKING_FEE_PESEWAS } from "@/lib/networks";
 import { Button } from "@/components/ui/button";
+import { formatPesewas } from "@/lib/money";
+import { maskPhone } from "@/lib/phone";
 import { maskUid } from "@/lib/token";
 import { routes } from "@/routes";
 
 interface DoneStepInterface {
   uid: string;
+  phone: string;
+  // First-time customers were signed in by linking, so they head into the wallet.
+  isFirstTag: boolean;
 }
 
-export default function DoneStep({ uid }: DoneStepInterface) {
+export default function DoneStep({ uid, phone, isFirstTag }: DoneStepInterface) {
   return (
     <div className="flex flex-col items-center text-center">
       <SuccessCheck />
@@ -22,18 +28,30 @@ export default function DoneStep({ uid }: DoneStepInterface) {
         transition={{ delay: 0.35, duration: 0.3 }}
         className="mt-6 flex w-full flex-col items-center"
       >
-        <h1 className="text-3xl font-extrabold tracking-tight">You&apos;re all set</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight">Your tag is linked</h1>
         <p className="mt-2 max-w-xs text-muted-foreground">
-          <span className="font-medium text-foreground tabular-nums">{maskUid(uid)}</span> is active. Tap it at any
-          M-Tap counter to pay.
+          <span className="font-medium text-foreground tabular-nums">{maskUid(uid)}</span> now pays from{" "}
+          <span className="font-medium text-foreground tabular-nums">{maskPhone(phone)}</span>. Tap it at any M-Tap
+          counter.
+        </p>
+        <p className="mt-4 text-sm text-muted-foreground">
+          The {formatPesewas(LINKING_FEE_PESEWAS)} linking fee was paid.
         </p>
         <div className="mt-10 flex w-full flex-col gap-2">
-          <Button asChild size="lg">
-            <Link href={routes.cards}>View my cards</Link>
-          </Button>
-          <Button asChild size="lg" variant="ghost">
-            <Link href={routes.home}>Back to home</Link>
-          </Button>
+          {isFirstTag ? (
+            <Button asChild size="lg">
+              <Link href={routes.home}>Go to my wallet</Link>
+            </Button>
+          ) : (
+            <>
+              <Button asChild size="lg">
+                <Link href={routes.cards}>View my cards</Link>
+              </Button>
+              <Button asChild size="lg" variant="ghost">
+                <Link href={routes.home}>Back to home</Link>
+              </Button>
+            </>
+          )}
         </div>
       </motion.div>
     </div>

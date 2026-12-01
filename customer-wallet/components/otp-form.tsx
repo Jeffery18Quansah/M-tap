@@ -17,6 +17,8 @@ interface OtpFormInterface {
   isResending: boolean;
   errorMessage?: string;
   hint?: ReactNode;
+  // Replaces "We sent a 6-digit code to …" when someone else (e.g. Paystack) sends the code.
+  description?: ReactNode;
   onSubmit: (code: string) => void;
   onResend: () => void;
 }
@@ -27,6 +29,7 @@ export default function OtpForm({
   isResending,
   errorMessage,
   hint,
+  description,
   onSubmit,
   onResend,
 }: OtpFormInterface) {
@@ -79,9 +82,11 @@ export default function OtpForm({
       <StepHeading
         title="Enter the code"
         description={
-          <>
-            We sent a 6-digit code to <span className="font-medium text-foreground tabular-nums">{destination}</span>
-          </>
+          description ?? (
+            <>
+              We sent a 6-digit code to <span className="font-medium text-foreground tabular-nums">{destination}</span>
+            </>
+          )
         }
       />
 

@@ -7,7 +7,7 @@ import {
   signOutService,
 } from "@/services/auth";
 
-const sessionQueryKey = ["session"];
+export const sessionQueryKey = ["session"];
 
 export const useSession = () =>
   useQuery({ queryKey: sessionQueryKey, queryFn: getSessionService, staleTime: Infinity });

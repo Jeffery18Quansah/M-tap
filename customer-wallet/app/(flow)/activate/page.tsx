@@ -6,10 +6,10 @@ import FullScreenLoader from "@/components/full-screen-loader";
 import ActivationFlow from "./_components/activation-flow";
 
 export const metadata: Metadata = {
-  title: "Add a card",
+  title: "Link a tag",
 };
 
-// Rendered in the browser only by AuthGuard; see app/(flow)/layout.tsx.
+// Reads the session in the browser (signed-in customers add a tag; new ones link their first).
 export const instant = false;
 
 export default function ActivatePage() {
