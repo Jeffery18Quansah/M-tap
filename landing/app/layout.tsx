@@ -12,10 +12,6 @@ const outfit = Outfit({
 export const metadata: Metadata = {
   title: "M-Tap — A simpler way to pay",
   description: "Make everyday payments simpler with M-Tap. Link your tag to mobile money, then tap and confirm on your phone.",
-  icons: {
-    icon: "/favicon.ico",
-    apple: "/brand/Minimal%20M-Tap%20Yellow%20Ribbon%20Logo.png",
-  },
 };
 
 export const viewport: Viewport = {
