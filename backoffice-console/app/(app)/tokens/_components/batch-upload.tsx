@@ -76,11 +76,11 @@ export default function BatchUpload() {
     uploadBatch.mutate(
       { uids: file.parsed.valid, file_name: file.name },
       {
-        onSuccess: ({ batch, already_registered }) => {
+        onSuccess: ({ batch }) => {
           toast.success(
-            `${formatNumber(batch.accepted)} tags added as ${batch.batch_code}` +
-              (already_registered > 0
-                ? `. ${formatNumber(already_registered)} ${already_registered === 1 ? "was" : "were"} already registered and skipped.`
+            `${formatNumber(batch.accepted)} ${batch.accepted === 1 ? "tag" : "tags"} added from ${batch.file_name}` +
+              (batch.skipped > 0
+                ? `. ${formatNumber(batch.skipped)} ${batch.skipped === 1 ? "was" : "were"} already registered and skipped.`
                 : ""),
           );
           setFile(null);

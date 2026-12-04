@@ -19,7 +19,7 @@ Same as the Customer Wallet and Merchant Dashboard, so the three apps look and b
 ## Run locally
 
 ```powershell
-Copy-Item .env.example .env.local   # then set MTAP_API_BASE_URL (and NEXT_PUBLIC_ASYNQMON_URL if you have it)
+Copy-Item .env.example .env.local   # then set MTAP_API_BASE_URL (NEXT_PUBLIC_ASYNQMON_URL is only a fallback)
 pnpm install
 pnpm dev
 ```
@@ -39,34 +39,41 @@ Open http://localhost:3002 (port 3002 so it can run next to the wallet on 3000 a
 | `/audit` | Filter by entity, action, actor and date; expand a row to see its metadata. `?entity_id=` opens one item's trail |
 | `/account` | Profile, role, appearance, sign out. On phones it also lists the pages that don't fit in the bottom bar |
 
-## Backend status
+## Backend
 
-None of the admin endpoints in the spec are deployed yet, and there is no
-staff login, so the console runs on a clearly labelled mock layer
-(`lib/mock-api.ts`). Each mock call in `services/operations.ts` notes the spec
-endpoint it stands in for; swap it for a real call through `lib/http.ts` when
-the endpoint ships.
+Every page talks to the Go backend (`m-tap-backend`); there is no mock layer any more.
 
-Needed by the UI but not in the spec:
+| Page | Endpoints |
+|---|---|
+| `/login` | `POST /auth/admin/login` (email and password, returns an MFA challenge), `POST /auth/admin/verify-mfa` (6-digit TOTP code; sets the session cookies), `GET /admin/me` |
+| Overview, `/risk` | `GET /admin/telemetry` (Redis, Postgres pool, Asynq queues, taps per minute and frozen tags in one call, every 10 s), `POST /admin/tokens/:tag_uid/unfreeze` |
+| `/merchants` | `GET /admin/merchants`, `POST /admin/merchants`, `POST /admin/merchants/:id/kyc-review` (approve or reject), `PATCH /admin/merchants/:id` (suspend or reactivate, with a reason) |
+| `/terminals` | `GET /admin/terminals`, `POST /admin/terminals`, `POST /admin/terminals/:id/rotate-key` |
+| `/tokens` | `GET /admin/tokens/inventory` (counts and the 20 newest batches), `GET /admin/tokens/:tag_uid`, `POST /admin/tokens/batch` (multipart CSV) |
+| `/audit` | `GET /admin/audit-logs` (`q` matches an ID, merchant code, terminal identifier or staff email) |
+| `/account` | `POST /auth/logout` |
 
-- staff sign-in with MFA, and staff roles
-- telemetry for the Overview (Redis, Postgres, Asynq, taps per minute)
-- velocity alerts list and unfreeze
-- merchant list, KYC approval and suspension
-- terminal list and key rotation
-- tag lookup by UID
+The access cookie lasts about 15 minutes; `lib/http.ts` refreshes it once on a 401 and replays the
+request. If the refresh fails, the session is cleared and the console goes back to `/login`.
+
+Things to know:
+
+- Every `/admin/*` call needs a session that passed the authenticator check, and the backend can also
+  limit them to office/VPN addresses (`ADMIN_ALLOWED_CIDRS`). A staff account without MFA can't use the console.
+- Local development: `go run ./cmd/seed` in the backend creates `ops@boronlabs.gh` with a known TOTP
+  secret (printed by the seed); add that secret to an authenticator app to get codes.
+- Staff roles (`SUPER_ADMIN`, `OPS`, `COMPLIANCE`) are shown but don't change what the console allows yet;
+  the backend lets all three use every admin endpoint.
+- Merchants registered here are active straight away (the backend checks the MoMo number with Paystack and
+  creates the payout split). Self-registered merchants arrive as "Awaiting KYC" for review.
+- Rotating a terminal key stops the old key at once: the terminal can't take payments until the new
+  secret is loaded.
 
 ### Security notes
 
 - The terminal HMAC secret is only shown once, held in memory, and never written to the audit log.
 - Every staff action is written to the audit log with who did it; risky ones also need a reason (15+ characters).
 - Customer numbers are masked (`024 ••• 4567`) everywhere in the console.
-
-### Demo tips
-
-- Sign in with any email and a password of 8+ characters, then the code `123456`.
-- The mock data lives in memory, so reloading the page resets it.
-- Token upload: try a CSV with a header row, a few 14-character hex UIDs, a duplicate and a bad line.
 
 ## How API calls work
 
@@ -85,7 +92,7 @@ there are no CORS issues.
 | `services/` | API calls (`*Service`) |
 | `hooks/` | React Query hooks (`use*`) |
 | `schemas/` | Zod form schemas |
-| `lib/` | Helpers (`http.ts`, `utils.ts`, the mock layer) |
+| `lib/` | Helpers (`http.ts`, `api-error.ts`, `utils.ts`) |
 | `providers/` | React Query, theme and Motion providers |
 | `routes/` | Route string constants |
 

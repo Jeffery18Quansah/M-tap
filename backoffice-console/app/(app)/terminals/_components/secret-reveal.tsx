@@ -51,7 +51,8 @@ export default function SecretReveal({ title, secret, onDone }: SecretRevealInte
       <DialogHeader>
         <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
         <DialogDescription>
-          {terminal.terminal_identifier} for {terminal.business_name}, key version {terminal.key_version}.
+          {terminal.terminal_identifier} for {terminal.business_name}, key version {terminal.key_version}. The
+          terminal can&apos;t take payments until this key is loaded onto it.
         </DialogDescription>
       </DialogHeader>
 

@@ -14,13 +14,13 @@ import { useMediaQuery } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { routes } from "@/routes";
 
-import { statusActions } from "./status-actions";
+import { statusActions, type StatusAction } from "./status-actions";
 
 interface MerchantPanelInterface {
   merchant: MerchantModel | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onChangeStatus: (merchant: MerchantModel) => void;
+  onChangeStatus: (merchant: MerchantModel, action: StatusAction) => void;
 }
 
 // Same panel pattern as the other apps. Desktop: slides in from the right. Phone: slides up.
@@ -29,12 +29,12 @@ export default function MerchantPanel({ merchant, open, onOpenChange, onChangeSt
   const isDesktop = useMediaQuery("(min-width: 1024px)");
 
   // variables
-  const action = merchant ? statusActions[merchant.status] : null;
+  const actions = merchant ? statusActions[merchant.status] : [];
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange} direction={isDesktop ? "right" : "bottom"}>
       <DrawerContent className="data-[vaul-drawer-direction=bottom]:max-h-[92dvh] data-[vaul-drawer-direction=right]:w-full data-[vaul-drawer-direction=right]:sm:max-w-md">
-        {merchant && action && (
+        {merchant && (
           <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 sm:p-5">
             <div className="relative flex items-center gap-4 rounded-[1.75rem] bg-accent p-5">
               <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
@@ -61,8 +61,21 @@ export default function MerchantPanel({ merchant, open, onOpenChange, onChangeSt
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
-                <dt className="text-muted-foreground">Settlement MoMo number</dt>
+                <dt className="text-muted-foreground">Contact number</dt>
                 <dd className="font-medium tabular-nums">{formatLocalPhone(merchant.settlement_msisdn)}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-3.5">
+                <dt className="text-muted-foreground">Paid out to</dt>
+                <dd className="text-right font-medium">
+                  <span className="block tabular-nums">
+                    {merchant.settlement_type === "MOMO"
+                      ? `MoMo ${formatLocalPhone(merchant.settlement_account_number)}`
+                      : `${merchant.settlement_bank_code} · ${merchant.settlement_account_number}`}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    {merchant.resolved_account_name ?? "Name not checked yet"}
+                  </span>
+                </dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Terminals</dt>
@@ -80,15 +93,24 @@ export default function MerchantPanel({ merchant, open, onOpenChange, onChangeSt
               </p>
             )}
 
+            {merchant.status === "KYC_REJECTED" && merchant.kyc_rejection_reason && (
+              <p className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">Rejected:</span> {merchant.kyc_rejection_reason}
+              </p>
+            )}
+
             <div className="mt-auto flex flex-col gap-2">
-              <Button
-                size="lg"
-                variant={action.isDestructive ? "ghost" : "default"}
-                onClick={() => onChangeStatus(merchant)}
-                className={cn(action.isDestructive && "text-destructive hover:bg-destructive/10 hover:text-destructive")}
-              >
-                {action.label}
-              </Button>
+              {actions.map((action) => (
+                <Button
+                  key={action.label}
+                  size="lg"
+                  variant={action.isDestructive ? "ghost" : "default"}
+                  onClick={() => onChangeStatus(merchant, action)}
+                  className={cn(action.isDestructive && "text-destructive hover:bg-destructive/10 hover:text-destructive")}
+                >
+                  {action.label}
+                </Button>
+              ))}
               <Button asChild size="lg" variant="outline" className="bg-card">
                 <Link href={routes.auditFor(merchant.merchant_code)}>
                   <ClipboardTextIcon data-icon="inline-start" />

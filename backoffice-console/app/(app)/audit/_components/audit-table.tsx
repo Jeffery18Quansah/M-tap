@@ -79,7 +79,7 @@ export default function AuditTable({ entries }: AuditTableInterface) {
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     <span className="block text-xs text-muted-foreground">{humanise(entry.actor_type)}</span>
-                    <span className="block max-w-56 truncate font-mono text-xs">{entry.actor_id}</span>
+                    <span className="block max-w-56 truncate font-mono text-xs">{entry.actor_label ?? entry.actor_id ?? "—"}</span>
                   </TableCell>
                   <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
                     {formatDayAndTime(entry.created_at)}
@@ -91,7 +91,8 @@ export default function AuditTable({ entries }: AuditTableInterface) {
                     <TableCell colSpan={4} className="pt-0 pb-4 whitespace-normal">
                       {/* The actor isn't a column on phones, so repeat it here. */}
                       <p className="mb-2 text-xs text-muted-foreground md:hidden">
-                        By {humanise(entry.actor_type).toLowerCase()} <span className="font-mono">{entry.actor_id}</span>
+                        By {humanise(entry.actor_type).toLowerCase()}{" "}
+                        <span className="font-mono">{entry.actor_label ?? entry.actor_id ?? ""}</span>
                       </p>
                       <pre className="overflow-x-auto rounded-2xl bg-muted p-4 font-mono text-xs leading-5">
                         {JSON.stringify(entry.metadata, null, 2)}

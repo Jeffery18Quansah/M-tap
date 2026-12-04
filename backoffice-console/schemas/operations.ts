@@ -12,11 +12,12 @@ export type ReasonFormValues = z.infer<typeof reasonFormSchema>;
 
 export const registerMerchantFormSchema = z.object({
   business_name: z.string().trim().min(2, "Enter the business name."),
+  // Optional: left blank, the backend makes one up (MCH-1A2B3C).
   merchant_code: z
     .string()
     .trim()
     .toUpperCase()
-    .regex(/^MCH_[A-Z0-9_]{2,24}$/, "Use the format MCH_NAME_01 (capital letters, numbers and underscores)."),
+    .regex(/^(MCH[_-][A-Z0-9_-]{2,24})?$/, "Use the format MCH_NAME_01, or leave it blank for one to be made up."),
   settlement_msisdn: z
     .string()
     .trim()
@@ -26,7 +27,7 @@ export const registerMerchantFormSchema = z.object({
 export type RegisterMerchantFormValues = z.infer<typeof registerMerchantFormSchema>;
 
 export const provisionTerminalFormSchema = z.object({
-  merchant_code: z.string().min(1, "Choose the merchant this terminal belongs to."),
+  merchant_id: z.string().min(1, "Choose the merchant this terminal belongs to."),
   terminal_identifier: z
     .string()
     .trim()

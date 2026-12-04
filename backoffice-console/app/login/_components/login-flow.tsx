@@ -18,7 +18,9 @@ import MfaStep from "./mfa-step";
 export default function LoginFlow() {
   // state
   // Set once the email and password are accepted; then we ask for the authenticator code.
-  const [email, setEmail] = useState<string | null>(null);
+  // The challenge expires after 5 minutes, so it only lives in memory.
+  const [challenge, setChallenge] = useState<{ email: string; token: string } | null>(null);
+  const email = challenge?.email ?? null;
 
   // hooks
   const { data: session, isPending: isSessionPending } = useSession();
@@ -41,11 +43,13 @@ export default function LoginFlow() {
 
   // functions
   const handleCredentials = (values: SignInFormValues) => {
-    signIn.mutate(values, { onSuccess: () => setEmail(values.email) });
+    signIn.mutate(values, {
+      onSuccess: (result) => setChallenge({ email: values.email, token: result.mfa_challenge_token ?? "" }),
+    });
   };
 
   const handleCode = (code: string) => {
-    if (email) verifyMfa.mutate({ email, code });
+    if (challenge) verifyMfa.mutate({ challenge_token: challenge.token, code });
   };
 
   if (isSessionPending || session) {
@@ -77,7 +81,8 @@ export default function LoginFlow() {
               onSubmit={handleCode}
               onBack={() => {
                 verifyMfa.reset();
-                setEmail(null);
+                signIn.reset();
+                setChallenge(null);
               }}
             />
           ) : (

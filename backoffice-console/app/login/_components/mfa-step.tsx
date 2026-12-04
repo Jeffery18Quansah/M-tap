@@ -6,7 +6,6 @@ import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
-import { DEMO_MFA_CODE } from "@/lib/mock-api";
 
 const CODE_LENGTH = 6;
 
@@ -90,7 +89,6 @@ export default function MfaStep({ email, isSubmitting, errorMessage, onSubmit, o
             {errorMessage}
           </p>
         )}
-        <p className="text-sm text-muted-foreground">Demo mode: use code {DEMO_MFA_CODE}.</p>
       </div>
 
       <Button type="submit" size="lg" disabled={code.length < CODE_LENGTH || isSubmitting}>
