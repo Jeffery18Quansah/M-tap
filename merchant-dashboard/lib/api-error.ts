@@ -3,7 +3,6 @@ import { isAxiosError } from "axios";
 // Backend messages are written for developers (e.g. Go validation errors), so we only show the ones
 // listed here, reworded for merchants. Everything else falls back to the caller's friendly message.
 const knownServerMessages: { pattern: RegExp; message: string }[] = [
-  { pattern: /no active merchant account/i, message: "We couldn't find an active M-Tap business for this number." },
   { pattern: /too many incorrect codes/i, message: "Too many incorrect codes. Wait 15 minutes, then request a new code." },
   { pattern: /please wait (\d+) seconds/i, message: "A code was just sent. Please wait a few seconds before asking for another." },
   { pattern: /otp expired or was never requested/i, message: "This code has expired. Request a new one." },

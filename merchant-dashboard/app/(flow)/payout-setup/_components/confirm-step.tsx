@@ -2,6 +2,7 @@
 
 import { maskPayoutNumber, payoutMethodLabels, providerName } from "@/lib/payout-providers";
 import type { ResolvePayoutPayload } from "@/models/payout";
+import { useBankProviders } from "@/hooks/use-payouts";
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
 
@@ -24,6 +25,9 @@ export default function ConfirmStep({
   onConfirm,
   onEdit,
 }: ConfirmStepInterface) {
+  // hooks
+  const banks = useBankProviders();
+
   return (
     <div className="flex flex-col gap-7">
       <StepHeading
@@ -41,7 +45,7 @@ export default function ConfirmStep({
         <div className="flex justify-between gap-4 py-4">
           <dt className="text-muted-foreground">Paid to</dt>
           <dd className="text-right font-semibold">
-            {payoutMethodLabels[details.method]} · {providerName(details.method, details.provider_code)}
+            {payoutMethodLabels[details.method]} · {providerName(details.method, details.provider_code, banks)}
           </dd>
         </div>
         <div className="flex justify-between gap-4 py-4">

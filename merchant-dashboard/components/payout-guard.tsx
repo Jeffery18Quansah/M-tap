@@ -3,6 +3,7 @@
 import { type ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
+import { isOwner } from "@/models/merchant";
 import { useSession } from "@/hooks";
 import { routes } from "@/routes";
 
@@ -12,7 +13,8 @@ interface PayoutGuardInterface {
   children: ReactNode;
 }
 
-// Merchants must set up where their money goes (a Paystack subaccount) before using the dashboard.
+// The owner must set up where the money goes (a Paystack subaccount) before using the dashboard.
+// Managers and cashiers can't do that, so they carry on to the dashboard instead of a dead end.
 // Sits inside AuthGuard, so a session always exists here.
 export default function PayoutGuard({ children }: PayoutGuardInterface) {
   // hooks
@@ -22,7 +24,7 @@ export default function PayoutGuard({ children }: PayoutGuardInterface) {
   const router = useRouter();
 
   // variables
-  const needsSetup = Boolean(session && !session.payout_account);
+  const needsSetup = Boolean(session && !session.payout_account && isOwner(session.role));
 
   // effect
   useEffect(() => {

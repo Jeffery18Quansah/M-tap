@@ -1,10 +1,22 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { SessionModel } from "@/models/merchant";
 
-import { requestPayoutOtpService, resolvePayoutAccountService, savePayoutAccountService } from "@/services/payouts";
+import {
+  getBankProvidersService,
+  requestPayoutOtpService,
+  resolvePayoutAccountService,
+  savePayoutAccountService,
+} from "@/services/payouts";
+import { bankProviders, type PayoutProvider } from "@/lib/payout-providers";
 
 import { sessionQueryKey } from "./use-session";
+
+// The live bank list, or the built-in one while it loads or if the backend can't reach Paystack.
+export const useBankProviders = (): PayoutProvider[] => {
+  const { data } = useQuery({ queryKey: ["settlement", "banks"], queryFn: getBankProvidersService, staleTime: 60 * 60_000 });
+  return data && data.length > 0 ? data : bankProviders;
+};
 
 export const useResolvePayoutAccount = () => useMutation({ mutationFn: resolvePayoutAccountService });
 

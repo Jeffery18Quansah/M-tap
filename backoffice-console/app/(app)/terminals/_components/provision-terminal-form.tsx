@@ -102,7 +102,7 @@ export default function ProvisionTerminalForm({ onProvisioned, onCancel }: Provi
           {errors.hardware_mac ? (
             <FieldError errors={[errors.hardware_mac]} />
           ) : (
-            <FieldDescription>Printed on the ESP32 board label.</FieldDescription>
+            <FieldDescription>Printed on the ESP32 board label. Leave blank for a SoftPOS phone.</FieldDescription>
           )}
         </Field>
       </div>

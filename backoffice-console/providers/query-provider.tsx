@@ -1,6 +1,6 @@
 "use client";
 
-import { QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { type ReactNode, useState } from "react";
 
@@ -20,6 +20,13 @@ export default function QueryProvider({ children }: QueryProviderInterface) {
       queryCache: new QueryCache({
         onError: (error) => {
           if (isUnauthorized(error)) client.setQueryData(sessionQueryKey, null);
+        },
+      }),
+      // Same for actions (unfreeze, rotate a key…), except the sign-in steps, whose 401 means a wrong password or code.
+      mutationCache: new MutationCache({
+        onError: (error, _variables, _context, mutation) => {
+          const isSignIn = mutation.options.mutationKey?.[0] === "sign-in";
+          if (isUnauthorized(error) && !isSignIn) client.setQueryData(sessionQueryKey, null);
         },
       }),
       defaultOptions: {

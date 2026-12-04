@@ -8,12 +8,13 @@ export const sessionQueryKey = ["session"];
 export const useSession = () =>
   useQuery({ queryKey: sessionQueryKey, queryFn: getSessionService, staleTime: 5 * 60_000 });
 
-export const useSignIn = () => useMutation({ mutationFn: signInService });
+export const useSignIn = () => useMutation({ mutationKey: ["sign-in"], mutationFn: signInService });
 
 export const useVerifyMfa = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    mutationKey: ["sign-in", "mfa"],
     mutationFn: verifyMfaService,
     onSuccess: (session) => queryClient.setQueryData(sessionQueryKey, session),
   });

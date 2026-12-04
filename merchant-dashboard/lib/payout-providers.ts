@@ -5,8 +5,8 @@ export interface PayoutProvider {
   name: string;
 }
 
-// Same codes as the backend's built-in Ghana list (what GET /api/v1/settlement/banks falls back to).
-// MoMo uses the network codes; banks use their GHIPSS codes.
+// MoMo uses Paystack's network codes. The bank list below is only a fallback: the payout form loads
+// the live list from GET /settlement/banks (see useBankProviders), which follows Paystack's own codes.
 export const mobileMoneyProviders: PayoutProvider[] = [
   { code: "MTN", name: "MTN MoMo" },
   { code: "VOD", name: "Telecel Cash" },
@@ -28,12 +28,12 @@ export const payoutMethodLabels: Record<PayoutMethod, string> = {
   BANK: "Bank account",
 };
 
-export function providersFor(method: PayoutMethod): PayoutProvider[] {
-  return method === "MOMO" ? mobileMoneyProviders : bankProviders;
+export function providersFor(method: PayoutMethod, banks: PayoutProvider[] = bankProviders): PayoutProvider[] {
+  return method === "MOMO" ? mobileMoneyProviders : banks;
 }
 
-export function providerName(method: PayoutMethod, code: string): string {
-  return providersFor(method).find((provider) => provider.code === code)?.name ?? code;
+export function providerName(method: PayoutMethod, code: string, banks: PayoutProvider[] = bankProviders): string {
+  return providersFor(method, banks).find((provider) => provider.code === code)?.name ?? code;
 }
 
 // MoMo: "024 ••• 4567". Bank: "•••• 6789". Never show the full number on screen.

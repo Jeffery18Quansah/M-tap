@@ -12,6 +12,7 @@ import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toGhanaE164 } from "@/lib/phone";
+import { useBankProviders } from "@/hooks/use-payouts";
 import { cn } from "@/lib/utils";
 
 const methodIcons: Record<PayoutMethod, Icon> = { MOMO: DeviceMobileIcon, BANK: BankIcon };
@@ -40,7 +41,8 @@ export default function DetailsStep({ initialValues, isChecking, errorMessage, o
 
   // variables
   const { errors } = form.formState;
-  const providers = providersFor(method);
+  const banks = useBankProviders();
+  const providers = providersFor(method, banks);
 
   // functions
   const handleSubmit = (values: PayoutFormValues) => {

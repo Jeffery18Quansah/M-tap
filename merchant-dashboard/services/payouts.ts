@@ -6,6 +6,7 @@ import type {
 } from "@/models/payout";
 import type { MerchantApiModel } from "@/models/merchant";
 
+import type { PayoutProvider } from "@/lib/payout-providers";
 import { toPayoutAccount } from "@/services/auth";
 import { http } from "@/lib/http";
 
@@ -44,4 +45,12 @@ export const savePayoutAccountService = async ({
   if (!account) throw new Error("We couldn't save that account. Please try again.");
 
   return account;
+};
+
+// Ghana banks Paystack can pay out to, with Paystack's own codes.
+export const getBankProvidersService = async (): Promise<PayoutProvider[]> => {
+  const { data } = await http.get<{ banks: { code: string; name: string }[] }>("/settlement/banks", {
+    params: { type: "BANK" },
+  });
+  return data.banks.map(({ code, name }) => ({ code, name }));
 };

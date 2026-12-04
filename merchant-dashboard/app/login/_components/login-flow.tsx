@@ -78,6 +78,8 @@ export default function LoginFlow() {
                 isSubmitting={verifyOtp.isPending}
                 isResending={requestOtp.isPending}
                 errorMessage={verifyOtp.error ? getErrorMessage(verifyOtp.error, "That code didn't work.") : undefined}
+                // The backend doesn't say whether a number is registered, so a missing SMS is the only sign of a wrong number.
+                hint="No SMS after a minute? Check this is the number registered to your business."
                 onSubmit={handleCodeSubmit}
                 onResend={() => requestOtp.mutate(phone)}
               />

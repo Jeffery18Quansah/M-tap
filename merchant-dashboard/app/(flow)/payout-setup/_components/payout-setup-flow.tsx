@@ -125,10 +125,15 @@ export default function PayoutSetupFlow() {
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col pt-8 pb-10 lg:justify-center lg:py-10">
         {isBlocked ? (
-          <StepHeading
-            title="Ask the business owner"
-            description="Only the owner of this business can set up or change where payouts go."
-          />
+          <div className="flex flex-col gap-7">
+            <StepHeading
+              title="Ask the business owner"
+              description="Only the owner of this business can set up or change where payouts go."
+            />
+            <Button asChild size="lg">
+              <Link href={routes.live}>Back to the dashboard</Link>
+            </Button>
+          </div>
         ) : (
         <StepTransition stepKey={step}>
           {step === "intro" && <IntroStep businessName={session?.business_name ?? ""} onStart={() => setStep("details")} />}
