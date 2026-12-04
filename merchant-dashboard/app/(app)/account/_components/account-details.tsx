@@ -21,7 +21,7 @@ export default function AccountDetails() {
 
   // functions
   const handleSignOut = () => {
-    signOut.mutate(undefined, { onSuccess: () => router.replace(routes.login) });
+    signOut.mutate(undefined, { onSettled: () => router.replace(routes.login) });
   };
 
   if (!session) return null;

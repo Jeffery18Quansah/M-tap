@@ -10,7 +10,6 @@ import { useLinkingStatus, useSession, useStartLinking, useSubmitLinkingCode, se
 import FullScreenLoader from "@/components/full-screen-loader";
 import { isValidUid, normaliseUid } from "@/lib/token";
 import StepTransition from "@/components/step-transition";
-import { DEMO_PAYSTACK_CODE } from "@/lib/mock-api";
 import StepProgress from "@/components/step-progress";
 import { getErrorMessage } from "@/lib/api-error";
 import FlowShell from "@/components/flow-shell";
@@ -60,7 +59,7 @@ export default function ActivationFlow() {
   const [uid, setUid] = useState(hasUidFromUrl ? uidFromUrl : "");
   const [details, setDetails] = useState<LinkDetails | null>(null);
   const [reference, setReference] = useState<string | null>(null);
-  // Remembered from the start, because linking a first tag signs the customer in part-way through.
+  // Remembered from the start: first-time customers aren't signed in, and sign in once linking is done.
   const [isFirstTag, setIsFirstTag] = useState<boolean | null>(null);
 
   // hooks
@@ -86,7 +85,7 @@ export default function ActivationFlow() {
   const exitHref = isFirstTag ? routes.login : routes.home;
 
   // effect
-  // Once linked, refresh the card list and the session (a first-time customer is now signed in).
+  // Once linked, refresh the card list so the new tag shows.
   useEffect(() => {
     if (!isLinked) return;
 
@@ -115,7 +114,8 @@ export default function ActivationFlow() {
         onSuccess: (attempt) => {
           setReference(attempt.reference);
           submitCode.reset();
-          setStep("code");
+          // Only first-time MTN numbers get a Paystack SMS code; everyone else gets the prompt straight away.
+          setStep(attempt.next_action === "send_otp" ? "code" : "approve");
         },
       },
     );
@@ -124,7 +124,7 @@ export default function ActivationFlow() {
   const handleCode = (code: string) => {
     if (!reference) return;
 
-    submitCode.mutate({ reference, code }, { onSuccess: () => setStep("approve") });
+    submitCode.mutate({ reference, tag_uid: uid, code }, { onSuccess: () => setStep("approve") });
   };
 
   const goBack = () => {
@@ -140,7 +140,7 @@ export default function ActivationFlow() {
       title={
         isFirstTag ? (
           <>
-            Link your tag to <span className="text-primary">get started.</span>
+            Link your card to <span className="text-primary">get started.</span>
           </>
         ) : (
           <>
@@ -148,7 +148,7 @@ export default function ActivationFlow() {
           </>
         )
       }
-      description="Find your tag, choose the number that pays, then approve a one-off GH₵ 1.00 linking fee."
+      description="Find your card or sticker, choose the number that pays, then approve a one-off GH₵ 1.00 linking fee."
     >
       <header className="flex h-12 items-center justify-between">
         {isLinked || step === "approve" ? (
@@ -204,12 +204,6 @@ export default function ActivationFlow() {
               isSubmitting={submitCode.isPending}
               isResending={startLinking.isPending}
               errorMessage={submitCode.error ? getErrorMessage(submitCode.error, CODE_ERROR) : undefined}
-              hint={
-                <p className="text-sm text-muted-foreground">
-                  Demo mode: no SMS is sent. Use {DEMO_PAYSTACK_CODE}. Try 000000 (declined), 111111 (low balance) or
-                  999999 (no answer).
-                </p>
-              }
               onSubmit={handleCode}
               onResend={handleStart}
             />

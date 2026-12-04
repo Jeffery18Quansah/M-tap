@@ -6,9 +6,10 @@ export interface SessionModel {
   network?: MomoNetwork;
 }
 
-// Mock contract: the sign-in step first checks whether this number has a tag linked.
-// Customers without one are sent to link a tag instead (they can't sign in yet).
-export interface LoginCheckModel {
+// Result of entering the SMS code. Customers without a linked tag are signed straight back out
+// and sent to link one instead (the wallet is only for customers with a tag).
+export interface LoginResultModel {
+  session: SessionModel | null;
   has_linked_tag: boolean;
 }
 

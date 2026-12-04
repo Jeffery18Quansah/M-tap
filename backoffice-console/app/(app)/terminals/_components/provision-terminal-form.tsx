@@ -26,7 +26,7 @@ export default function ProvisionTerminalForm({ onProvisioned, onCancel }: Provi
   const provisionTerminal = useProvisionTerminal();
   const form = useForm<ProvisionTerminalFormValues>({
     resolver: zodResolver(provisionTerminalFormSchema),
-    defaultValues: { merchant_code: "", terminal_identifier: "", hardware_mac: "" },
+    defaultValues: { merchant_id: "", terminal_identifier: "", hardware_mac: "" },
   });
 
   // variables
@@ -49,24 +49,24 @@ export default function ProvisionTerminalForm({ onProvisioned, onCancel }: Provi
       </DialogHeader>
 
       <div className="flex flex-col gap-5">
-        <Field data-invalid={Boolean(errors.merchant_code)}>
+        <Field data-invalid={Boolean(errors.merchant_id)}>
           <FieldLabel htmlFor="merchant">Merchant</FieldLabel>
           <NativeSelect
             id="merchant"
             disabled={isLoadingMerchants}
-            aria-invalid={Boolean(errors.merchant_code)}
+            aria-invalid={Boolean(errors.merchant_id)}
             className="h-12"
-            {...form.register("merchant_code")}
+            {...form.register("merchant_id")}
           >
             <option value="">{isLoadingMerchants ? "Loading merchants…" : "Choose a merchant"}</option>
             {activeMerchants.map((merchant) => (
-              <option key={merchant.id} value={merchant.merchant_code}>
+              <option key={merchant.id} value={merchant.id}>
                 {merchant.business_name} ({merchant.merchant_code})
               </option>
             ))}
           </NativeSelect>
-          {errors.merchant_code ? (
-            <FieldError errors={[errors.merchant_code]} />
+          {errors.merchant_id ? (
+            <FieldError errors={[errors.merchant_id]} />
           ) : (
             <FieldDescription>Only merchants with approved KYC are listed.</FieldDescription>
           )}
@@ -102,7 +102,7 @@ export default function ProvisionTerminalForm({ onProvisioned, onCancel }: Provi
           {errors.hardware_mac ? (
             <FieldError errors={[errors.hardware_mac]} />
           ) : (
-            <FieldDescription>Printed on the ESP32 board label.</FieldDescription>
+            <FieldDescription>Printed on the ESP32 board label. Leave blank for a SoftPOS phone.</FieldDescription>
           )}
         </Field>
       </div>

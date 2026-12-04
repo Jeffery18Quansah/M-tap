@@ -77,7 +77,7 @@ export default function NumberStep({ uid, defaults, onContinue }: NumberStepInte
         description={
           <>
             Tag <span className="font-mono font-semibold text-black">{formatTagUid(uid)}</span> will pay from this
-            mobile money number. One tag, one number.
+            mobile money number. One card, one number.
           </>
         }
       />

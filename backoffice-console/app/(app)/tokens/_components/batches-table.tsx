@@ -21,7 +21,7 @@ export default function BatchesTable() {
         <h2 id="batches-title" className="text-xl font-bold tracking-tight">
           Batch history
         </h2>
-        <p className="text-sm text-muted-foreground">Every factory upload, newest first.</p>
+        <p className="text-sm text-muted-foreground">The 20 most recent factory uploads, newest first.</p>
       </div>
 
       {isPending && <Skeleton className="h-48 rounded-2xl" aria-busy="true" aria-label="Loading batches" />}
@@ -52,7 +52,7 @@ export default function BatchesTable() {
           <TableBody>
             {batches.map((batch) => (
               <TableRow key={batch.id}>
-                <TableCell className="py-3.5 font-mono text-xs font-semibold">{batch.batch_code}</TableCell>
+                <TableCell className="max-w-56 truncate py-3.5 font-mono text-xs font-semibold">{batch.file_name}</TableCell>
                 <TableCell className="hidden text-muted-foreground sm:table-cell">{formatDayAndTime(batch.uploaded_at)}</TableCell>
                 <TableCell className="hidden text-muted-foreground md:table-cell">{batch.uploaded_by}</TableCell>
                 <TableCell className="text-right font-medium tabular-nums">{formatNumber(batch.accepted)}</TableCell>

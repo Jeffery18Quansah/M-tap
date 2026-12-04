@@ -1,12 +1,11 @@
-// Merchants are paid out through a Paystack subaccount, created during onboarding.
-// PLACEHOLDER shapes until the live Paystack integration: they follow what Paystack's
-// "resolve account" and "create subaccount" steps need, not a real backend contract.
+// Merchants are paid out through Paystack, to the settlement account saved on the business.
 
 export type PayoutMethod = "MOMO" | "BANK";
 
 export interface PayoutAccountModel {
   // Paystack's id for the merchant's subaccount, e.g. "ACCT_8f4s1eq7ml".
-  subaccount_code: string;
+  // null until M-Tap approves the business's KYC and creates the subaccount.
+  subaccount_code: string | null;
   method: PayoutMethod;
   provider_code: string;
   provider_name: string;
@@ -14,10 +13,11 @@ export interface PayoutAccountModel {
   account_number: string;
   // The name the bank or mobile network has on the account.
   account_name: string;
+  // When the payout details were last changed.
   created_at: string;
 }
 
-// Step 1: look up the account so the merchant can confirm the name before we create anything.
+// Step 1: look up the account so the merchant can confirm the name before saving anything.
 export interface ResolvePayoutPayload {
   method: PayoutMethod;
   provider_code: string;
@@ -28,7 +28,7 @@ export interface ResolvedPayoutAccountModel {
   account_name: string;
 }
 
-// Step 2: create the subaccount with the confirmed details.
-export interface CreateSubaccountPayload extends ResolvePayoutPayload {
-  business_name: string;
+// Step 2: save the confirmed details, with the code the backend just texted to the owner.
+export interface SavePayoutAccountPayload extends ResolvePayoutPayload {
+  otp: string;
 }

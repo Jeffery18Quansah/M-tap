@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { cedisTextToPesewas } from "@/lib/money";
 
-// Assumed bounds until the backend confirms them: GH₵ 1.00 to GH₵ 5,000.00.
+// The backend accepts GH₵ 1.00 to GH₵ 10,000.00; the wallet offers up to GH₵ 5,000.00.
 const MIN_DAILY_LIMIT_PESEWAS = 100;
 const MAX_DAILY_LIMIT_PESEWAS = 500_000;
 

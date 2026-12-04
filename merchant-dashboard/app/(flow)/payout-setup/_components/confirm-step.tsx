@@ -2,6 +2,7 @@
 
 import { maskPayoutNumber, payoutMethodLabels, providerName } from "@/lib/payout-providers";
 import type { ResolvePayoutPayload } from "@/models/payout";
+import { useBankProviders } from "@/hooks/use-payouts";
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
 
@@ -24,9 +25,15 @@ export default function ConfirmStep({
   onConfirm,
   onEdit,
 }: ConfirmStepInterface) {
+  // hooks
+  const banks = useBankProviders();
+
   return (
     <div className="flex flex-col gap-7">
-      <StepHeading title="Is this the right account?" description="Check the name. Payouts will only go to this account." />
+      <StepHeading
+        title="Is this the right account?"
+        description="Check the name. Payouts will only go to this account. We'll text you a code to confirm."
+      />
 
       {/* The name from the bank or network, shown big so it's easy to check. */}
       <div className="rounded-3xl bg-accent p-5">
@@ -38,7 +45,7 @@ export default function ConfirmStep({
         <div className="flex justify-between gap-4 py-4">
           <dt className="text-muted-foreground">Paid to</dt>
           <dd className="text-right font-semibold">
-            {payoutMethodLabels[details.method]} · {providerName(details.method, details.provider_code)}
+            {payoutMethodLabels[details.method]} · {providerName(details.method, details.provider_code, banks)}
           </dd>
         </div>
         <div className="flex justify-between gap-4 py-4">
@@ -59,7 +66,7 @@ export default function ConfirmStep({
 
       <div className="flex flex-col gap-2">
         <Button size="lg" onClick={onConfirm} disabled={isCreating}>
-          {isCreating ? "Setting up payouts…" : "Yes, use this account"}
+          {isCreating ? "Sending a code…" : "Yes, use this account"}
         </Button>
         <Button size="lg" variant="ghost" onClick={onEdit} disabled={isCreating}>
           Change details

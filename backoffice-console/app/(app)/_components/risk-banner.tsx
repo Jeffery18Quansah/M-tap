@@ -16,7 +16,7 @@ export default function RiskBanner() {
   if (!alerts || alerts.length === 0) return null;
 
   // variables
-  const newest = [...alerts].sort((a, b) => b.triggered_at.localeCompare(a.triggered_at))[0];
+  const newest = [...alerts].sort((a, b) => b.frozen_at.localeCompare(a.frozen_at))[0];
 
   return (
     <section
@@ -32,8 +32,8 @@ export default function RiskBanner() {
             {alerts.length} {alerts.length === 1 ? "tag was" : "tags were"} frozen by velocity rules
           </p>
           <p className="text-sm text-muted-foreground">
-            Newest {formatLastSeen(newest.triggered_at, now).toLowerCase()} at {newest.business_name}. Each needs a
-            review before it can be unfrozen.
+            Newest {formatLastSeen(newest.frozen_at, now).toLowerCase()}. Each needs a review before it can be
+            unfrozen.
           </p>
         </div>
       </div>

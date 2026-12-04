@@ -35,13 +35,16 @@ export default function RegisterMerchantForm({ onDone }: RegisterMerchantFormInt
     registerMerchant.mutate(
       {
         business_name: values.business_name,
-        merchant_code: values.merchant_code,
+        merchant_code: values.merchant_code || undefined,
         // The schema already checked this converts.
         settlement_msisdn: toGhanaE164(values.settlement_msisdn) ?? "",
       },
       {
         onSuccess: (merchant) => {
-          toast.success(`${merchant.business_name} registered. KYC review is next.`);
+          toast.success(
+            `${merchant.business_name} is registered as ${merchant.merchant_code}` +
+              (merchant.resolved_account_name ? `. Payouts go to ${merchant.resolved_account_name}.` : "."),
+          );
           onDone();
         },
       },
@@ -53,7 +56,8 @@ export default function RegisterMerchantForm({ onDone }: RegisterMerchantFormInt
       <DialogHeader>
         <DialogTitle className="text-xl font-bold">Register a merchant</DialogTitle>
         <DialogDescription>
-          They start as &ldquo;Awaiting KYC&rdquo; and can&apos;t take payments until you approve them.
+          Only register a business you have already vetted: it&apos;s active straight away. M-Tap checks the MoMo
+          number with Paystack and sets up the merchant&apos;s payout split.
         </DialogDescription>
       </DialogHeader>
 
@@ -72,7 +76,7 @@ export default function RegisterMerchantForm({ onDone }: RegisterMerchantFormInt
         </Field>
 
         <Field data-invalid={Boolean(errors.merchant_code)}>
-          <FieldLabel htmlFor="merchant-code">Merchant code</FieldLabel>
+          <FieldLabel htmlFor="merchant-code">Merchant code (optional)</FieldLabel>
           <Input
             id="merchant-code"
             autoComplete="off"
@@ -86,12 +90,14 @@ export default function RegisterMerchantForm({ onDone }: RegisterMerchantFormInt
           {errors.merchant_code ? (
             <FieldError errors={[errors.merchant_code]} />
           ) : (
-            <FieldDescription>Printed on receipts and used in reports. It can&apos;t be changed later.</FieldDescription>
+            <FieldDescription>
+              Printed on receipts and used in reports. It can&apos;t be changed later. Leave blank to have one made up.
+            </FieldDescription>
           )}
         </Field>
 
         <Field data-invalid={Boolean(errors.settlement_msisdn)}>
-          <FieldLabel htmlFor="settlement-msisdn">Settlement MoMo number</FieldLabel>
+          <FieldLabel htmlFor="settlement-msisdn">Payout MoMo number</FieldLabel>
           <Input
             id="settlement-msisdn"
             type="tel"
@@ -105,7 +111,9 @@ export default function RegisterMerchantForm({ onDone }: RegisterMerchantFormInt
           {errors.settlement_msisdn ? (
             <FieldError errors={[errors.settlement_msisdn]} />
           ) : (
-            <FieldDescription>The merchant also signs in to their dashboard with this number.</FieldDescription>
+            <FieldDescription>
+              Payouts go here. The owner also signs in to their dashboard with this number, by SMS code.
+            </FieldDescription>
           )}
         </Field>
       </div>

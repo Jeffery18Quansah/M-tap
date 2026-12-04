@@ -24,8 +24,8 @@ const apps: AppCard[] = [
   {
     eyebrow: "For customers",
     title: "M-Tap Wallet",
-    body: "Everything about your tags and payments, on your phone.",
-    features: ["See every tap and what it cost", "Freeze a lost sticker straight away", "Add another sticker or card"],
+    body: "Everything about your cards and payments, on your phone.",
+    features: ["See every tap and what it cost", "Freeze a lost card straight away", "Add another card or sticker"],
     cta: "Open M-Tap Wallet",
     href: appLinks.wallet,
     background: "bg-[#FFF6D6]",

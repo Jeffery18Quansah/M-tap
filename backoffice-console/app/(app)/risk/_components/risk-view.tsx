@@ -26,7 +26,7 @@ export default function RiskView() {
   const now = useNow();
 
   // variables
-  const sortedAlerts = alerts ? [...alerts].sort((a, b) => b.triggered_at.localeCompare(a.triggered_at)) : [];
+  const sortedAlerts = alerts ? [...alerts].sort((a, b) => b.frozen_at.localeCompare(a.frozen_at)) : [];
 
   // functions
   const handleOpenChange = (open: boolean) => {
@@ -40,7 +40,7 @@ export default function RiskView() {
     if (!unfreezing) return;
 
     unfreezeTag.mutate(
-      { alert_id: unfreezing.id, tag_uid: unfreezing.tag_uid, reason },
+      { tag_uid: unfreezing.tag_uid, reason },
       {
         onSuccess: () => {
           toast.success(`Tag ${unfreezing.tag_uid} is active again`);
@@ -86,7 +86,7 @@ export default function RiskView() {
       {sortedAlerts.length > 0 && (
         <ul className="flex flex-col gap-3" aria-label="Velocity alerts">
           {sortedAlerts.map((alert, index) => (
-            <li key={alert.id}>
+            <li key={alert.tag_uid}>
               <AlertRow alert={alert} index={index} now={now} onUnfreeze={() => setUnfreezing(alert)} />
             </li>
           ))}
@@ -97,7 +97,7 @@ export default function RiskView() {
         open={Boolean(unfreezing)}
         onOpenChange={handleOpenChange}
         title={`Unfreeze ${unfreezing?.tag_uid ?? "tag"}?`}
-        description="The tag can take payments again straight away. Only do this once you've confirmed the prompts were the customer's own."
+        description="The tag can take payments again straight away and its prompt counter resets. Only do this once you've confirmed the prompts were the customer's own."
         confirmLabel="Unfreeze tag"
         isPending={unfreezeTag.isPending}
         errorMessage={unfreezeTag.error ? getErrorMessage(unfreezeTag.error, "We couldn't unfreeze that tag.") : undefined}

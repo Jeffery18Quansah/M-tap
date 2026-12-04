@@ -5,8 +5,8 @@ import ActivateFlow from "./_components/activate-flow";
 import Loading from "./loading";
 
 export const metadata: Metadata = {
-  title: "Link your tag — M-Tap",
-  description: "Link your M-Tap tag to your mobile money number with a one-off GH₵ 1.00 linking fee.",
+  title: "Link your card — M-Tap",
+  description: "Link your M-Tap card or sticker to your mobile money number with a one-off GH₵ 1.00 linking fee.",
 };
 
 export default function ActivatePage() {

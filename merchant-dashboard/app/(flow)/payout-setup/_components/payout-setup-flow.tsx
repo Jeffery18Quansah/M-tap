@@ -5,12 +5,16 @@ import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import Link from "next/link";
 
-import { useCreateSubaccount, useResolvePayoutAccount, useSession, useSignOut } from "@/hooks";
+import { useRequestPayoutOtp, useResolvePayoutAccount, useSavePayoutAccount, useSession, useSignOut } from "@/hooks";
 import type { PayoutAccountModel, ResolvePayoutPayload } from "@/models/payout";
 import StepTransition from "@/components/step-transition";
 import StepProgress from "@/components/step-progress";
+import StepHeading from "@/components/step-heading";
 import { getErrorMessage } from "@/lib/api-error";
 import FlowShell from "@/components/flow-shell";
+import OtpForm from "@/components/otp-form";
+import { isOwner } from "@/models/merchant";
+import { maskPhone } from "@/lib/phone";
 import { Button } from "@/components/ui/button";
 import { routes } from "@/routes";
 
@@ -19,9 +23,10 @@ import ConfirmStep from "./confirm-step";
 import IntroStep from "./intro-step";
 import DoneStep from "./done-step";
 
-type SetupStep = "intro" | "details" | "confirm" | "done";
+// confirm → code: the backend texts the owner a code before the payout account can change.
+type SetupStep = "intro" | "details" | "confirm" | "code" | "done";
 
-const stageOf: Record<SetupStep, 1 | 2 | 3> = { intro: 1, details: 1, confirm: 2, done: 3 };
+const stageOf: Record<SetupStep, 1 | 2 | 3> = { intro: 1, details: 1, confirm: 2, code: 2, done: 3 };
 
 export default function PayoutSetupFlow() {
   // routes or navigation
@@ -41,7 +46,8 @@ export default function PayoutSetupFlow() {
   // hooks
   const { data: session } = useSession();
   const resolveAccount = useResolvePayoutAccount();
-  const createSubaccount = useCreateSubaccount();
+  const requestOtp = useRequestPayoutOtp();
+  const saveAccount = useSavePayoutAccount();
   const signOut = useSignOut();
 
   // functions
@@ -56,10 +62,14 @@ export default function PayoutSetupFlow() {
   };
 
   const handleConfirm = () => {
-    if (!details || !session) return;
+    requestOtp.mutate(undefined, { onSuccess: () => setStep("code") });
+  };
 
-    createSubaccount.mutate(
-      { ...details, business_name: session.business_name },
+  const handleCode = (otp: string) => {
+    if (!details) return;
+
+    saveAccount.mutate(
+      { ...details, otp },
       {
         onSuccess: (account) => {
           setCreatedAccount(account);
@@ -70,8 +80,11 @@ export default function PayoutSetupFlow() {
   };
 
   const handleBack = () => {
-    if (step === "confirm") {
-      createSubaccount.reset();
+    if (step === "code") {
+      saveAccount.reset();
+      setStep("confirm");
+    } else if (step === "confirm") {
+      requestOtp.reset();
       setStep("details");
     } else if (step === "details" && !isChanging) {
       setStep("intro");
@@ -79,7 +92,9 @@ export default function PayoutSetupFlow() {
   };
 
   // variables
-  const showBackButton = step === "confirm" || (step === "details" && !isChanging);
+  const showBackButton = step === "confirm" || step === "code" || (step === "details" && !isChanging);
+  // Only the owner can change where the money goes (the backend enforces this too).
+  const isBlocked = Boolean(session && !isOwner(session.role));
 
   return (
     <FlowShell
@@ -109,6 +124,17 @@ export default function PayoutSetupFlow() {
       </header>
 
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col pt-8 pb-10 lg:justify-center lg:py-10">
+        {isBlocked ? (
+          <div className="flex flex-col gap-7">
+            <StepHeading
+              title="Ask the business owner"
+              description="Only the owner of this business can set up or change where payouts go."
+            />
+            <Button asChild size="lg">
+              <Link href={routes.live}>Back to the dashboard</Link>
+            </Button>
+          </div>
+        ) : (
         <StepTransition stepKey={step}>
           {step === "intro" && <IntroStep businessName={session?.business_name ?? ""} onStart={() => setStep("details")} />}
           {step === "details" && (
@@ -126,18 +152,31 @@ export default function PayoutSetupFlow() {
               details={details}
               accountName={accountName}
               businessName={session?.business_name ?? ""}
-              isCreating={createSubaccount.isPending}
+              isCreating={requestOtp.isPending}
               errorMessage={
-                createSubaccount.error
-                  ? getErrorMessage(createSubaccount.error, "We couldn't set up payouts. Please try again.")
-                  : undefined
+                requestOtp.error ? getErrorMessage(requestOtp.error, "We couldn't send a code. Please try again.") : undefined
               }
               onConfirm={handleConfirm}
               onEdit={handleBack}
             />
           )}
+          {step === "code" && session && (
+            <OtpForm
+              destination={maskPhone(session.phone_number)}
+              isSubmitting={saveAccount.isPending}
+              isResending={requestOtp.isPending}
+              errorMessage={
+                saveAccount.error
+                  ? getErrorMessage(saveAccount.error, "We couldn't save that account. Please try again.")
+                  : undefined
+              }
+              onSubmit={handleCode}
+              onResend={() => requestOtp.mutate()}
+            />
+          )}
           {step === "done" && createdAccount && <DoneStep account={createdAccount} isChanging={isChanging} />}
         </StepTransition>
+        )}
       </div>
 
       {/* New merchants can't skip this step, so give them a way out. */}
@@ -146,7 +185,7 @@ export default function PayoutSetupFlow() {
           Not the right business?{" "}
           <button
             type="button"
-            onClick={() => signOut.mutate(undefined, { onSuccess: () => router.replace(routes.login) })}
+            onClick={() => signOut.mutate(undefined, { onSettled: () => router.replace(routes.login) })}
             className="font-medium text-foreground underline-offset-4 hover:underline"
           >
             Sign out

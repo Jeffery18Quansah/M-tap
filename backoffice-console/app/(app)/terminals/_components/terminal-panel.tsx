@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import type { TerminalModel, TerminalSecretModel } from "@/models/terminal";
-import { isOnline, offlineDisplay, onlineDisplay } from "@/lib/status";
+import { isOnline, offlineDisplay, onlineDisplay, terminalStatusDisplay } from "@/lib/status";
 import { useMediaQuery, useRotateTerminalKey } from "@/hooks";
 import StepTransition from "@/components/step-transition";
 import { formatDate, formatLastSeen } from "@/lib/dates";
@@ -52,7 +52,8 @@ function TerminalDetails({ terminal, now, onRotated }: TerminalDetailsInterface)
   const rotateKey = useRotateTerminalKey();
 
   // variables
-  const online = isOnline(terminal.last_heartbeat, now);
+  const online = isOnline(terminal, now);
+  const statusDisplay = terminalStatusDisplay[terminal.status] ?? (online ? onlineDisplay : offlineDisplay);
   const name = terminal.terminal_identifier;
 
   // functions
@@ -83,8 +84,9 @@ function TerminalDetails({ terminal, now, onRotated }: TerminalDetailsInterface)
             <div>
               <p className="font-heading text-2xl font-bold">Rotate the signing key?</p>
               <p className="mt-2 text-sm text-muted-foreground">
-                {name} keeps working on key version {terminal.key_version} until the new secret is loaded onto it. You&apos;ll
-                see the new secret once, so have the device ready.
+                The current key (version {terminal.key_version}) stops working straight away, so {name} can&apos;t take
+                payments until the new secret is loaded onto it. You&apos;ll see the new secret once, so have the device
+                ready.
               </p>
             </div>
             {rotateKey.error && (
@@ -107,12 +109,12 @@ function TerminalDetails({ terminal, now, onRotated }: TerminalDetailsInterface)
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Connection</dt>
                 <dd>
-                  <StatusText status={online ? onlineDisplay : offlineDisplay} />
+                  <StatusText status={statusDisplay} />
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Last heartbeat</dt>
-                <dd className="font-medium">{formatLastSeen(terminal.last_heartbeat, now)}</dd>
+                <dd className="font-medium">{terminal.last_heartbeat ? formatLastSeen(terminal.last_heartbeat, now) : "Never"}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Merchant code</dt>
@@ -120,12 +122,13 @@ function TerminalDetails({ terminal, now, onRotated }: TerminalDetailsInterface)
               </div>
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">MAC address</dt>
-                <dd className="font-mono text-xs leading-5 font-medium">{terminal.hardware_mac}</dd>
+                <dd className="font-mono text-xs leading-5 font-medium">{terminal.hardware_mac ?? "None (SoftPOS)"}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Signing key</dt>
                 <dd className="font-medium tabular-nums">
-                  Version {terminal.key_version} · {formatDate(terminal.key_rotated_at)}
+                  Version {terminal.key_version}
+                  {terminal.key_rotated_at && ` · ${formatDate(terminal.key_rotated_at)}`}
                 </dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
@@ -134,7 +137,7 @@ function TerminalDetails({ terminal, now, onRotated }: TerminalDetailsInterface)
               </div>
             </dl>
 
-            {!online && (
+            {!online && terminal.status === "ACTIVE" && (
               <p className="text-sm text-muted-foreground">
                 No heartbeat for over 2 minutes. Ask the merchant to check the pod has power and Wi-Fi.
               </p>

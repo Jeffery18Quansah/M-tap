@@ -1,12 +1,56 @@
-import type { CreateSubaccountPayload, ResolvePayoutPayload } from "@/models/payout";
+import type {
+  ResolvedPayoutAccountModel,
+  SavePayoutAccountPayload,
+  ResolvePayoutPayload,
+  PayoutAccountModel,
+} from "@/models/payout";
+import type { MerchantApiModel } from "@/models/merchant";
 
-import { mockApi } from "@/lib/mock-api";
+import type { PayoutProvider } from "@/lib/payout-providers";
+import { toPayoutAccount } from "@/services/auth";
+import { http } from "@/lib/http";
 
-// PLACEHOLDERS until the live Paystack integration. The real flow will go through our backend
-// (never straight from the browser, because it needs the Paystack secret key):
-//   1. resolve the MoMo/bank account so the merchant can confirm the name,
-//   2. create the Paystack subaccount and save its subaccount_code against the merchant.
+// 1. Check the account with Paystack (through our backend) so the merchant can confirm the name.
+export const resolvePayoutAccountService = async ({
+  provider_code,
+  account_number,
+}: ResolvePayoutPayload): Promise<ResolvedPayoutAccountModel> => {
+  const { data } = await http.get<ResolvedPayoutAccountModel>("/settlement/resolve-account", {
+    params: { account_number, bank_code: provider_code },
+  });
+  return { account_name: data.account_name };
+};
 
-export const resolvePayoutAccountService = (payload: ResolvePayoutPayload) => mockApi.resolvePayoutAccount(payload);
+// 2. Text a confirmation code to the owner's phone (owners only).
+export const requestPayoutOtpService = async (): Promise<void> => {
+  await http.post("/merchant/settlement-account/request-otp");
+};
 
-export const createSubaccountService = (payload: CreateSubaccountPayload) => mockApi.createSubaccount(payload);
+// 3. Save the account with that code. The backend checks the name with Paystack again
+//    and updates the Paystack subaccount if the business already has one.
+export const savePayoutAccountService = async ({
+  method,
+  provider_code,
+  account_number,
+  otp,
+}: SavePayoutAccountPayload): Promise<PayoutAccountModel> => {
+  const { data } = await http.patch<MerchantApiModel>("/merchant/settlement-account", {
+    otp,
+    settlement_type: method,
+    settlement_bank_code: provider_code,
+    settlement_account_number: account_number,
+  });
+
+  const account = toPayoutAccount(data);
+  if (!account) throw new Error("We couldn't save that account. Please try again.");
+
+  return account;
+};
+
+// Ghana banks Paystack can pay out to, with Paystack's own codes.
+export const getBankProvidersService = async (): Promise<PayoutProvider[]> => {
+  const { data } = await http.get<{ banks: { code: string; name: string }[] }>("/settlement/banks", {
+    params: { type: "BANK" },
+  });
+  return data.banks.map(({ code, name }) => ({ code, name }));
+};

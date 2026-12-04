@@ -15,14 +15,14 @@ export const useCheckoutIntent = (txId: string) =>
 export const usePayReverseTap = () => useMutation({ mutationFn: payReverseTapService });
 
 // Checks every 2 seconds while the customer approves the MoMo PIN prompt, then stops.
-// `attempt` is part of the key so "Try again" doesn't reuse the last attempt's result.
-export const useCheckoutStatus = (txId: string, attempt: number, enabled: boolean) => {
+// Each attempt is its own transaction, so "Try again" never reuses the last attempt's result.
+export const useCheckoutStatus = (transactionId: string | null) => {
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: ["checkout-status", txId, attempt],
-    queryFn: () => getCheckoutStatusService(txId),
-    enabled,
+    queryKey: ["checkout-status", transactionId],
+    queryFn: () => getCheckoutStatusService(transactionId ?? ""),
+    enabled: Boolean(transactionId),
     refetchInterval: (current) => {
       const state = current.state.data?.settlement_state;
 

@@ -31,8 +31,8 @@ export default function AuditFilters({ values, onChange, onClear }: AuditFilters
   return (
     <div className="flex flex-col gap-3">
       <SearchInput
-        aria-label="Search by entity or actor ID"
-        placeholder="Search by tag UID, merchant code, terminal or staff email"
+        aria-label="Search by ID, code or staff email"
+        placeholder="Tag UID, merchant code, terminal (POD_001), staff email or any ID"
         value={values.search}
         onChange={(event) => update("search", event.target.value)}
         className="lg:max-w-xl"

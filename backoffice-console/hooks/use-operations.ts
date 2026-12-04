@@ -9,23 +9,19 @@ import {
   setMerchantStatusService,
   registerMerchantService,
   uploadTokenBatchService,
-  getTokenBatchesService,
   getTelemetryService,
   getMerchantsService,
   getTerminalsService,
   getAuditLogsService,
   unfreezeTagService,
-  getAlertsService,
   lookupTagService,
 } from "@/services/operations";
 
 const keys = {
   telemetry: ["telemetry"],
-  alerts: ["alerts"],
   merchants: ["merchants"],
   terminals: ["terminals"],
   inventory: ["tokens", "inventory"],
-  batches: ["tokens", "batches"],
   audit: ["audit"],
 };
 
@@ -38,18 +34,30 @@ const refresh = (queryClient: QueryClient, ...queryKeys: string[][]) => {
 
 // Live-ish: refreshes every 10 seconds while the page is open.
 export const useTelemetry = () =>
-  useQuery({ queryKey: keys.telemetry, queryFn: getTelemetryService, refetchInterval: 10_000 });
+  useQuery({
+    queryKey: keys.telemetry,
+    queryFn: getTelemetryService,
+    refetchInterval: 10_000,
+    select: (data) => data.telemetry,
+  });
 
 // ---------------------------------------------------------------- risk
 
-export const useAlerts = () => useQuery({ queryKey: keys.alerts, queryFn: getAlertsService, refetchInterval: 30_000 });
+// Frozen tags arrive with the telemetry, so the Overview banner and the Risk page share one request.
+export const useAlerts = () =>
+  useQuery({
+    queryKey: keys.telemetry,
+    queryFn: getTelemetryService,
+    refetchInterval: 10_000,
+    select: (data) => data.alerts,
+  });
 
 export const useUnfreezeTag = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: unfreezeTagService,
-    onSuccess: () => refresh(queryClient, keys.alerts, keys.inventory),
+    onSuccess: () => refresh(queryClient, keys.telemetry, keys.inventory),
   });
 };
 
@@ -102,14 +110,16 @@ export const useRotateTerminalKey = () => {
 
 export const useTokenInventory = () => useQuery({ queryKey: keys.inventory, queryFn: getTokenInventoryService });
 
-export const useTokenBatches = () => useQuery({ queryKey: keys.batches, queryFn: getTokenBatchesService });
+// The newest 20 batches come with the inventory counts.
+export const useTokenBatches = () =>
+  useQuery({ queryKey: keys.inventory, queryFn: getTokenInventoryService, select: (data) => data.batches });
 
 export const useUploadTokenBatch = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: uploadTokenBatchService,
-    onSuccess: () => refresh(queryClient, keys.inventory, keys.batches),
+    onSuccess: () => refresh(queryClient, keys.inventory),
   });
 };
 
@@ -127,8 +137,8 @@ export const useAuditLogs = (query: AuditQueryModel) =>
   useInfiniteQuery({
     queryKey: [...keys.audit, query],
     queryFn: ({ pageParam }) => getAuditLogsService(query, pageParam),
-    initialPageParam: null as string | null,
-    getNextPageParam: (lastPage) => lastPage.next_cursor,
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => lastPage.next_page,
     // Keeps the current rows on screen while a new filter loads, instead of flashing a skeleton.
     placeholderData: keepPreviousData,
   });

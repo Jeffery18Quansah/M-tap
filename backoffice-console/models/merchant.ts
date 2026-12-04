@@ -1,27 +1,42 @@
-// merchant_code, business_name and settlement_msisdn come from the MERCHANTS table in the master spec.
-// PENDING_KYC covers the "merchant KYC/onboarding" step the spec mentions.
-export type MerchantStatus = "PENDING_KYC" | "ACTIVE" | "SUSPENDED";
+// From the merchants table. PENDING_KYC and KYC_REJECTED are self-registered merchants a reviewer hasn't approved.
+export type MerchantStatus = "PENDING_KYC" | "KYC_REJECTED" | "ACTIVE" | "SUSPENDED" | "INACTIVE";
 
 export interface MerchantModel {
   id: string;
   merchant_code: string;
   business_name: string;
+  // The contact number; the owner signs in to the dashboard with it.
   settlement_msisdn: string;
+  settlement_type: "MOMO" | "BANK";
+  settlement_bank_code: string;
+  settlement_account_number: string;
+  // The account holder's name as Paystack confirmed it.
+  resolved_account_name: string | null;
   status: MerchantStatus;
+  kyc_rejection_reason: string | null;
   terminal_count: number;
   created_at: string;
 }
 
-// POST /api/v1/admin/merchants (spec; not deployed yet).
+// POST /admin/merchants. Staff-registered merchants are active straight away.
 export interface RegisterMerchantPayload {
-  merchant_code: string;
+  // Optional: the backend makes one up (MCH-XXXXXX) when left out.
+  merchant_code?: string;
   business_name: string;
   settlement_msisdn: string;
 }
 
-// Mock contract: approve KYC, suspend or reactivate.
 export interface SetMerchantStatusPayload {
-  id: string;
+  merchant: MerchantModel;
   status: MerchantStatus;
   reason: string;
+}
+
+// Each list call is one page from GET /admin/merchants.
+export interface MerchantPageApiModel {
+  items: (Omit<MerchantModel, "resolved_account_name" | "kyc_rejection_reason"> & {
+    resolved_account_name?: string;
+    kyc_rejection_reason?: string;
+  })[];
+  total_count: number;
 }

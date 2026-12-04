@@ -43,7 +43,7 @@ function AuditLog({ initialSearch }: AuditLogInterface) {
 
   // variables
   const query: AuditQueryModel = {
-    entity_id: debouncedSearch.trim() || undefined,
+    q: debouncedSearch.trim() || undefined,
     entity_type: (filters.entityType || undefined) as EntityType | undefined,
     action: filters.action || undefined,
     actor_type: (filters.actorType || undefined) as ActorType | undefined,

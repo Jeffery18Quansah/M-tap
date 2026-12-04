@@ -9,8 +9,9 @@ import {
 
 export const sessionQueryKey = ["session"];
 
+// Re-read now and then, so a role change or a payout account approved by M-Tap shows up.
 export const useSession = () =>
-  useQuery({ queryKey: sessionQueryKey, queryFn: getSessionService, staleTime: Infinity });
+  useQuery({ queryKey: sessionQueryKey, queryFn: getSessionService, staleTime: 5 * 60_000 });
 
 export const useRequestLoginOtp = () => useMutation({ mutationFn: requestLoginOtpService });
 
@@ -30,7 +31,8 @@ export const useSignOut = () => {
   return useMutation({
     mutationFn: signOutService,
     // Drop every cached query so the next person on this phone sees nothing old.
-    onSuccess: () => {
+    // Clear local data even if the network call failed; the cookies expire on their own.
+    onSettled: () => {
       queryClient.clear();
       queryClient.setQueryData(sessionQueryKey, null);
     },

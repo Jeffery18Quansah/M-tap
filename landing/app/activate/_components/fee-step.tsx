@@ -10,8 +10,7 @@ import type { LinkDetails } from "./number-step";
 import StepHeading from "./step-heading";
 
 const whatHappens = [
-  "Paystack texts you a 6-digit code.",
-  "You type the code here.",
+  "Some numbers first get a 6-digit code from Paystack by SMS. If you do, type it here.",
   `A MoMo prompt for ${LINKING_FEE_TEXT} pops up on your phone. Approve it with your PIN.`,
 ];
 
@@ -41,12 +40,12 @@ export default function FeeStep({ uid, details, isStarting, errorMessage, onConf
       <div className="rounded-3xl bg-brand-yellow p-6">
         <p className="text-sm font-medium text-black/70">One-off linking fee</p>
         <p className="mt-1 text-5xl font-semibold tracking-tight text-black tabular-nums">{LINKING_FEE_TEXT}</p>
-        <p className="mt-2 text-sm text-black/75">Charged once for this tag. It isn&apos;t refunded.</p>
+        <p className="mt-2 text-sm text-black/75">Charged once for this card. It isn&apos;t refunded.</p>
       </div>
 
       <dl className="divide-y divide-neutral-100 rounded-3xl border border-neutral-200 px-5 text-sm">
         <div className="flex items-center justify-between py-3.5">
-          <dt className="text-neutral-500">Tag</dt>
+          <dt className="text-neutral-500">Card</dt>
           <dd className="font-mono font-semibold text-black">{formatTagUid(uid)}</dd>
         </div>
         <div className="flex items-center justify-between py-3.5">
@@ -80,7 +79,7 @@ export default function FeeStep({ uid, details, isStarting, errorMessage, onConf
           onChange={(event) => setHasAgreed(event.target.checked)}
           className="mt-1 size-5 shrink-0 accent-black"
         />
-        I agree to pay a one-off, non-refundable {LINKING_FEE_TEXT} from {maskedPhone} to link this tag.
+        I agree to pay a one-off, non-refundable {LINKING_FEE_TEXT} from {maskedPhone} to link this card.
       </label>
 
       {errorMessage && (

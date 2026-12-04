@@ -20,7 +20,10 @@ export const useVerifyLoginOtp = () => {
   return useMutation({
     mutationFn: ({ phone, otp }: { phone: string; otp: string }) =>
       verifyLoginOtpService(phone, otp),
-    onSuccess: (session) => queryClient.setQueryData(sessionQueryKey, session),
+    // Only a customer with a linked tag ends up signed in (see verifyLoginOtpService).
+    onSuccess: (result) => {
+      if (result.session) queryClient.setQueryData(sessionQueryKey, result.session);
+    },
   });
 };
 

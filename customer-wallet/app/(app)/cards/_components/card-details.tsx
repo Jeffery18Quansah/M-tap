@@ -128,7 +128,7 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
               </div>
               <div className="flex justify-between py-4">
                 <dt className="text-muted-foreground">Activated</dt>
-                <dd className="font-medium">{formatDate(token.activated_at)}</dd>
+                <dd className="font-medium">{token.activated_at ? formatDate(token.activated_at) : "Not yet"}</dd>
               </div>
             </dl>
 
