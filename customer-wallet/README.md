@@ -35,27 +35,29 @@ Open http://localhost:3000.
 | `/activate` | Link a tag (signed out for a first tag, signed in to add more): find the tag, choose number and network, pay the one-off GH₵ 1.00 fee |
 | `/pay?tx=…` | Reverse Tap checkout: review, approve with MoMo PIN, result |
 
-## Live vs mock endpoints
+## Backend endpoints
 
-The backend's API docs (`/docs` on the API) only list three customer endpoints so far.
+Every screen talks to the Go backend (`m-tap-backend`) through `/api/v1`; there is no mock layer.
 
-| Feature | Status |
+| Feature | Endpoints |
 |---|---|
-| Link a tag: GH₵ 1.00 Paystack check (start, Paystack code, approval status) | **Mock** (`services/linking.ts`); no endpoints yet |
-| Revoke (`POST /tags/revoke`) | Endpoint exists, but goes through the mock for now (it's permanent) |
-| Login, card list, freeze, spend limit, activity, Reverse Tap | **Mock** (`lib/mock-api.ts`) |
+| Sign in | `POST /auth/customer/request-otp`, `POST /auth/customer/verify-otp`, `GET /customer/me`, `POST /auth/refresh`, `POST /auth/logout` |
+| Link a tag (GH₵ 1.00 Paystack check) | `POST /tags/initiate-pairing`, `POST /tags/verify-otp` (only when Paystack sends a code), `GET /tags/pairing/:reference` |
+| Cards | `GET /customer/tags`, `POST /tags/freeze`, `POST /tags/revoke` |
+| Spending and activity | `GET /customer/me`, `PATCH /customer/spend-limit`, `GET /customer/transactions` |
+| Reverse Tap | `GET /checkout/reverse-tap/:tx_id`, `POST /checkout/reverse-tap`, `GET /checkout/transactions/:id/status` |
 
-Each mock call in `services/` is labelled. Swap it for an `http` call when the endpoint ships.
-Mock data lives in memory, so it resets when the page reloads (the mock sign-in is kept).
+Sessions are HttpOnly cookies set by the backend. `lib/http.ts` refreshes an expired access cookie once and
+retries the request.
 
-### Demo tips
+### Things to know
 
-- Sign in with any Ghana number and the code `123456`.
-- Numbers ending in 5 have no tag yet, so sign-in sends them to link one. Linking signs them in.
-- Linking: Paystack code `123456` works; `000000` = declined, `111111` = not enough balance, `999999` = no answer.
-  Tag `04B89DE1207191` is already linked to someone else; `04EE55AA112233` is revoked.
-- Linking costs a one-off, non-refundable GH₵ 1.00 (mocked: nothing is charged).
-- `/pay?tx=anything` approves after about 5 seconds; `/pay?tx=demo-decline-1` is declined.
+- A number only gets into the wallet once it has a linked tag. Whether it has one is checked after the SMS code,
+  so the sign-in screen never reveals which numbers are M-Tap customers.
+- Linking does not sign anyone in: after the GH₵ 1.00 prompt is approved, first-time customers sign in with an SMS code.
+- Most numbers get the GH₵ 1.00 prompt straight away; only some (first-time MTN) get a Paystack SMS code first.
+- For local testing, run the backend with `MOCK_PAYSTACK_SUCCESS=true`: linking completes straight away and
+  payments settle about a second after you press Pay.
 
 ## How API calls work
 
@@ -76,7 +78,7 @@ there are no CORS issues.
 | `services/` | API calls (`*Service`) |
 | `hooks/` | React Query hooks (`use*`), exported from `hooks/index.ts` |
 | `schemas/` | Zod form schemas |
-| `lib/` | Helpers: `http.ts`, `money.ts`, `phone.ts`, `dates.ts`, `mock-api.ts`… |
+| `lib/` | Helpers: `http.ts`, `money.ts`, `phone.ts`, `dates.ts`… |
 | `providers/` | React Query, theme and Motion providers |
 | `routes/` | Route string constants |
 | `public/brand/` | M-Tap logo (dark text and white text versions) |

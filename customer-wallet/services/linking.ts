@@ -1,12 +1,36 @@
-import type { StartLinkingPayload, SubmitLinkingCodePayload } from "@/models/linking";
+import type {
+  LinkingAttemptModel,
+  LinkingStatusModel,
+  StartLinkingPayload,
+  SubmitLinkingCodePayload,
+} from "@/models/linking";
 
-import { mockApi } from "@/lib/mock-api";
+import { LINKING_FEE_PESEWAS } from "@/lib/networks";
+import { http } from "@/lib/http";
 
-// Mock: linking with the GH₵ 1.00 Paystack check isn't on the backend yet.
-// Replace each with an http call (lib/http.ts) when the endpoints ship.
+interface ApiPairingResult {
+  reference: string;
+  next_action?: string;
+}
 
-export const startLinkingService = (payload: StartLinkingPayload) => mockApi.startLinking(payload);
+// Starts the GH₵ 1.00 Paystack charge. The backend works out the network from the number,
+// so `network` is only used by the wallet to show the right logo.
+export const startLinkingService = async ({ tag_uid, phone_number }: StartLinkingPayload): Promise<LinkingAttemptModel> => {
+  const { data } = await http.post<ApiPairingResult>("/tags/initiate-pairing", { tag_uid, phone_number });
 
-export const submitLinkingCodeService = (payload: SubmitLinkingCodePayload) => mockApi.submitLinkingCode(payload);
+  return {
+    reference: data.reference,
+    amount_pesewas: LINKING_FEE_PESEWAS,
+    next_action: data.next_action ?? "",
+  };
+};
 
-export const getLinkingStatusService = (reference: string) => mockApi.getLinkingStatus(reference);
+// Sends Paystack's SMS code; Paystack then pushes the GH₵ 1.00 prompt to the phone.
+export const submitLinkingCodeService = async ({ tag_uid, code }: SubmitLinkingCodePayload): Promise<void> => {
+  await http.post("/tags/verify-otp", { tag_uid, otp: code });
+};
+
+export const getLinkingStatusService = async (reference: string): Promise<LinkingStatusModel> => {
+  const { data } = await http.get<LinkingStatusModel>(`/tags/pairing/${encodeURIComponent(reference)}`);
+  return data;
+};

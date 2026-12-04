@@ -6,16 +6,17 @@ export interface TokenModel {
   tag_uid: string;
   token_type: TokenType;
   status: TokenStatus;
-  activated_at: string;
+  // Null until the tag finishes linking.
+  activated_at: string | null;
 }
 
-// Freeze endpoint is not deployed yet (mock).
+// POST /api/v1/tags/freeze (sent as action FREEZE / UNFREEZE).
 export interface FreezeTokenPayload {
   tag_uid: string;
   frozen: boolean;
 }
 
-// Matches the live POST /api/v1/tags/revoke contract.
+// POST /api/v1/tags/revoke (signed-in owner only).
 export interface RevokeTokenPayload {
   tag_uid: string;
   reason?: string;

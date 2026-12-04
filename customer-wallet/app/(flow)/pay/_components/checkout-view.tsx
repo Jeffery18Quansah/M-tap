@@ -23,8 +23,9 @@ import ReviewStep from "./review-step";
 
 export default function CheckoutView() {
   // state
-  const [hasPaid, setHasPaid] = useState(false);
-  const [attempt, setAttempt] = useState(1);
+  // The payment this page started; set once "Pay" succeeds.
+  const [transactionId, setTransactionId] = useState<string | null>(null);
+  const hasPaid = transactionId !== null;
 
   // routes or navigation
   const searchParams = useSearchParams();
@@ -37,7 +38,7 @@ export default function CheckoutView() {
   const intent = useCheckoutIntent(txId);
   const tokens = useTokens();
   const pay = usePayReverseTap();
-  const status = useCheckoutStatus(txId, attempt, hasPaid);
+  const status = useCheckoutStatus(transactionId);
 
   // variables
   // Pay with this phone's own token if there is one, otherwise any active card.
@@ -51,13 +52,14 @@ export default function CheckoutView() {
   const handlePay = () => {
     if (!payingToken) return;
 
-    pay.mutate({ tx_id: txId, tag_uid: payingToken.tag_uid }, { onSuccess: () => setHasPaid(true) });
+    pay.mutate({ tx_id: txId, tag_uid: payingToken.tag_uid }, { onSuccess: setTransactionId });
   };
 
   const handleTryAgain = () => {
     pay.reset();
-    setHasPaid(false);
-    setAttempt((current) => current + 1);
+    setTransactionId(null);
+    // The backend reopens the pod's payment after a decline or timeout; reload it before paying again.
+    intent.refetch();
   };
 
   // Shared frame for every state of this page.
@@ -128,6 +130,28 @@ export default function CheckoutView() {
             intent.refetch();
             tokens.refetch();
           }}
+        />
+      </div>,
+      true,
+    );
+  }
+
+  // Checked only before paying: once this page has started the payment the intent is CLAIMED,
+  // and the query refetches when the customer comes back from approving in their MoMo app.
+  if (!hasPaid && intent.data.status !== "OPEN") {
+    const isExpired = intent.data.status === "EXPIRED";
+
+    return renderPage(
+      <div className="rounded-[1.75rem] border bg-card">
+        <StateMessage
+          icon={<ReceiptIcon size={24} aria-hidden="true" />}
+          title={isExpired ? "This payment has expired" : "This payment has already been started"}
+          description="Tap your phone on the M-Tap counter pod again to start a new payment."
+          action={
+            <Button asChild variant="outline" className="rounded-full">
+              <Link href={routes.home}>Go home</Link>
+            </Button>
+          }
         />
       </div>,
       true,

@@ -25,7 +25,7 @@ export default function NoTagStep({ phone, onChangeNumber }: NoTagStepInterface)
         description={
           <>
             <span className="font-medium text-foreground tabular-nums">{maskPhone(phone)}</span> doesn&apos;t have an
-            M-Tap tag yet. Link your tag first, and you&apos;ll be signed in as soon as it&apos;s done.
+            M-Tap tag yet. Link your tag first, then sign in with this number.
           </>
         }
       />

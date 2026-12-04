@@ -1,15 +1,35 @@
-import type { FreezeTokenPayload, RevokeTokenPayload } from "@/models/token";
+import type { FreezeTokenPayload, RevokeTokenPayload, TokenModel } from "@/models/token";
 
-import { mockApi } from "@/lib/mock-api";
+import { http } from "@/lib/http";
 
-// Linking a tag now uses the GH₵ 1.00 Paystack check: see services/linking.ts.
+interface ApiToken {
+  tag_uid: string;
+  token_type: TokenModel["token_type"];
+  status: TokenModel["status"];
+  activated_at: string | null;
+}
 
-// Mock: no "list my tokens" endpoint yet.
-export const getTokensService = () => mockApi.getTokens();
+const toToken = (token: ApiToken): TokenModel => ({
+  tag_uid: token.tag_uid,
+  token_type: token.token_type,
+  status: token.status,
+  activated_at: token.activated_at,
+});
 
-// Mock: no freeze endpoint yet.
-export const setTokenFrozenService = (payload: FreezeTokenPayload) => mockApi.setTokenFrozen(payload);
+export const getTokensService = async (): Promise<TokenModel[]> => {
+  const { data } = await http.get<{ tokens: ApiToken[] }>("/customer/tags");
+  return data.tokens.map(toToken);
+};
 
-// Mock for now. POST /api/v1/tags/revoke exists, but it is permanent and the card list is
-// still mock data. When the list is live, switch to: http.post("/tags/revoke", payload)
-export const revokeTokenService = (payload: RevokeTokenPayload) => mockApi.revokeToken(payload);
+export const setTokenFrozenService = async ({ tag_uid, frozen }: FreezeTokenPayload): Promise<TokenModel> => {
+  const { data } = await http.post<{ token: ApiToken }>("/tags/freeze", {
+    tag_uid,
+    action: frozen ? "FREEZE" : "UNFREEZE",
+  });
+  return toToken(data.token);
+};
+
+// Permanent: the tag can never be linked again.
+export const revokeTokenService = async (payload: RevokeTokenPayload): Promise<void> => {
+  await http.post("/tags/revoke", payload);
+};
