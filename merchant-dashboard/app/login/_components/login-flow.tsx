@@ -10,7 +10,6 @@ import FlowShell from "@/components/flow-shell";
 import Logo from "@/components/logo";
 import OtpForm from "@/components/otp-form";
 import { getErrorMessage } from "@/lib/api-error";
-import { DEMO_LOGIN_CODE } from "@/lib/mock-api";
 import { maskPhone } from "@/lib/phone";
 import { routes } from "@/routes";
 
@@ -41,7 +40,7 @@ export default function LoginFlow() {
 
   // functions
   const handlePhoneSubmit = (e164: string) => {
-    requestOtp.mutate(undefined, { onSuccess: () => setPhone(e164) });
+    requestOtp.mutate(e164, { onSuccess: () => setPhone(e164) });
   };
 
   const handleCodeSubmit = (code: string) => {
@@ -79,13 +78,8 @@ export default function LoginFlow() {
                 isSubmitting={verifyOtp.isPending}
                 isResending={requestOtp.isPending}
                 errorMessage={verifyOtp.error ? getErrorMessage(verifyOtp.error, "That code didn't work.") : undefined}
-                hint={
-                  <p className="text-sm text-muted-foreground">
-                    Demo mode: no SMS is sent. Use code {DEMO_LOGIN_CODE}.
-                  </p>
-                }
                 onSubmit={handleCodeSubmit}
-                onResend={() => requestOtp.mutate()}
+                onResend={() => requestOtp.mutate(phone)}
               />
               <button
                 type="button"

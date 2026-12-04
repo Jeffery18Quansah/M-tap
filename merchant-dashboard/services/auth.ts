@@ -1,12 +1,64 @@
-import { mockApi } from "@/lib/mock-api";
+import type { MerchantApiModel, MerchantMeApiModel, SessionModel } from "@/models/merchant";
+import type { PayoutAccountModel, PayoutMethod } from "@/models/payout";
 
-// Mock: the backend has no merchant login endpoint yet.
+import { providerName } from "@/lib/payout-providers";
+import { http, isUnauthorized } from "@/lib/http";
 
-export const requestLoginOtpService = () => mockApi.requestLoginOtp();
+// The business has a payout account once its settlement details were checked with Paystack
+// (resolved_account_name is set at registration or by PATCH /merchant/settlement-account).
+export function toPayoutAccount(merchant: MerchantApiModel): PayoutAccountModel | null {
+  if (!merchant.resolved_account_name || !merchant.settlement_account_number) return null;
 
-export const verifyLoginOtpService = (phone_number: string, otp: string) =>
-  mockApi.verifyLoginOtp(phone_number, otp);
+  const method: PayoutMethod = merchant.settlement_type === "BANK" ? "BANK" : "MOMO";
 
-export const getSessionService = () => mockApi.getSession();
+  return {
+    subaccount_code: merchant.paystack_subaccount_code ?? null,
+    method,
+    provider_code: merchant.settlement_bank_code,
+    provider_name: providerName(method, merchant.settlement_bank_code),
+    account_number: merchant.settlement_account_number,
+    account_name: merchant.resolved_account_name,
+    created_at: merchant.updated_at,
+  };
+}
 
-export const signOutService = () => mockApi.signOut();
+function toSession(me: MerchantMeApiModel): SessionModel {
+  return {
+    phone_number: me.phone_number,
+    full_name: me.full_name ?? null,
+    role: me.role,
+    merchant_code: me.merchant.merchant_code,
+    business_name: me.merchant.business_name,
+    merchant_status: me.merchant.status,
+    payout_account: toPayoutAccount(me.merchant),
+  };
+}
+
+export const requestLoginOtpService = async (phone_number: string): Promise<void> => {
+  await http.post("/auth/merchant/request-otp", { phone_number });
+};
+
+// Signed out (or the session can't be refreshed) means null, not an error.
+export const getSessionService = async (): Promise<SessionModel | null> => {
+  try {
+    const { data } = await http.get<MerchantMeApiModel>("/merchant/me");
+    return toSession(data);
+  } catch (error) {
+    if (isUnauthorized(error)) return null;
+    throw error;
+  }
+};
+
+// verify-otp sets the HttpOnly session cookies; /merchant/me then says who signed in.
+export const verifyLoginOtpService = async (phone_number: string, otp: string): Promise<SessionModel> => {
+  await http.post("/auth/merchant/verify-otp", { phone_number, otp });
+
+  const session = await getSessionService();
+  if (!session) throw new Error("We couldn't sign you in. Please try again.");
+
+  return session;
+};
+
+export const signOutService = async (): Promise<void> => {
+  await http.post("/auth/logout");
+};

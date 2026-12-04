@@ -3,7 +3,8 @@
 import { DeviceTabletIcon, PlusIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
-import { useNow, useTerminals, useTodaysTaps } from "@/hooks";
+import { useNow, useSession, useTerminals, useTodaysTaps } from "@/hooks";
+import { canManage } from "@/models/merchant";
 import StateMessage from "@/components/state-message";
 import ErrorMessage from "@/components/error-message";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,12 +28,15 @@ export default function TerminalsView() {
   const [isPanelOpen, setIsPanelOpen] = useState(false);
 
   // hooks
+  const { data: session } = useSession();
   const { data: terminals, isPending, isError, error, refetch } = useTerminals();
   const { data: taps } = useTodaysTaps();
   // Ticks every 15 s so "Last seen" and Online/Offline stay current.
   const now = useNow();
 
   // variables
+  // Pairing is for owners and managers.
+  const canPair = canManage(session?.role);
   const onlineCount = terminals?.filter((terminal) => isTerminalOnline(terminal.last_heartbeat, now)).length ?? 0;
 
   // Paid taps per terminal today, from the same data the Live page uses.
@@ -51,6 +55,7 @@ export default function TerminalsView() {
           title="Terminals"
           description="Your counter pods and SoftPOS phones."
           action={
+            canPair && (
             <Button
               variant="outline"
               size="lg"
@@ -61,6 +66,7 @@ export default function TerminalsView() {
               <PlusIcon data-icon="inline-start" />
               <span className="max-sm:hidden">Pair terminal</span>
             </Button>
+            )
           }
         />
       </FadeIn>
@@ -94,11 +100,17 @@ export default function TerminalsView() {
           <StateMessage
             icon={<DeviceTabletIcon size={24} aria-hidden="true" />}
             title="No terminals yet"
-            description="Pair a counter pod or a SoftPOS phone to start taking M-Tap payments."
+            description={
+              canPair
+                ? "Pair a counter pod or a SoftPOS phone to start taking M-Tap payments."
+                : "Ask the business owner or a manager to pair a counter pod or SoftPOS phone."
+            }
             action={
-              <Button className="rounded-full" onClick={() => setIsPairing(true)}>
-                Pair a terminal
-              </Button>
+              canPair && (
+                <Button className="rounded-full" onClick={() => setIsPairing(true)}>
+                  Pair a terminal
+                </Button>
+              )
             }
           />
         </div>
@@ -125,9 +137,11 @@ export default function TerminalsView() {
                 />
               </li>
             ))}
-            <li>
-              <PairTerminalTile index={terminals.length} onClick={() => setIsPairing(true)} />
-            </li>
+            {canPair && (
+              <li>
+                <PairTerminalTile index={terminals.length} onClick={() => setIsPairing(true)} />
+              </li>
+            )}
           </ul>
         </>
       )}

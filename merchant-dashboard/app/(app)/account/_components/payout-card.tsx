@@ -30,7 +30,9 @@ export default function PayoutCard({ account }: PayoutCardInterface) {
           </h2>
           <p className="text-sm text-muted-foreground">Paid out automatically by Paystack.</p>
         </div>
-        <StatusText status={{ label: "Active", tone: "success" }} />
+        <StatusText
+          status={account.subaccount_code ? { label: "Active", tone: "success" } : { label: "Awaiting approval", tone: "warning" }}
+        />
       </div>
 
       <div className="mt-5 flex items-center gap-4 rounded-3xl bg-muted/60 p-4">
@@ -52,12 +54,14 @@ export default function PayoutCard({ account }: PayoutCardInterface) {
           <dd className="font-medium">{payoutMethodLabels[account.method]}</dd>
         </div>
         <div>
-          <dt className="text-muted-foreground">Set up</dt>
+          <dt className="text-muted-foreground">Last changed</dt>
           <dd className="font-medium">{formatDate(account.created_at)}</dd>
         </div>
         <div className="col-span-2">
           <dt className="text-muted-foreground">Paystack subaccount</dt>
-          <dd className="font-mono text-xs font-medium leading-5">{account.subaccount_code}</dd>
+          <dd className="font-mono text-xs font-medium leading-5">
+            {account.subaccount_code ?? "Created once M-Tap approves your business"}
+          </dd>
         </div>
       </dl>
 

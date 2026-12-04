@@ -7,8 +7,8 @@ export const pairTerminalFormSchema = z.object({
   pairing_code: z
     .string()
     .refine(
-      (value) => /^[0-9A-Z]{6}$/.test(normalisePairingCode(value)),
-      "Enter the 6-character code shown on the device.",
+      (value) => /^[0-9A-Z]{4,16}$/.test(normalisePairingCode(value)),
+      "Enter the pairing code shown on the device.",
     ),
 });
 

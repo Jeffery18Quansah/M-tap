@@ -1,12 +1,12 @@
 import type { TerminalKind, TerminalModel } from "@/models/terminal";
 import type { StatusDisplay } from "@/lib/status";
 
-// A terminal counts as online if it checked in within this window.
-// Assumption until the backend confirms how often pods send a heartbeat.
+// A terminal counts as online if it checked in within this window (the backend uses the same 2 minutes).
 const ONLINE_WINDOW_MS = 2 * 60_000;
 
-export function isTerminalOnline(lastHeartbeat: string, now: number): boolean {
-  return now - new Date(lastHeartbeat).getTime() < ONLINE_WINDOW_MS;
+// null means the device has never checked in.
+export function isTerminalOnline(lastHeartbeat: string | null, now: number): boolean {
+  return lastHeartbeat !== null && now - new Date(lastHeartbeat).getTime() < ONLINE_WINDOW_MS;
 }
 
 export const terminalKindLabels: Record<TerminalKind, string> = {
@@ -27,11 +27,11 @@ export function terminalStatusDisplay(terminal: TerminalModel, now: number): Sta
 }
 
 // Connection only, ignoring Paused (shown as its own row in the details panel).
-export function connectionDisplay(lastHeartbeat: string, now: number): StatusDisplay {
+export function connectionDisplay(lastHeartbeat: string | null, now: number): StatusDisplay {
   return isTerminalOnline(lastHeartbeat, now) ? onlineDisplay : offlineDisplay;
 }
 
-// Pairing codes shown on devices are 6 letters/numbers; people may type spaces or lowercase.
+// People may type spaces, dashes or lowercase; the backend compares codes the same way.
 export function normalisePairingCode(raw: string): string {
   return raw.replace(/[^0-9a-z]/gi, "").toUpperCase();
 }

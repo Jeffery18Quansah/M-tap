@@ -5,8 +5,8 @@ export interface PayoutProvider {
   name: string;
 }
 
-// PLACEHOLDER lists. With the live integration these come from Paystack
-// (its bank list for Ghana, which includes the mobile money providers) instead of being hard-coded.
+// Same codes as the backend's built-in Ghana list (what GET /api/v1/settlement/banks falls back to).
+// MoMo uses the network codes; banks use their GHIPSS codes.
 export const mobileMoneyProviders: PayoutProvider[] = [
   { code: "MTN", name: "MTN MoMo" },
   { code: "VOD", name: "Telecel Cash" },
@@ -14,12 +14,13 @@ export const mobileMoneyProviders: PayoutProvider[] = [
 ];
 
 export const bankProviders: PayoutProvider[] = [
-  { code: "GCB", name: "GCB Bank" },
-  { code: "ECO", name: "Ecobank Ghana" },
-  { code: "FID", name: "Fidelity Bank" },
-  { code: "STB", name: "Stanbic Bank" },
-  { code: "ABS", name: "Absa Bank Ghana" },
-  { code: "CAL", name: "CalBank" },
+  { code: "GH040100", name: "GCB Bank" },
+  { code: "GH130100", name: "Ecobank Ghana" },
+  { code: "GH240100", name: "Fidelity Bank" },
+  { code: "GH190100", name: "Stanbic Bank" },
+  { code: "GH030100", name: "Absa Bank Ghana" },
+  { code: "GH140100", name: "CalBank" },
+  { code: "GH120100", name: "Zenith Bank Ghana" },
 ];
 
 export const payoutMethodLabels: Record<PayoutMethod, string> = {

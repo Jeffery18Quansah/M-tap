@@ -8,7 +8,6 @@ import { toast } from "sonner";
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { pairTerminalFormSchema, type PairTerminalFormValues } from "@/schemas/terminal";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { EXPIRED_DEMO_PAIRING_CODE } from "@/lib/mock-api";
 import { normalisePairingCode } from "@/lib/terminal";
 import type { TerminalKind } from "@/models/terminal";
 import { Button } from "@/components/ui/button";
@@ -55,7 +54,7 @@ export default function PairTerminalForm({ onDone }: PairTerminalFormInterface) 
       <DialogHeader>
         <DialogTitle className="text-xl font-bold">Pair a terminal</DialogTitle>
         <DialogDescription>
-          Start pairing on the device, then type the 6-character code it shows on screen.
+          Type the pairing code shown on the device or printed on its setup card.
         </DialogDescription>
       </DialogHeader>
 
@@ -100,7 +99,7 @@ export default function PairTerminalForm({ onDone }: PairTerminalFormInterface) 
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          placeholder="A7K2Q9"
+          placeholder="PAIR-9021"
           aria-invalid={Boolean(codeError)}
           className="h-13 rounded-2xl bg-card px-5 font-mono text-lg tracking-[0.3em] uppercase"
           {...form.register("pairing_code")}
@@ -108,9 +107,7 @@ export default function PairTerminalForm({ onDone }: PairTerminalFormInterface) 
         {codeError ? (
           <FieldError errors={[codeError]} />
         ) : (
-          <FieldDescription>
-            Demo mode: any 6 letters or numbers work. {EXPIRED_DEMO_PAIRING_CODE} acts like an expired code.
-          </FieldDescription>
+          <FieldDescription>Spaces and dashes don&apos;t matter.</FieldDescription>
         )}
       </Field>
 

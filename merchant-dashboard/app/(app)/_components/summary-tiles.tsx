@@ -33,7 +33,11 @@ export default function SummaryTiles() {
   return (
     <section aria-label="Today's totals" className="grid gap-2.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-[1.4fr_1fr_1fr_1fr]">
       <StatTile isHero label="Collected today" value={formatPesewas(data.collected_today_pesewas)} note="Paid taps only" />
-      <StatTile label="Pending payout" value={formatPesewas(data.pending_payout_pesewas)} note="Paid out by Paystack" />
+      <StatTile
+        label="Pending payout"
+        value={data.pending_payout_pesewas === null ? "—" : formatPesewas(data.pending_payout_pesewas)}
+        note={data.pending_payout_pesewas === null ? "Owner and managers only" : "Paid out by Paystack"}
+      />
       <StatTile label="Paid taps" value={String(data.taps_today)} note="Completed today" />
       <StatTile label="Average payment" value={formatPesewas(data.average_ticket_pesewas)} note="Per paid tap" />
     </section>

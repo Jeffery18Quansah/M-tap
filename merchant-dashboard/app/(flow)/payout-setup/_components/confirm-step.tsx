@@ -26,7 +26,10 @@ export default function ConfirmStep({
 }: ConfirmStepInterface) {
   return (
     <div className="flex flex-col gap-7">
-      <StepHeading title="Is this the right account?" description="Check the name. Payouts will only go to this account." />
+      <StepHeading
+        title="Is this the right account?"
+        description="Check the name. Payouts will only go to this account. We'll text you a code to confirm."
+      />
 
       {/* The name from the bank or network, shown big so it's easy to check. */}
       <div className="rounded-3xl bg-accent p-5">
@@ -59,7 +62,7 @@ export default function ConfirmStep({
 
       <div className="flex flex-col gap-2">
         <Button size="lg" onClick={onConfirm} disabled={isCreating}>
-          {isCreating ? "Setting up payouts…" : "Yes, use this account"}
+          {isCreating ? "Sending a code…" : "Yes, use this account"}
         </Button>
         <Button size="lg" variant="ghost" onClick={onEdit} disabled={isCreating}>
           Change details

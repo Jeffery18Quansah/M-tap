@@ -54,7 +54,7 @@ export default function IntroStep({ businessName, onStart }: IntroStepInterface)
           Set up payouts
         </Button>
         <p className="text-center text-xs text-muted-foreground">
-          Demo mode: no real Paystack account is created yet.
+          We check the account name with Paystack before saving it.
         </p>
       </div>
     </div>

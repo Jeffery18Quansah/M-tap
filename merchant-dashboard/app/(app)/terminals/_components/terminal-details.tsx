@@ -7,7 +7,8 @@ import { toast } from "sonner";
 
 import { DrawerClose, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { connectionDisplay, terminalKindLabels } from "@/lib/terminal";
-import { useSetTerminalPaused, useUnpairTerminal } from "@/hooks";
+import { useSession, useSetTerminalPaused, useUnpairTerminal } from "@/hooks";
+import { canManage } from "@/models/merchant";
 import StepTransition from "@/components/step-transition";
 import { formatDate, formatLastSeen } from "@/lib/dates";
 import type { TerminalModel } from "@/models/terminal";
@@ -30,6 +31,7 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
   const [isConfirmingUnpair, setIsConfirmingUnpair] = useState(false);
 
   // hooks
+  const { data: session } = useSession();
   const setPaused = useSetTerminalPaused();
   const unpair = useUnpairTerminal();
 
@@ -38,6 +40,8 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
   const hint = terminalHint(terminal, now);
   const isPaused = terminal.status === "PAUSED";
   const name = terminal.terminal_identifier;
+  // Cashiers can see terminals but only owners and managers can pause or unpair them.
+  const canChange = canManage(session?.role);
 
   // functions
   const handlePauseToggle = () => {
@@ -85,8 +89,8 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
             <div>
               <DrawerTitle className="font-heading text-2xl font-bold">Unpair {name}?</DrawerTitle>
               <DrawerDescription className="mt-2">
-                It stops taking payments straight away and is removed from your account. To use it again you&apos;ll
-                need to pair it again. If you only need a break, pause payments instead.
+                It stops taking payments straight away and is removed from your account. To use it again, contact
+                M-Tap support to set it up for pairing. If you only need a break, pause payments instead.
               </DrawerDescription>
             </div>
             {unpair.error && (
@@ -154,6 +158,7 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
 
             {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
 
+            {canChange && (
             <div className="flex flex-col gap-2">
               <Button
                 size="lg"
@@ -174,6 +179,7 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
                 Unpair terminal
               </Button>
             </div>
+            )}
           </div>
         )}
       </StepTransition>
