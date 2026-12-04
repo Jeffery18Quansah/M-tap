@@ -4,13 +4,13 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 
-import { Sticker, TapWaves, palette } from "@/components/illustrations/kit";
+import { Card, TapWaves, palette } from "@/components/illustrations/kit";
 import { appLinks } from "@/lib/app-links";
 
 import { Reveal } from "./marketing-motion";
 
-// A big sticker that gently floats, with the contactless waves pulsing above it.
-function FloatingSticker() {
+// A big M-Tap card that gently floats, with the contactless waves pulsing above it.
+function FloatingCard() {
   return (
     <svg viewBox="0 0 240 240" className="h-auto w-48 sm:w-60" aria-hidden="true">
       <motion.g
@@ -24,9 +24,7 @@ function FloatingSticker() {
         transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
         style={{ transformOrigin: "120px 150px" }}
       >
-        <circle cx="120" cy="156" r="70" fill="rgba(0,0,0,0.08)" />
-        <circle cx="120" cy="148" r="72" fill={palette.ink} />
-        <Sticker x={120} y={148} r={58} />
+        <Card x={120} y={150} width={190} tone="ink" />
       </motion.g>
     </svg>
   );
@@ -62,7 +60,7 @@ export function ClosingSection() {
             </div>
           </div>
           <div className="flex justify-center md:pr-4">
-            <FloatingSticker />
+            <FloatingCard />
           </div>
         </div>
       </Reveal>

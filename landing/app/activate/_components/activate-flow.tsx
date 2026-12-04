@@ -6,7 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import { useState, type ComponentType } from "react";
 import Link from "next/link";
 
-import { StepLinkScene, StepStickScene, WalletScene } from "@/components/illustrations/scenes";
+import { StepLinkScene, StepCardScene, WalletScene } from "@/components/illustrations/scenes";
 import { startLinking, submitLinkingCode } from "@/lib/linking";
 import { easeOut } from "@/components/marketing/marketing-motion";
 import { MtapLogo } from "@/components/brand/mtap-logo";
@@ -31,7 +31,7 @@ function LinkFeeScene({ className }: { className?: string }) {
 // The picture beside each step, and which of the three progress bars it fills.
 // artId stays the same when two steps share a picture, so it doesn't flicker between them.
 const stepArt: Record<Step, { artId: string; Scene: ComponentType<{ className?: string }>; stage: 1 | 2 | 3 }> = {
-  tag: { artId: "stick", Scene: StepStickScene, stage: 1 },
+  tag: { artId: "stick", Scene: StepCardScene, stage: 1 },
   number: { artId: "fee", Scene: LinkFeeScene, stage: 2 },
   fee: { artId: "fee", Scene: LinkFeeScene, stage: 2 },
   code: { artId: "code", Scene: LinkCodeScene, stage: 3 },

@@ -3,7 +3,7 @@
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { useEffect, useRef, useState, type ComponentType } from "react";
 
-import { StepLinkScene, StepStickScene, StepTapScene } from "@/components/illustrations/scenes";
+import { StepLinkScene, StepCardScene, StepTapScene } from "@/components/illustrations/scenes";
 
 import { Reveal, easeOut } from "./marketing-motion";
 
@@ -17,7 +17,7 @@ const steps: Step[] = [
   {
     title: "Get your card",
     body: "Pick up an M-Tap card for your wallet, or a sticker for the back of your phone if you prefer. Any phone works, even a basic one.",
-    Scene: StepStickScene,
+    Scene: StepCardScene,
   },
   {
     title: "Link your MoMo number",

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { Person, Phone, Pod, Sparkle, Sticker, TapWaves, palette, skins } from "./kit";
+import { Card, Person, Phone, Pod, Sparkle, TapWaves, palette, skins } from "./kit";
 
 // Static scenes for the landing page, all drawn with the shared kit.
 // Each one is decorative alongside real text, so the label is short.
@@ -27,51 +27,45 @@ function CardShadow({ x, y, width, height, rx }: { x: number; y: number; width: 
 
 // ---------------------------------------------------------------- how it works
 
-export function StepStickScene({ className }: { className?: string }) {
-  // A few QR "pixels" for the paper liner the sticker ships on.
+export function StepCardScene({ className }: { className?: string }) {
+  // A few QR "pixels" for the code printed on the packaging.
   const qrDots = [
     [0, 3], [1, 4], [3, 0], [3, 2], [4, 4], [4, 1], [2, 3], [5, 3], [3, 5], [5, 5], [0, 5], [2, 5],
   ];
 
   return (
-    <Scene viewBox="0 0 400 300" label="Placing the M-Tap sticker on the back of a phone." className={className}>
+    <Scene viewBox="0 0 400 300" label="An M-Tap card being taken out of its packaging, with the QR code on the back." className={className}>
       <circle cx="200" cy="160" r="120" fill={palette.creamDeep} />
 
-      {/* the paper liner with its QR code */}
-      <g transform="rotate(-10 92 210)">
-        <rect x="40" y="152" width="104" height="122" rx="12" fill={palette.white} />
-        {[[56, 168], [100, 168], [56, 212]].map(([x, y]) => (
+      {/* the packaging, with the QR code that opens the linking page */}
+      <g transform="rotate(-8 130 180)">
+        <CardShadow x={52} y={84} width={150} height={196} rx={16} />
+        <rect x="52" y="84" width="150" height="196" rx="16" fill={palette.white} />
+        <rect x="70" y="102" width="114" height="74" rx="9" fill={palette.cream} stroke={palette.creamDeep} strokeWidth="3" strokeDasharray="5 5" />
+        {[[72, 196], [116, 196], [72, 240]].map(([x, y]) => (
           <g key={`${x}-${y}`}>
             <rect x={x} y={y} width="26" height="26" rx="4" fill={palette.ink} />
             <rect x={x + 6} y={y + 6} width="14" height="14" rx="2" fill={palette.white} />
           </g>
         ))}
         {qrDots.map(([col, row]) => (
-          <rect key={`${col}-${row}`} x={86 + col * 7} y={200 + row * 7} width="6" height="6" rx="1" fill={palette.ink} />
+          <rect key={`${col}-${row}`} x={104 + col * 7} y={228 + row * 7} width="6" height="6" rx="1" fill={palette.ink} />
         ))}
-        <rect x="56" y="254" width="70" height="6" rx="3" fill={palette.ink} opacity=".2" />
+        <rect x="150" y="200" width="36" height="6" rx="3" fill={palette.ink} opacity=".2" />
+        <rect x="150" y="212" width="26" height="6" rx="3" fill={palette.ink} opacity=".2" />
       </g>
 
-      {/* holding hand, behind the phone */}
-      <path d="M110 330L152 280" stroke={palette.blue} strokeWidth="46" strokeLinecap="round" />
-      <path d="M152 280L172 258" stroke={skins.brown} strokeWidth="34" strokeLinecap="round" />
-      <ellipse cx="180" cy="250" rx="30" ry="24" fill={skins.brown} />
+      {/* the hand lifting the card out */}
+      <path d="M440 40L356 92" stroke={palette.coral} strokeWidth="46" strokeLinecap="round" />
+      <path d="M356 92L306 118" stroke={skins.brown} strokeWidth="32" strokeLinecap="round" />
+      <Card x={238} y={134} width={130} rotate={-16} />
+      <ellipse cx="300" cy="120" rx="24" ry="19" fill={skins.brown} />
+      <ellipse cx="284" cy="112" rx="8" ry="15" transform="rotate(40 284 112)" fill={skins.brown} />
 
-      <Phone x={214} y={168} width={104} height={188} rotate={-6} showBack showSticker={false}>
-        <circle cx="0" cy="10" r="31" fill="none" stroke={palette.white} strokeOpacity=".5" strokeWidth="3" strokeDasharray="6 6" />
-      </Phone>
-      <ellipse cx="160" cy="226" rx="9" ry="22" transform="rotate(-18 160 226)" fill={skins.brown} />
-
-      {/* the other hand, bringing the sticker in */}
-      <path d="M440 10L354 64" stroke={palette.coral} strokeWidth="46" strokeLinecap="round" />
-      <path d="M354 64L304 90" stroke={skins.brown} strokeWidth="32" strokeLinecap="round" />
-      <ellipse cx="294" cy="96" rx="22" ry="18" fill={skins.brown} />
-      <Sticker x={266} y={112} r={27} />
-      <ellipse cx="282" cy="100" rx="8" ry="15" transform="rotate(30 282 100)" fill={skins.brown} />
-
-      <path d="M248 150Q236 166 226 170" stroke={palette.ink} strokeWidth="3" strokeLinecap="round" strokeDasharray="2 7" fill="none" />
-      <Sparkle x={330} y={190} size={12} />
-      <Sparkle x={70} y={80} size={9} fill={palette.mint} />
+      <path d="M178 150Q196 160 206 150" stroke={palette.ink} strokeWidth="3" strokeLinecap="round" strokeDasharray="2 7" fill="none" />
+      <Sparkle x={340} y={200} size={12} />
+      <Sparkle x={300} y={250} size={8} fill={palette.mint} />
+      <Sparkle x={60} y={64} size={9} fill={palette.mint} />
     </Scene>
   );
 }
@@ -151,7 +145,7 @@ export function StepLinkScene({ className, variant = "code" }: StepLinkSceneInte
 
 export function StepTapScene({ className }: { className?: string }) {
   return (
-    <Scene viewBox="0 0 400 300" label="A customer taps their phone on the counter pod and enters their MoMo PIN." className={className}>
+    <Scene viewBox="0 0 400 300" label="A customer taps their M-Tap card on the counter pod and enters their MoMo PIN." className={className}>
       <circle cx="230" cy="150" r="120" fill={palette.creamDeep} />
 
       <rect x="190" y="228" width="214" height="14" rx="6" fill={palette.woodDark} />
@@ -170,7 +164,7 @@ export function StepTapScene({ className }: { className?: string }) {
         look={0.7}
         rightArm={{ elbow: [88, -238], hand: [131, -266] }}
       />
-      <Phone x={247} y={170} width={36} height={64} rotate={-14} showBack />
+      <Card x={252} y={172} width={58} rotate={-14} />
       <circle cx="230" cy="192.6" r="10.4" fill={skins.deep} />
 
       {/* the PIN prompt */}

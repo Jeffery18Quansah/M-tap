@@ -4,9 +4,9 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BellRing, Check, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { Person, Phone, Pod, Sparkle, TapWaves, palette, skins } from "@/components/illustrations/kit";
+import { Card, Person, Pod, Sparkle, TapWaves, palette, skins } from "@/components/illustrations/kit";
 
-// One payment, on a loop: tap the sticker, the MoMo prompt arrives, the PIN goes in, the pod chimes.
+// One payment, on a loop: tap the card, the MoMo prompt arrives, the PIN goes in, the pod chimes.
 const steps = [
   { phase: "ready", ms: 1100 },
   { phase: "tap", ms: 1000 },
@@ -50,8 +50,8 @@ export function HeroScene() {
     <div className="relative aspect-[640/560] w-full overflow-hidden rounded-[2rem] bg-[#FFF6D6] sm:rounded-[2.5rem]">
       <svg viewBox="0 0 640 560" className="absolute inset-0 h-full w-full" role="img" aria-labelledby="hero-scene-title">
         <title id="hero-scene-title">
-          A customer taps M-Tap on their phone against a vendor&apos;s counter pod, then approves the payment
-          with their MoMo PIN.
+          A customer taps their M-Tap card on a vendor&apos;s counter pod, then approves the payment with their
+          MoMo PIN on their phone.
         </title>
 
         <circle cx="470" cy="170" r="120" fill={palette.creamDeep} />
@@ -115,7 +115,7 @@ export function HeroScene() {
           transition={{ duration: 0.3 }}
         />
 
-        {/* tap waves while the phone touches the pod */}
+        {/* tap waves while the card touches the pod */}
         <motion.g
           initial={false}
           animate={{ opacity: isTapping ? 1 : 0, scale: isTapping ? 1 : 0.6 }}
@@ -156,13 +156,13 @@ export function HeroScene() {
           look={0.7}
           rightArm={{ elbow: [88, -238], hand: [131, -266] }}
         />
-        {/* The phone and hand move together toward the pod. */}
+        {/* The card and hand move together toward the pod. */}
         <motion.g
           initial={false}
           animate={isTapping ? { x: 13, y: 6 } : { x: 0, y: 0 }}
           transition={{ duration: 0.45, ease }}
         >
-          <Phone x={340} y={330} width={40} height={72} rotate={-14} showBack />
+          <Card x={346} y={334} width={66} rotate={-14} />
           <circle cx={322} cy={354} r={11.5} fill={skins.brown} />
         </motion.g>
       </svg>

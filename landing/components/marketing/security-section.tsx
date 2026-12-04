@@ -42,8 +42,8 @@ export function SecuritySection() {
             {points.map((point, index) => (
               <Reveal key={point.title} delay={0.1 + index * 0.1}>
                 <div className="flex gap-5">
-                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-black text-brand-yellow">
-                    <point.icon className="size-5" aria-hidden="true" />
+                  <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-[#FFF6D6] text-black">
+                    <point.icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
                   </span>
                   <div>
                     <h3 className="text-xl font-bold text-black">{point.title}</h3>
