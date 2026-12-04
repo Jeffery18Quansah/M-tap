@@ -21,7 +21,7 @@ export function isValidUid(uid: string): boolean {
   return /^[0-9A-F]{14}$/.test(uid);
 }
 
-// Packaging QR codes hold a link like https://mtap.gh/activate?uid=04A38CF2196880
+// Packaging QR codes hold a link like https://boronlabs.app/activate?uid=04A38CF2196880
 export function uidFromQrText(text: string): string | null {
   try {
     const uid = new URL(text).searchParams.get("uid");

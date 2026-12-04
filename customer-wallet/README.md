@@ -1,4 +1,4 @@
-# M-Tap Customer Wallet (`app.mtap.gh`)
+# M-Tap Customer Wallet (`app.boronlabs.app`)
 
 Mobile-first PWA for M-Tap customers: add cards and stickers, set a daily spend limit,
 see payment history, freeze or revoke a lost card, and pay with Reverse Tap.

@@ -1,4 +1,4 @@
-# M-Tap Backoffice Console (`ops.mtap.gh`)
+# M-Tap Backoffice Console (`ops.boronlabs.app`)
 
 Internal console for Boron Labs operations, compliance and engineering staff:
 switch health, velocity alerts, merchant onboarding, terminal provisioning,
