@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api-error";
 import { Input } from "@/components/ui/input";
 import { maskMsisdn } from "@/lib/format";
-import { humanise } from "@/lib/audit";
+import { tokenTypeLabel } from "@/lib/audit";
 import { useTagLookup } from "@/hooks";
 import { routes } from "@/routes";
 
@@ -106,7 +106,7 @@ export default function TagLookup() {
             </div>
             <div className="flex justify-between gap-4 py-3.5">
               <dt className="text-muted-foreground">Type</dt>
-              <dd className="font-medium">{humanise(tag.token_type)}</dd>
+              <dd className="font-medium">{tokenTypeLabel(tag.token_type)}</dd>
             </div>
             <div className="flex justify-between gap-4 py-3.5">
               <dt className="text-muted-foreground">Batch</dt>

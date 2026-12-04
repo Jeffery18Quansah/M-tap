@@ -118,7 +118,7 @@ export default function LoginFlow() {
               <p className="text-center text-sm text-muted-foreground">
                 New to M-Tap?{" "}
                 <Link href={routes.activate} className="font-semibold text-foreground underline-offset-4 hover:underline">
-                  Link your tag
+                  Link your card
                 </Link>
               </p>
             </div>

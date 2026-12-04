@@ -198,10 +198,15 @@ export const getTokenInventoryService = async (): Promise<TokenInventoryModel> =
   };
 };
 
-// Sends only the UIDs that passed the browser check, as a fresh one-column CSV.
-export const uploadTokenBatchService = async ({ uids, file_name }: TokenBatchPayload): Promise<TokenBatchResultModel> => {
+// Sends only the UIDs that passed the browser check, as a fresh CSV with the chosen token type on every row.
+export const uploadTokenBatchService = async ({
+  uids,
+  file_name,
+  token_type,
+}: TokenBatchPayload): Promise<TokenBatchResultModel> => {
+  const rows = ["tag_uid,token_type", ...uids.map((uid) => `${uid},${token_type}`)];
   const form = new FormData();
-  form.append("file", new Blob([["tag_uid", ...uids].join("\n") + "\n"], { type: "text/csv" }), file_name);
+  form.append("file", new Blob([rows.join("\n") + "\n"], { type: "text/csv" }), file_name);
 
   const { data } = await http.post<{ batch: TokenBatchApiModel }>("/admin/tokens/batch", form);
   return { batch: toBatch(data.batch) };

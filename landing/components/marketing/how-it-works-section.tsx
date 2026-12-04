@@ -15,18 +15,18 @@ interface Step {
 
 const steps: Step[] = [
   {
-    title: "Stick it on",
-    body: "Peel the M-Tap sticker onto the back of your phone. Any phone works, even a basic one.",
+    title: "Get your card",
+    body: "Pick up an M-Tap card for your wallet, or a sticker for the back of your phone if you prefer. Any phone works, even a basic one.",
     Scene: StepStickScene,
   },
   {
     title: "Link your MoMo number",
-    body: "Scan the QR code on the packaging, then choose your mobile money number and network. Approve a one-off GH₵ 1.00 linking fee with your PIN and the tag is yours. The fee isn't refunded.",
+    body: "Scan the QR code on the packaging, then choose your mobile money number and network. Approve a one-off GH₵ 1.00 linking fee with your PIN and the card is yours. The fee isn't refunded.",
     Scene: StepLinkFeeScene,
   },
   {
     title: "Tap and approve",
-    body: "At the counter, tap your phone on the pod. A MoMo prompt pops up on your phone. Enter your PIN and the payment is done.",
+    body: "At the counter, tap your card (or your phone, if you use a sticker) on the pod. A MoMo prompt pops up on your phone. Enter your PIN and the payment is done.",
     Scene: StepTapScene,
   },
 ];

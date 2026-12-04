@@ -6,7 +6,7 @@ import { motion } from "motion/react";
 
 import type { LinkingStatus } from "@/models/linking";
 import { maskLocalPhone } from "@/lib/utils/mask-phone";
-import { getLinkingStatus } from "@/lib/linking-mock";
+import { getLinkingStatus } from "@/lib/linking";
 import { LINKING_FEE_TEXT } from "@/lib/networks";
 
 import { ghostButton, primaryButton } from "./styles";
@@ -15,7 +15,7 @@ import StepHeading from "./step-heading";
 const failures: Partial<Record<LinkingStatus, { title: string; description: string }>> = {
   DECLINED: {
     title: "The payment was declined",
-    description: `The ${LINKING_FEE_TEXT} prompt was cancelled, so nothing was charged and the tag isn't linked yet.`,
+    description: `The ${LINKING_FEE_TEXT} prompt was cancelled, so nothing was charged and the card isn't linked yet.`,
   },
   INSUFFICIENT_FUNDS: {
     title: "Not enough money in your MoMo",
@@ -138,7 +138,7 @@ export default function ApproveStep({ reference, phone_number, onLinked, onTryAg
           <>
             A MoMo prompt is on its way to{" "}
             <span className="font-semibold text-black tabular-nums">{maskLocalPhone(phone_number)}</span>. Enter
-            your PIN to approve it. Your tag is linked as soon as the payment goes through.
+            your PIN to approve it. Your card is linked as soon as the payment goes through.
           </>
         }
       />

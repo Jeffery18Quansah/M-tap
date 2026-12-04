@@ -17,7 +17,7 @@ const columns = [
   {
     title: "Apps",
     links: [
-      { label: "Activate a tag", href: appLinks.activate, isExternal: false },
+      { label: "Activate a card", href: appLinks.activate, isExternal: false },
       { label: "M-Tap Wallet", href: appLinks.wallet, isExternal: true },
       { label: "Merchant dashboard", href: appLinks.merchant, isExternal: true },
     ],

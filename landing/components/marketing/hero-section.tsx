@@ -58,8 +58,8 @@ export function HeroSection() {
             transition={{ duration: 0.7, delay: 0.55, ease: easeOut }}
             className="mt-7 max-w-[500px] text-base leading-7 text-neutral-700 sm:text-lg sm:leading-8"
           >
-            Stick the M-Tap tag on your phone, tap it at the counter, and approve with your MoMo PIN. No cash, no
-            dialling codes, no merchant numbers to type.
+            Tap your M-Tap card at the counter (or a sticker on your phone) and approve with your MoMo PIN. No cash,
+            no dialling codes, no merchant numbers to type.
           </motion.p>
 
           <motion.div
@@ -72,7 +72,7 @@ export function HeroSection() {
               href={appLinks.activate}
               className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-black px-7 text-[15px] font-semibold text-white transition-colors hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
             >
-              Activate your tag
+              Activate your card
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
             </Link>
             <a

@@ -10,27 +10,27 @@ const questions = [
   {
     question: "Do I need a smartphone?",
     answer:
-      "No. The sticker works on any phone, including basic ones. The payment request arrives as a normal mobile money prompt, so you approve it the way you already do.",
+      "No. The card works with any phone, including basic ones, and so does the sticker. The payment request arrives as a normal mobile money prompt, so you approve it the way you already do.",
   },
   {
-    question: "Is my money stored on the sticker?",
+    question: "Is my money stored on the card?",
     answer:
-      "No. The sticker only holds an ID that points to your mobile money number. Your money stays in your MoMo account, and nothing moves without your PIN.",
+      "No. The card (or sticker) only holds an ID that points to your mobile money number. Your money stays in your MoMo account, and nothing moves without your PIN.",
   },
   {
-    question: "What happens if I lose my sticker?",
+    question: "What happens if I lose my card?",
     answer:
       "Freeze it or remove it in the M-Tap Wallet straight away. Even before you do, nobody can pay with it, because every payment still needs your PIN on your phone.",
   },
   {
-    question: "How do I activate my tag?",
+    question: "How do I activate my card?",
     answer:
       "Scan the QR code on the packaging, or go to Activate on this site. Choose your mobile money number and network, type the code Paystack texts you, then approve a GH₵ 1.00 linking fee with your PIN.",
   },
   {
     question: "Why does linking cost GH₵ 1.00?",
     answer:
-      "Paying a small amount from your number is how we know the number is really yours, and that it can receive MoMo prompts when you tap. It's a one-off fee for each tag and it isn't refunded.",
+      "Paying a small amount from your number is how we know the number is really yours, and that it can receive MoMo prompts when you tap. It's a one-off fee for each card or sticker and it isn't refunded.",
   },
   {
     question: "I run a shop. How do I start taking M-Tap?",

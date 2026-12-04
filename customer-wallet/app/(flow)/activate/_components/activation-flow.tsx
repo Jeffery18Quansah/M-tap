@@ -140,7 +140,7 @@ export default function ActivationFlow() {
       title={
         isFirstTag ? (
           <>
-            Link your tag to <span className="text-primary">get started.</span>
+            Link your card to <span className="text-primary">get started.</span>
           </>
         ) : (
           <>
@@ -148,7 +148,7 @@ export default function ActivationFlow() {
           </>
         )
       }
-      description="Find your tag, choose the number that pays, then approve a one-off GH₵ 1.00 linking fee."
+      description="Find your card or sticker, choose the number that pays, then approve a one-off GH₵ 1.00 linking fee."
     >
       <header className="flex h-12 items-center justify-between">
         {isLinked || step === "approve" ? (

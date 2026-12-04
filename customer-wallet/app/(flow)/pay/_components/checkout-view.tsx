@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftIcon, ReceiptIcon, StickerIcon } from "@phosphor-icons/react";
+import { ArrowLeftIcon, ReceiptIcon, CreditCardIcon } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { useState } from "react";
@@ -162,7 +162,7 @@ export default function CheckoutView() {
     return renderPage(
       <div className="rounded-[1.75rem] border bg-card">
         <StateMessage
-          icon={<StickerIcon size={24} aria-hidden="true" />}
+          icon={<CreditCardIcon size={24} aria-hidden="true" />}
           title="No active card to pay with"
           description="Add a card, or unfreeze one, then tap the counter pod again."
           action={

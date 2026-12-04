@@ -10,13 +10,24 @@ import { getErrorMessage } from "@/lib/api-error";
 import { useUploadTokenBatch } from "@/hooks";
 import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import type { InventoryTokenType } from "@/models/token";
 
 // 2 MB is roughly 130,000 UIDs, well above one factory batch.
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
+const tokenTypeOptions: { value: InventoryTokenType; label: string }[] = [
+  { value: "PVC_CARD", label: "Cards" },
+  { value: "PHYSICAL_TAG", label: "Stickers" },
+];
+
 interface CheckedFile {
   name: string;
   parsed: ParsedUidFile;
+}
+
+function batchNoun(tokenType: InventoryTokenType, count: number): string {
+  if (tokenType === "PVC_CARD") return count === 1 ? "card" : "cards";
+  return count === 1 ? "sticker" : "stickers";
 }
 
 export default function BatchUpload() {
@@ -24,6 +35,7 @@ export default function BatchUpload() {
   const [file, setFile] = useState<CheckedFile | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [tokenType, setTokenType] = useState<InventoryTokenType>("PVC_CARD");
 
   // hooks
   const uploadBatch = useUploadTokenBatch();
@@ -74,7 +86,7 @@ export default function BatchUpload() {
     if (!file) return;
 
     uploadBatch.mutate(
-      { uids: file.parsed.valid, file_name: file.name },
+      { uids: file.parsed.valid, file_name: file.name, token_type: tokenType },
       {
         onSuccess: ({ batch }) => {
           toast.success(
@@ -99,6 +111,32 @@ export default function BatchUpload() {
           A CSV with one UID per line. We check it here first; nothing is sent until you confirm.
         </p>
       </div>
+
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium">What&apos;s in this batch?</legend>
+        <div className="grid grid-cols-2 gap-2 sm:max-w-xs">
+          {tokenTypeOptions.map((option) => (
+            <label
+              key={option.value}
+              className={cn(
+                "flex cursor-pointer items-center justify-center rounded-full border px-4 py-2 text-sm font-medium transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                tokenType === option.value ? "border-foreground bg-foreground text-background" : "hover:border-foreground/30",
+              )}
+            >
+              <input
+                type="radio"
+                name="token-type"
+                value={option.value}
+                checked={tokenType === option.value}
+                onChange={() => setTokenType(option.value)}
+                disabled={uploadBatch.isPending}
+                className="sr-only"
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       {!file && (
         <label
@@ -195,7 +233,7 @@ export default function BatchUpload() {
             <Button size="lg" onClick={handleUpload} disabled={!canUpload || uploadBatch.isPending}>
               {uploadBatch.isPending
                 ? "Uploading…"
-                : `Upload ${formatNumber(file.parsed.valid.length)} ${file.parsed.valid.length === 1 ? "tag" : "tags"}`}
+                : `Upload ${formatNumber(file.parsed.valid.length)} ${batchNoun(tokenType, file.parsed.valid.length)}`}
             </Button>
             <Button size="lg" variant="ghost" onClick={() => setFile(null)} disabled={uploadBatch.isPending}>
               Choose a different file

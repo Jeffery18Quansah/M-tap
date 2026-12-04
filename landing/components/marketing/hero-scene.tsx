@@ -50,7 +50,7 @@ export function HeroScene() {
     <div className="relative aspect-[640/560] w-full overflow-hidden rounded-[2rem] bg-[#FFF6D6] sm:rounded-[2.5rem]">
       <svg viewBox="0 0 640 560" className="absolute inset-0 h-full w-full" role="img" aria-labelledby="hero-scene-title">
         <title id="hero-scene-title">
-          A customer taps the M-Tap sticker on their phone against a vendor&apos;s counter pod, then approves the payment
+          A customer taps M-Tap on their phone against a vendor&apos;s counter pod, then approves the payment
           with their MoMo PIN.
         </title>
 

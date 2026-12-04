@@ -12,13 +12,13 @@ const points = [
   },
   {
     icon: Wallet,
-    title: "No money on the sticker",
-    body: "The sticker only carries an ID that points to your number. Your money stays in your mobile money account.",
+    title: "No money on the card",
+    body: "Your card or sticker only carries an ID that points to your number. Your money stays in your mobile money account.",
   },
   {
     icon: Snowflake,
     title: "Frozen if something looks wrong",
-    body: "If three payment prompts go unanswered, the tag freezes itself. Lost it? Freeze or remove it in the Wallet.",
+    body: "If three payment prompts go unanswered, the card freezes itself. Lost it? Freeze or remove it in the Wallet.",
   },
 ];
 

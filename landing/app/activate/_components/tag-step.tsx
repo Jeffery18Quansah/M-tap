@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight } from "lucide-react";
 
 import { formatTagUid } from "@/lib/utils/mask-phone";
-import { DEMO_TAG_UID } from "@/lib/linking-mock";
 
 import { primaryButton, textInput } from "./styles";
 import StepHeading from "./step-heading";
@@ -32,7 +31,7 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
     const uid = normaliseUid(value);
 
     if (uid.length !== 14) {
-      setError("Enter the 14-character tag ID printed on the packaging, e.g. 04A3 8CF2 1968 80.");
+      setError("Enter the 14-character ID printed on the packaging, e.g. 04A3 8CF2 1968 80.");
       return;
     }
 
@@ -43,14 +42,14 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-8" noValidate>
       <StepHeading
-        title="Let's link your tag"
-        description="Your tag pays from one mobile money number. It takes a few steps and a one-off GH₵ 1.00 linking fee."
+        title="Let's link your card"
+        description="Your M-Tap card or sticker pays from one mobile money number. It takes a few steps and a one-off GH₵ 1.00 linking fee."
       />
 
       {isEditing ? (
         <div>
           <label htmlFor="tag-id" className="mb-2 block text-sm font-semibold text-black">
-            Tag ID
+            Card ID
           </label>
           <input
             id="tag-id"
@@ -69,27 +68,20 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
             </p>
           ) : (
             <p id="tag-id-help" className="mt-2 text-sm text-neutral-500">
-              It&apos;s printed under the QR code on the packaging.{" "}
-              <button
-                type="button"
-                onClick={() => setValue(formatTagUid(DEMO_TAG_UID))}
-                className="font-semibold text-black underline-offset-4 hover:underline"
-              >
-                Use the demo tag
-              </button>
+              It&apos;s printed under the QR code on the packaging.
             </p>
           )}
         </div>
       ) : (
         <div className="rounded-3xl border border-neutral-200 p-5">
-          <p className="text-sm text-neutral-500">Tag from your packaging</p>
+          <p className="text-sm text-neutral-500">Card from your packaging</p>
           <p className="mt-1 font-mono text-2xl font-semibold tracking-wider text-black">{formatTagUid(value)}</p>
           <button
             type="button"
             onClick={() => setIsEditing(true)}
             className="mt-3 text-sm font-semibold text-black underline-offset-4 hover:underline"
           >
-            Not your tag? Type the ID instead
+            Not your card? Type the ID instead
           </button>
         </div>
       )}

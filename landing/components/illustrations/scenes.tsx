@@ -214,9 +214,11 @@ export function WalletScene({ className }: { className?: string }) {
 
       <CardShadow x={244} y={60} width={140} height={58} rx={16} />
       <rect x="244" y="60" width="140" height="58" rx="16" fill={palette.white} />
-      <Sticker x={268} y={89} r={12} />
+      {/* a small M-Tap card */}
+      <rect x="254" y="80" width="28" height="18" rx="3.5" fill={palette.yellow} />
+      <rect x="254" y="84" width="28" height="3.5" fill={palette.ink} opacity=".85" />
       <text x="288" y="85" fontSize="12" fontWeight="700" fill={palette.ink} fontFamily="inherit">
-        My sticker
+        My card
       </text>
       <text x="288" y="102" fontSize="11" fontWeight="600" fill="#159B72" fontFamily="inherit">
         Active

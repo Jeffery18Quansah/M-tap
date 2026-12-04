@@ -5,9 +5,9 @@ import { isAxiosError } from "axios";
 const knownServerMessages: { pattern: RegExp; message: string }[] = [
   { pattern: /too many incorrect codes/i, message: "Too many incorrect codes. Wait 15 minutes, then request a new code." },
   { pattern: /please wait (\d+) seconds/i, message: "A code was just sent. Please wait a few seconds before asking for another." },
-  { pattern: /already paired to an active subscriber/i, message: "This tag is already linked to another number. A tag can only belong to one number." },
-  { pattern: /permanently revoked/i, message: "This tag has been switched off and can't be linked. Use a different tag." },
-  { pattern: /token is frozen/i, message: "This tag is frozen. Unfreeze it from the wallet it belongs to, or contact support." },
+  { pattern: /already paired to an active subscriber/i, message: "This card is already linked to another number. A card can only belong to one number." },
+  { pattern: /permanently revoked/i, message: "This card has been switched off and can't be linked. Use a different card." },
+  { pattern: /token is frozen/i, message: "This card is frozen. Unfreeze it from the wallet it belongs to, or contact support." },
   { pattern: /unrecognized packaging code/i, message: "We don't recognise that code. Check the code printed on the packaging." },
   { pattern: /pairing session expired|never initiated/i, message: "This linking attempt has expired. Please start again." },
   { pattern: /daily spending limit/i, message: "This payment would go over your daily spending limit." },

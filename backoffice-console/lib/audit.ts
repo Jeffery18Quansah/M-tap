@@ -53,3 +53,10 @@ export function humanise(value: string): string {
 
   return words[0].toUpperCase() + words.slice(1);
 }
+
+const tokenTypeLabels: Record<string, string> = { PVC_CARD: "Card", PHYSICAL_TAG: "Sticker", VIRTUAL_HCE: "Phone" };
+
+// "PVC_CARD" -> "Card"
+export function tokenTypeLabel(value: string): string {
+  return tokenTypeLabels[value] ?? humanise(value);
+}

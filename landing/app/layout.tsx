@@ -11,7 +11,7 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: "M-Tap — A simpler way to pay",
-  description: "Make everyday payments simpler with M-Tap. Link your tag to mobile money, then tap and confirm on your phone.",
+  description: "Make everyday payments simpler with M-Tap. Link your card to mobile money, then tap and confirm on your phone.",
 };
 
 export const viewport: Viewport = {

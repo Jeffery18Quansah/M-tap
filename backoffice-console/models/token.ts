@@ -18,9 +18,13 @@ export interface TokenBatchModel {
 }
 
 // POST /admin/tokens/batch. The CSV is checked in the browser first; only the valid UIDs are sent.
+// Cards are what M-Tap ships first; stickers are still stocked.
+export type InventoryTokenType = "PVC_CARD" | "PHYSICAL_TAG";
+
 export interface TokenBatchPayload {
   uids: string[];
   file_name: string;
+  token_type: InventoryTokenType;
 }
 
 export interface TokenBatchResultModel {

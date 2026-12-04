@@ -39,7 +39,7 @@ export function ClosingSection() {
         <div className="relative grid items-center gap-8 overflow-hidden rounded-[2.5rem] bg-brand-yellow px-6 py-12 sm:px-12 sm:py-16 md:grid-cols-[1fr_auto] lg:px-16">
           <div className="max-w-[560px]">
             <h2 className="text-4xl leading-[1.02] font-semibold tracking-[-0.01em] text-black sm:text-6xl">
-              Got your M-Tap tag?
+              Got your M-Tap card?
             </h2>
             <p className="mt-5 max-w-[440px] text-base leading-7 text-black/75 sm:text-lg">
               Link it to your mobile money number in a few steps, then pay with a tap wherever you see M-Tap.
@@ -49,7 +49,7 @@ export function ClosingSection() {
                 href={appLinks.activate}
                 className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-black px-7 text-[15px] font-semibold text-white transition-colors hover:bg-neutral-800 focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:ring-offset-brand-yellow focus-visible:outline-none"
               >
-                Activate your tag
+                Activate your card
                 <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </Link>
               <a

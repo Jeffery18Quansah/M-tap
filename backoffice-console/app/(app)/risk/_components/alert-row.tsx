@@ -8,7 +8,7 @@ import type { VelocityAlertModel } from "@/models/risk";
 import { formatDayAndTime, formatLastSeen } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { maskMsisdn } from "@/lib/format";
-import { humanise } from "@/lib/audit";
+import { tokenTypeLabel } from "@/lib/audit";
 import { routes } from "@/routes";
 
 interface AlertRowInterface {
@@ -47,7 +47,7 @@ export default function AlertRow({ alert, index, now, onUnfreeze }: AlertRowInte
           </div>
           <div>
             <dt className="text-muted-foreground">Token</dt>
-            <dd className="font-medium">{humanise(alert.token_type)}</dd>
+            <dd className="font-medium">{tokenTypeLabel(alert.token_type)}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Unconfirmed prompts</dt>

@@ -1,6 +1,6 @@
 "use client";
 
-import { StickerIcon } from "@phosphor-icons/react";
+import { CreditCardIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 
 import StateMessage from "@/components/state-message";
@@ -49,7 +49,7 @@ export default function TokenCards() {
       {tokens?.length === 0 && (
         <div className="rounded-[1.75rem] border bg-card">
           <StateMessage
-            icon={<StickerIcon size={24} aria-hidden="true" />}
+            icon={<CreditCardIcon size={24} aria-hidden="true" />}
             title="No cards yet"
             description="Activate an M-Tap card or sticker to start paying with a tap."
             action={

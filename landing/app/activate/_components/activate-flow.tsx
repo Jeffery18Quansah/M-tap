@@ -7,7 +7,7 @@ import { useState, type ComponentType } from "react";
 import Link from "next/link";
 
 import { StepLinkScene, StepStickScene, WalletScene } from "@/components/illustrations/scenes";
-import { startLinking, submitLinkingCode } from "@/lib/linking-mock";
+import { startLinking, submitLinkingCode } from "@/lib/linking";
 import { easeOut } from "@/components/marketing/marketing-motion";
 import { MtapLogo } from "@/components/brand/mtap-logo";
 
@@ -78,7 +78,8 @@ export default function ActivateFlow() {
       .then((attempt) => {
         setReference(attempt.reference);
         setCodeError(null);
-        setStep("code");
+        // Paystack only texts a code first for some numbers; otherwise the prompt is already on the phone.
+        setStep(attempt.next_action === "send_otp" ? "code" : "approve");
       })
       .catch((error: unknown) => setStartError(messageOf(error, "We couldn't start the GH₵ 1.00 payment. Please try again.")))
       .finally(() => setIsStarting(false));
@@ -89,7 +90,7 @@ export default function ActivateFlow() {
 
     setIsSubmittingCode(true);
     setCodeError(null);
-    submitLinkingCode({ reference, code })
+    submitLinkingCode({ tag_uid: uid, code })
       .then(() => setStep("approve"))
       .catch((error: unknown) => setCodeError(messageOf(error, "That code didn't work. Please try again.")))
       .finally(() => setIsSubmittingCode(false));
