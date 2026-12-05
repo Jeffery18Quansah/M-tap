@@ -69,7 +69,7 @@ export default function Sidebar() {
 
       <button
         type="button"
-        onClick={() => signOut.mutate(undefined, { onSuccess: () => router.replace(routes.login) })}
+        onClick={() => signOut.mutate(undefined, { onSettled: () => router.replace(routes.login) })}
         disabled={signOut.isPending}
         className="flex h-12 items-center gap-3 rounded-2xl px-4 font-medium transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:outline-none"
       >

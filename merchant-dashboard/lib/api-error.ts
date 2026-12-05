@@ -1,8 +1,25 @@
 import { isAxiosError } from "axios";
 
-// Turns any thrown error into one sentence we can show the customer.
-// Backend messages are written for developers (e.g. Go validation errors),
-// so for HTTP errors we show the caller's friendly fallback instead.
+// Backend messages are written for developers (e.g. Go validation errors), so we only show the ones
+// listed here, reworded for merchants. Everything else falls back to the caller's friendly message.
+const knownServerMessages: { pattern: RegExp; message: string }[] = [
+  { pattern: /too many incorrect codes/i, message: "Too many incorrect codes. Wait 15 minutes, then request a new code." },
+  { pattern: /please wait (\d+) seconds/i, message: "A code was just sent. Please wait a few seconds before asking for another." },
+  { pattern: /otp expired or was never requested/i, message: "This code has expired. Request a new one." },
+  { pattern: /invalid otp code|invalid 6-digit settlement/i, message: "That code didn't work. Check it and try again." },
+  { pattern: /operator account is suspended|merchant account unavailable/i, message: "This account is on hold. Please contact M-Tap support." },
+  { pattern: /invalid or already claimed terminal pairing code/i, message: "That code is wrong or was already used. Check the code on the device." },
+  { pattern: /account name verification failed|resolve/i, message: "We couldn't find that account. Check the number and the provider." },
+];
+
+function serverMessage(data: unknown): string | null {
+  if (data && typeof data === "object" && "message" in data && typeof data.message === "string") {
+    return data.message;
+  }
+  return null;
+}
+
+// Turns any thrown error into one sentence we can show the merchant.
 export function getErrorMessage(error: unknown, fallback: string): string {
   if (isAxiosError(error)) {
     if (!error.response) {
@@ -13,10 +30,17 @@ export function getErrorMessage(error: unknown, fallback: string): string {
       return "Too many attempts. Please wait a minute and try again.";
     }
 
-    return fallback;
+    if (error.response.status === 403) {
+      return "Your role can't do this. Ask the business owner.";
+    }
+
+    const message = serverMessage(error.response.data);
+    const known = message ? knownServerMessages.find((item) => item.pattern.test(message)) : undefined;
+
+    return known?.message ?? fallback;
   }
 
-  // Errors thrown by our own code (and the mock layer) already have friendly messages.
+  // Errors thrown by our own code already have friendly messages.
   if (error instanceof Error && error.message) {
     return error.message;
   }

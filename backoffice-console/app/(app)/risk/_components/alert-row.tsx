@@ -8,6 +8,7 @@ import type { VelocityAlertModel } from "@/models/risk";
 import { formatDayAndTime, formatLastSeen } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { maskMsisdn } from "@/lib/format";
+import { tokenTypeLabel } from "@/lib/audit";
 import { routes } from "@/routes";
 
 interface AlertRowInterface {
@@ -33,8 +34,8 @@ export default function AlertRow({ alert, index, now, onUnfreeze }: AlertRowInte
           <p className="font-mono text-lg font-semibold tracking-wide">{alert.tag_uid}</p>
           <p className="text-sm">
             <span className="font-medium text-info">Frozen</span>{" "}
-            <span className="text-muted-foreground" title={formatDayAndTime(alert.triggered_at)}>
-              {formatLastSeen(alert.triggered_at, now).toLowerCase()} · {alert.rule}
+            <span className="text-muted-foreground" title={formatDayAndTime(alert.frozen_at)}>
+              {formatLastSeen(alert.frozen_at, now).toLowerCase()} · velocity rule
             </span>
           </p>
         </div>
@@ -42,11 +43,11 @@ export default function AlertRow({ alert, index, now, onUnfreeze }: AlertRowInte
         <dl className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-muted-foreground">Customer</dt>
-            <dd className="font-medium tabular-nums">{maskMsisdn(alert.customer_msisdn)}</dd>
+            <dd className="font-medium tabular-nums">{alert.customer_msisdn ? maskMsisdn(alert.customer_msisdn) : "Not linked"}</dd>
           </div>
           <div>
-            <dt className="text-muted-foreground">Merchant</dt>
-            <dd className="font-medium">{alert.business_name}</dd>
+            <dt className="text-muted-foreground">Token</dt>
+            <dd className="font-medium">{tokenTypeLabel(alert.token_type)}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Unconfirmed prompts</dt>

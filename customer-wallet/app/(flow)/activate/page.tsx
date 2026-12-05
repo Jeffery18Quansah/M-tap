@@ -6,7 +6,7 @@ import FullScreenLoader from "@/components/full-screen-loader";
 import ActivationFlow from "./_components/activation-flow";
 
 export const metadata: Metadata = {
-  title: "Link a tag",
+  title: "Link a card",
 };
 
 // Reads the session in the browser (signed-in customers add a tag; new ones link their first).

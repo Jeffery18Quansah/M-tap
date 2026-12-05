@@ -46,6 +46,8 @@ export default function LiveHeader({ status }: LiveHeaderInterface) {
               </motion.span>
               <span className="text-success">Receiving taps</span>
             </>
+          ) : status === "connecting" ? (
+            <span className="text-muted-foreground">Connecting…</span>
           ) : (
             <>
               <WifiSlashIcon size={20} weight="bold" className="text-warning" aria-hidden="true" />

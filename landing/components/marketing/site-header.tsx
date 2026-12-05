@@ -61,7 +61,7 @@ export function SiteHeader() {
             href={appLinks.activate}
             className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-yellow px-5 text-sm font-semibold text-black transition-colors hover:bg-brand-yellow-hover focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
           >
-            Activate your tag
+            Activate your card
           </Link>
         </div>
 
@@ -104,7 +104,7 @@ export function SiteHeader() {
                   href={appLinks.activate}
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-brand-yellow text-sm font-semibold text-black"
                 >
-                  Activate your tag
+                  Activate your card
                   <ArrowRight className="size-4" aria-hidden="true" />
                 </Link>
                 <a

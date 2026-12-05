@@ -44,9 +44,11 @@ export default function TerminalsView() {
         terminal.terminal_identifier.toLowerCase().includes(query) ||
         terminal.business_name.toLowerCase().includes(query) ||
         terminal.merchant_code.toLowerCase().includes(query) ||
-        terminal.hardware_mac.toLowerCase().includes(query),
+        (terminal.hardware_mac ?? "").toLowerCase().includes(query),
     ) ?? [];
-  const offlineCount = terminals?.filter((terminal) => !isOnline(terminal.last_heartbeat, now)).length ?? 0;
+  // Paused and unpaired terminals aren't expected to check in, so only active ones count as offline.
+  const offlineCount =
+    terminals?.filter((terminal) => terminal.status === "ACTIVE" && !isOnline(terminal, now)).length ?? 0;
   const selectedTerminal = terminals?.find((terminal) => terminal.id === selectedId) ?? null;
 
   return (

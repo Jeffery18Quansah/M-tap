@@ -6,8 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import { useState, type ComponentType } from "react";
 import Link from "next/link";
 
-import { StepLinkScene, StepStickScene, WalletScene } from "@/components/illustrations/scenes";
-import { startLinking, submitLinkingCode } from "@/lib/linking-mock";
+import { StepLinkScene, StepCardScene, WalletScene } from "@/components/illustrations/scenes";
+import { startLinking, submitLinkingCode } from "@/lib/linking";
 import { easeOut } from "@/components/marketing/marketing-motion";
 import { MtapLogo } from "@/components/brand/mtap-logo";
 
@@ -31,7 +31,7 @@ function LinkFeeScene({ className }: { className?: string }) {
 // The picture beside each step, and which of the three progress bars it fills.
 // artId stays the same when two steps share a picture, so it doesn't flicker between them.
 const stepArt: Record<Step, { artId: string; Scene: ComponentType<{ className?: string }>; stage: 1 | 2 | 3 }> = {
-  tag: { artId: "stick", Scene: StepStickScene, stage: 1 },
+  tag: { artId: "stick", Scene: StepCardScene, stage: 1 },
   number: { artId: "fee", Scene: LinkFeeScene, stage: 2 },
   fee: { artId: "fee", Scene: LinkFeeScene, stage: 2 },
   code: { artId: "code", Scene: LinkCodeScene, stage: 3 },
@@ -78,7 +78,8 @@ export default function ActivateFlow() {
       .then((attempt) => {
         setReference(attempt.reference);
         setCodeError(null);
-        setStep("code");
+        // Paystack only texts a code first for some numbers; otherwise the prompt is already on the phone.
+        setStep(attempt.next_action === "send_otp" ? "code" : "approve");
       })
       .catch((error: unknown) => setStartError(messageOf(error, "We couldn't start the GH₵ 1.00 payment. Please try again.")))
       .finally(() => setIsStarting(false));
@@ -89,7 +90,7 @@ export default function ActivateFlow() {
 
     setIsSubmittingCode(true);
     setCodeError(null);
-    submitLinkingCode({ reference, code })
+    submitLinkingCode({ tag_uid: uid, code })
       .then(() => setStep("approve"))
       .catch((error: unknown) => setCodeError(messageOf(error, "That code didn't work. Please try again.")))
       .finally(() => setIsSubmittingCode(false));

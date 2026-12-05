@@ -24,6 +24,8 @@ export default function OverviewView() {
 
   // variables
   const issues = telemetry ? findHealthIssues(telemetry) : [];
+  // The backend's ASYNQMON_URL wins; NEXT_PUBLIC_ASYNQMON_URL is the fallback for local runs.
+  const asynqmonUrl = telemetry?.asynqmon_url || ASYNQMON_URL;
 
   return (
     <>
@@ -36,15 +38,15 @@ export default function OverviewView() {
               : "Switch health, refreshed every 10 seconds."
           }
           action={
-            ASYNQMON_URL ? (
+            asynqmonUrl ? (
               <Button asChild variant="outline" size="lg" className="hidden bg-card sm:inline-flex">
-                <a href={ASYNQMON_URL} target="_blank" rel="noreferrer">
+                <a href={asynqmonUrl} target="_blank" rel="noreferrer">
                   Open Asynqmon
                   <ArrowSquareOutIcon data-icon="inline-end" />
                 </a>
               </Button>
             ) : (
-              <Button variant="outline" size="lg" className="hidden bg-card sm:inline-flex" disabled title="Set NEXT_PUBLIC_ASYNQMON_URL to enable">
+              <Button variant="outline" size="lg" className="hidden bg-card sm:inline-flex" disabled title="Set ASYNQMON_URL on the backend to enable">
                 Asynqmon not set up
               </Button>
             )

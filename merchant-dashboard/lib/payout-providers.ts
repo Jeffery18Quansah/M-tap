@@ -5,8 +5,8 @@ export interface PayoutProvider {
   name: string;
 }
 
-// PLACEHOLDER lists. With the live integration these come from Paystack
-// (its bank list for Ghana, which includes the mobile money providers) instead of being hard-coded.
+// MoMo uses Paystack's network codes. The bank list below is only a fallback: the payout form loads
+// the live list from GET /settlement/banks (see useBankProviders), which follows Paystack's own codes.
 export const mobileMoneyProviders: PayoutProvider[] = [
   { code: "MTN", name: "MTN MoMo" },
   { code: "VOD", name: "Telecel Cash" },
@@ -14,12 +14,13 @@ export const mobileMoneyProviders: PayoutProvider[] = [
 ];
 
 export const bankProviders: PayoutProvider[] = [
-  { code: "GCB", name: "GCB Bank" },
-  { code: "ECO", name: "Ecobank Ghana" },
-  { code: "FID", name: "Fidelity Bank" },
-  { code: "STB", name: "Stanbic Bank" },
-  { code: "ABS", name: "Absa Bank Ghana" },
-  { code: "CAL", name: "CalBank" },
+  { code: "GH040100", name: "GCB Bank" },
+  { code: "GH130100", name: "Ecobank Ghana" },
+  { code: "GH240100", name: "Fidelity Bank" },
+  { code: "GH190100", name: "Stanbic Bank" },
+  { code: "GH030100", name: "Absa Bank Ghana" },
+  { code: "GH140100", name: "CalBank" },
+  { code: "GH120100", name: "Zenith Bank Ghana" },
 ];
 
 export const payoutMethodLabels: Record<PayoutMethod, string> = {
@@ -27,12 +28,12 @@ export const payoutMethodLabels: Record<PayoutMethod, string> = {
   BANK: "Bank account",
 };
 
-export function providersFor(method: PayoutMethod): PayoutProvider[] {
-  return method === "MOMO" ? mobileMoneyProviders : bankProviders;
+export function providersFor(method: PayoutMethod, banks: PayoutProvider[] = bankProviders): PayoutProvider[] {
+  return method === "MOMO" ? mobileMoneyProviders : banks;
 }
 
-export function providerName(method: PayoutMethod, code: string): string {
-  return providersFor(method).find((provider) => provider.code === code)?.name ?? code;
+export function providerName(method: PayoutMethod, code: string, banks: PayoutProvider[] = bankProviders): string {
+  return providersFor(method, banks).find((provider) => provider.code === code)?.name ?? code;
 }
 
 // MoMo: "024 ••• 4567". Bank: "•••• 6789". Never show the full number on screen.

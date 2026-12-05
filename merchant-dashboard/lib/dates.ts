@@ -27,7 +27,9 @@ export function formatDate(iso: string): string {
 }
 
 // "Just now", "45 s ago", "12 min ago", "3 h ago", or "3 Nov 2026" for anything older than a day.
-export function formatLastSeen(iso: string, now: number): string {
+export function formatLastSeen(iso: string | null, now: number): string {
+  if (!iso) return "Never";
+
   const seconds = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
 
   if (seconds < 10) return "Just now";

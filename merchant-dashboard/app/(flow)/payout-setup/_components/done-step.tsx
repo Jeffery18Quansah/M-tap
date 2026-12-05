@@ -32,7 +32,11 @@ export default function DoneStep({ account, isChanging }: DoneStepInterface) {
           </span>
           .
         </p>
-        <p className="mt-3 font-mono text-xs text-muted-foreground">Paystack subaccount {account.subaccount_code}</p>
+        {account.subaccount_code ? (
+          <p className="mt-3 font-mono text-xs text-muted-foreground">Paystack subaccount {account.subaccount_code}</p>
+        ) : (
+          <p className="mt-3 text-sm text-muted-foreground">Payouts start once M-Tap approves your business.</p>
+        )}
 
         <Button asChild size="lg" className="mt-10 w-full">
           <Link href={isChanging ? routes.account : routes.live}>{isChanging ? "Back to account" : "Go to my dashboard"}</Link>

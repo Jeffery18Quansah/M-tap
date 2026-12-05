@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { maskLocalPhone } from "@/lib/utils/mask-phone";
-import { DEMO_PAYSTACK_CODE } from "@/lib/linking-mock";
 import { LINKING_FEE_TEXT } from "@/lib/networks";
 
 import { ghostButton, primaryButton, textInput } from "./styles";
@@ -105,8 +104,7 @@ export default function CodeStep({ phone_number, isSubmitting, isResending, erro
           </p>
         ) : (
           <p className="mt-2 text-sm text-neutral-500">
-            Demo mode: no SMS is sent. Use {DEMO_PAYSTACK_CODE}. Try 000000 (declined), 111111 (low balance) or 999999
-            (no answer).
+            It comes from Paystack by SMS and is valid for a few minutes.
           </p>
         )}
       </div>

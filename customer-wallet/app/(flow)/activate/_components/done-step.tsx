@@ -14,7 +14,8 @@ import { routes } from "@/routes";
 interface DoneStepInterface {
   uid: string;
   phone: string;
-  // First-time customers were signed in by linking, so they head into the wallet.
+  // First-time customers aren't signed in yet; approving the GH₵ 1.00 prompt doesn't sign anyone in,
+  // so they confirm their number with an SMS code next.
   isFirstTag: boolean;
 }
 
@@ -40,7 +41,7 @@ export default function DoneStep({ uid, phone, isFirstTag }: DoneStepInterface) 
         <div className="mt-10 flex w-full flex-col gap-2">
           {isFirstTag ? (
             <Button asChild size="lg">
-              <Link href={routes.home}>Go to my wallet</Link>
+              <Link href={routes.login}>Sign in to my wallet</Link>
             </Button>
           ) : (
             <>

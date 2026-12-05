@@ -1,5 +1,6 @@
 // Linking a tag to a mobile money number. A one-off, non-refundable GH₵ 1.00 charge through Paystack
-// proves the number belongs to the customer. Mock contract until the backend publishes the endpoints.
+// proves the number belongs to the customer. Backed by POST /tags/initiate-pairing, POST /tags/verify-otp
+// and GET /tags/pairing/:reference.
 
 export type MomoNetwork = "MTN" | "TELECEL" | "AT";
 
@@ -13,11 +14,15 @@ export interface StartLinkingPayload {
 export interface LinkingAttemptModel {
   reference: string;
   amount_pesewas: number;
+  // "send_otp" means Paystack texted a code first (first-time MTN numbers); otherwise the
+  // GH₵ 1.00 prompt goes straight to the phone and we skip the code step.
+  next_action: string;
 }
 
 // Step 2: send Paystack's code. Paystack then pushes the GH₵ 1.00 USSD prompt to the phone.
 export interface SubmitLinkingCodePayload {
   reference: string;
+  tag_uid: string;
   code: string;
 }
 

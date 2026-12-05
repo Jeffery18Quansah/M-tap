@@ -193,6 +193,52 @@ export function Sticker({ x, y, r = 14 }: { x: number; y: number; r?: number }) 
   );
 }
 
+interface CardInterface {
+  x: number;
+  y: number;
+  // Card width; the height follows the real card's 85.6 × 54 mm shape.
+  width?: number;
+  rotate?: number;
+  // "yellow" on light backgrounds, "ink" on the yellow ones.
+  tone?: "yellow" | "ink";
+}
+
+// The M-Tap card, wallet-sized. x/y is its centre.
+export function Card({ x, y, width = 120, rotate = 0, tone = "yellow" }: CardInterface) {
+  const height = width * 0.63;
+  const face = tone === "yellow" ? palette.yellow : palette.ink;
+  const mark = tone === "yellow" ? palette.ink : palette.yellow;
+  const u = width / 120; // drawn at 120 wide, then scaled
+  const m = 7; // half-size of the M mark
+
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rotate})`}>
+      <rect x={-width / 2} y={-height / 2 + 3 * u} width={width} height={height} rx={9 * u} fill={palette.shadow} />
+      <rect x={-width / 2} y={-height / 2} width={width} height={height} rx={9 * u} fill={face} />
+      <g transform={`scale(${u})`}>
+        {/* the M mark, top left */}
+        <path
+          d={`M${-44 - m} ${-18 + m * 0.6}L${-44 - m} ${-18 - m * 0.6}L-44 ${-18 + m * 0.15}L${-44 + m} ${-18 - m * 0.6}L${-44 + m} ${-18 + m * 0.6}`}
+          stroke={mark}
+          strokeWidth={3}
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          fill="none"
+        />
+        {/* contactless symbol, top right, opening to the right */}
+        <g transform="translate(40 -18) rotate(90)" stroke={mark} strokeWidth={2.6} strokeLinecap="round" fill="none">
+          <path d="M-5 -3a7 7 0 0 1 10 0" />
+          <path d="M-9 -8a13 13 0 0 1 18 0" />
+          <path d="M-13 -13a19 19 0 0 1 26 0" />
+        </g>
+        {/* the printed card ID */}
+        <rect x={-50} y={14} width={46} height={4.5} rx={2.25} fill={mark} opacity={0.35} />
+        <rect x={-50} y={22} width={28} height={4.5} rx={2.25} fill={mark} opacity={0.35} />
+      </g>
+    </g>
+  );
+}
+
 // x/y is the phone's centre. Screen content (children) is drawn in phone-local coordinates, origin at the centre.
 export function Phone({ x, y, width = 44, height = 80, rotate = 0, showBack = false, showSticker = true, children }: PhoneInterface) {
   return (

@@ -1,4 +1,4 @@
-# M-Tap Merchant Dashboard (`merchant.mtap.gh`)
+# M-Tap Merchant Dashboard (`merchant.boronlabs.app`)
 
 Web and tablet portal for M-Tap merchants: live view of incoming taps,
 today's takings, counter pod status, and end-of-day reconciliation.
@@ -38,29 +38,31 @@ Open http://localhost:3001 (port 3001 so it can run next to the wallet on 3000).
 
 ## Backend status
 
-None of the merchant endpoints in the spec are deployed yet
-(`/merchant/summary`, `/merchant/stream`, `/merchant/terminals`,
-`/merchant/transactions/export` all return 404), so the dashboard runs on a
-clearly labelled mock layer (`lib/mock-api.ts`). Each mock call in `services/`
-is labelled; swap it for a real call when the endpoint ships.
+The dashboard talks to the Go backend (`m-tap-backend`); there is no mock layer.
 
-Not in the spec but needed by the UI:
+| Screen | Endpoints |
+|---|---|
+| Sign in | `POST /auth/merchant/request-otp`, `POST /auth/merchant/verify-otp`, then `GET /merchant/me` |
+| Session | `GET /merchant/me` (operator, role and business); `POST /auth/refresh` on a 401; `POST /auth/logout` |
+| Live | `GET /merchant/summary`, `GET /merchant/transactions?from=today&to=today` (all pages), `GET /merchant/stream` (SSE) |
+| Terminals | `GET /merchant/terminals`, `POST /merchant/terminals/pair`, `PATCH /merchant/terminals/:id` (pause/resume), `DELETE /merchant/terminals/:id` (unpair) |
+| Reports | `GET /merchant/transactions?from&to` (all pages), `GET /merchant/transactions/export` (CSV) |
+| Payout setup | `GET /settlement/resolve-account`, `POST /merchant/settlement-account/request-otp`, `PATCH /merchant/settlement-account` |
 
-- merchant login (phone + SMS code)
-- today's taps so far (the stream only sends new events)
-- transactions for a date range (Reports shows totals before downloading)
-- terminal pairing
+Notes:
 
-**Payouts (Paystack subaccount) are placeholders.** The real flow must go through
-the backend (it needs the Paystack secret key): resolve the MoMo/bank account,
-then create the subaccount and store its `subaccount_code` against the merchant.
-
-### Demo tips
-
-- Sign in with any Ghana number and the code `123456`.
-- Payout setup: any valid number works; one ending in seven zeros (e.g. `024 000 0000`) acts as "account not found".
-- Pair terminal: any 6 letters/numbers work; `000000` acts as an expired code.
-- Payouts stay set up after signing out (kept in browser storage). Clear site data to see onboarding again.
+- Sessions are HttpOnly cookies set by the backend. `lib/http.ts` refreshes once on a 401 and retries.
+- The live stream reconnects on its own and resumes from the last event it saw (`Last-Event-ID` /
+  `?last_event_id`). If the session expired it refreshes first; after a reconnect the page re-fetches
+  today's taps and totals.
+- Roles: owners and managers can pair, pause and unpair terminals and download reports. Only the owner
+  can change the payout account (the backend texts the owner a code first). Cashiers see the live
+  feed and terminals; their "Pending payout" tile shows "—" because the summary is owners/managers only.
+- A business has a payout account once its settlement details were checked with Paystack (at
+  registration or in Payout setup). The Paystack subaccount itself is created when M-Tap approves KYC,
+  so until then Account shows "Awaiting approval".
+- Unpairing retires the terminal and rotates its signing key; M-Tap has to provision it again to reuse it.
+- Bank codes in `lib/payout-providers.ts` match the backend's built-in Ghana list.
 
 ## How API calls work
 
@@ -75,7 +77,7 @@ there are no CORS issues.
 | `app/` | Routes and layouts |
 | `components/ui/` | shadcn/ui primitives |
 | `components/` | Shared components |
-| `models/` | API data types (`*Model`) |
+| `models/` | App data types (`*Model`) and raw backend shapes (`*ApiModel`) |
 | `services/` | API calls (`*Service`) |
 | `hooks/` | React Query hooks (`use*`) |
 | `schemas/` | Zod form schemas |

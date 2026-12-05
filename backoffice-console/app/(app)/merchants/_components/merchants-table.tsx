@@ -23,7 +23,7 @@ export default function MerchantsTable({ merchants, onSelect }: MerchantsTableIn
           <TableRow>
             <TableHead>Merchant</TableHead>
             <TableHead>Status</TableHead>
-            <TableHead className="hidden md:table-cell">Settlement number</TableHead>
+            <TableHead className="hidden md:table-cell">Contact number</TableHead>
             <TableHead className="hidden text-right sm:table-cell">Terminals</TableHead>
             <TableHead className="hidden lg:table-cell">Registered</TableHead>
             <TableHead className="w-8">

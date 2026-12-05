@@ -11,7 +11,6 @@ import FlowShell from "@/components/flow-shell";
 import Logo from "@/components/logo";
 import OtpForm from "@/components/otp-form";
 import { getErrorMessage } from "@/lib/api-error";
-import { DEMO_LOGIN_CODE, DEMO_NEW_CUSTOMER_HINT } from "@/lib/mock-api";
 import { maskPhone } from "@/lib/phone";
 import { routes } from "@/routes";
 
@@ -45,14 +44,23 @@ export default function LoginFlow() {
 
   // functions
   const handlePhoneSubmit = (e164: string) => {
-    requestOtp.mutate(e164, {
-      onSuccess: (check) => (check.has_linked_tag ? setPhone(e164) : setUnlinkedPhone(e164)),
-    });
+    requestOtp.mutate(e164, { onSuccess: () => setPhone(e164) });
   };
 
+  // We only learn whether the number has a tag after the code is checked, so the backend
+  // never tells a stranger which numbers are M-Tap customers.
   const handleCodeSubmit = (code: string) => {
     if (!phone) return;
-    verifyOtp.mutate({ phone, otp: code });
+    verifyOtp.mutate(
+      { phone, otp: code },
+      {
+        onSuccess: (result) => {
+          if (result.has_linked_tag) return;
+          setUnlinkedPhone(phone);
+          setPhone(null);
+        },
+      },
+    );
   };
 
   const handleChangeNumber = () => {
@@ -89,11 +97,6 @@ export default function LoginFlow() {
                 isSubmitting={verifyOtp.isPending}
                 isResending={requestOtp.isPending}
                 errorMessage={verifyOtp.error ? getErrorMessage(verifyOtp.error, "That code didn't work.") : undefined}
-                hint={
-                  <p className="text-sm text-muted-foreground">
-                    Demo mode: no SMS is sent. Use code {DEMO_LOGIN_CODE}.
-                  </p>
-                }
                 onSubmit={handleCodeSubmit}
                 onResend={() => requestOtp.mutate(phone)}
               />
@@ -115,11 +118,8 @@ export default function LoginFlow() {
               <p className="text-center text-sm text-muted-foreground">
                 New to M-Tap?{" "}
                 <Link href={routes.activate} className="font-semibold text-foreground underline-offset-4 hover:underline">
-                  Link your tag
+                  Link your card
                 </Link>
-              </p>
-              <p className="text-center text-xs text-muted-foreground">
-                Demo mode: {DEMO_NEW_CUSTOMER_HINT} have no tag yet, so they show the linking route.
               </p>
             </div>
           )}

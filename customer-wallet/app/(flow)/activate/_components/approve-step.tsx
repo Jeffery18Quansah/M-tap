@@ -14,7 +14,7 @@ import { maskPhone } from "@/lib/phone";
 const failures: Partial<Record<LinkingStatus, { title: string; description: string }>> = {
   DECLINED: {
     title: "The payment was declined",
-    description: "The GH₵ 1.00 prompt was cancelled, so nothing was charged and the tag isn't linked yet.",
+    description: "The GH₵ 1.00 prompt was cancelled, so nothing was charged and the card isn't linked yet.",
   },
   INSUFFICIENT_FUNDS: {
     title: "Not enough money in your MoMo",

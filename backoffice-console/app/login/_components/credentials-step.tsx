@@ -35,7 +35,7 @@ export default function CredentialsStep({ isSubmitting, errorMessage, onSubmit }
           id="email"
           type="email"
           autoComplete="username"
-          placeholder="you@boronlabs.io"
+          placeholder="you@boronlabs.gh"
           autoFocus
           aria-invalid={Boolean(errors.email)}
           className="h-13 rounded-2xl bg-card px-5 text-base"
@@ -66,7 +66,6 @@ export default function CredentialsStep({ isSubmitting, errorMessage, onSubmit }
       <Button type="submit" size="lg" disabled={isSubmitting}>
         {isSubmitting ? "Checking…" : "Continue"}
       </Button>
-      <p className="text-center text-xs text-muted-foreground">Demo mode: any email and a password of 8+ characters.</p>
     </form>
   );
 }

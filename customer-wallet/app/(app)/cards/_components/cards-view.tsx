@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { PlusIcon, StickerIcon } from "@phosphor-icons/react";
+import { PlusIcon, CreditCardIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import Link from "next/link";
 
@@ -95,7 +95,7 @@ export default function CardsView() {
       {tokens?.length === 0 && (
         <div className="rounded-[1.75rem] border bg-card">
           <StateMessage
-            icon={<StickerIcon size={24} aria-hidden="true" />}
+            icon={<CreditCardIcon size={24} aria-hidden="true" />}
             title="No cards yet"
             description="Activate an M-Tap card or sticker to start paying with a tap."
             action={

@@ -20,10 +20,10 @@ import FadeIn from "@/components/fade-in";
 
 import RegisterMerchantDialog from "./register-merchant-dialog";
 import MerchantsTable from "./merchants-table";
-import { statusActions } from "./status-actions";
+import type { StatusAction } from "./status-actions";
 import MerchantPanel from "./merchant-panel";
 
-const statusFilters: MerchantStatus[] = ["PENDING_KYC", "ACTIVE", "SUSPENDED"];
+const statusFilters: MerchantStatus[] = ["PENDING_KYC", "ACTIVE", "SUSPENDED", "KYC_REJECTED", "INACTIVE"];
 
 export default function MerchantsView() {
   // state
@@ -34,6 +34,7 @@ export default function MerchantsView() {
   // Kept separate from selectedId so the panel keeps its content while it animates closed.
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const [changingStatusOf, setChangingStatusOf] = useState<MerchantModel | null>(null);
+  const [action, setAction] = useState<StatusAction | null>(null);
 
   // hooks
   const { data: merchants, isPending, isError, error, refetch } = useMerchants();
@@ -51,27 +52,28 @@ export default function MerchantsView() {
     ) ?? [];
   const pendingCount = merchants?.filter((merchant) => merchant.status === "PENDING_KYC").length ?? 0;
   const selectedMerchant = merchants?.find((merchant) => merchant.id === selectedId) ?? null;
-  const action = changingStatusOf ? statusActions[changingStatusOf.status] : null;
 
   // functions
   const handleStatusDialogChange = (open: boolean) => {
     if (!open) {
       setChangingStatusOf(null);
+      setAction(null);
       setMerchantStatus.reset();
     }
   };
 
   // The panel closes first, so the reason dialog never sits on top of the drawer.
-  const handleStartStatusChange = (merchant: MerchantModel) => {
+  const handleStartStatusChange = (merchant: MerchantModel, nextAction: StatusAction) => {
     setIsPanelOpen(false);
     setChangingStatusOf(merchant);
+    setAction(nextAction);
   };
 
   const handleConfirmStatus = (reason: string) => {
     if (!changingStatusOf || !action) return;
 
     setMerchantStatus.mutate(
-      { id: changingStatusOf.id, status: action.nextStatus, reason },
+      { merchant: changingStatusOf, status: action.nextStatus, reason },
       {
         onSuccess: (merchant) => {
           toast.success(`${merchant.business_name} is now ${merchantStatusDisplay[merchant.status].label.toLowerCase()}`);
