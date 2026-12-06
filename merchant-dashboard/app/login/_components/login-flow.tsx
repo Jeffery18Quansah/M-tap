@@ -7,9 +7,8 @@ import { useRequestLoginOtp, useSession, useVerifyLoginOtp } from "@/hooks";
 import FullScreenLoader from "@/components/full-screen-loader";
 import StepTransition from "@/components/step-transition";
 import FlowShell from "@/components/flow-shell";
-import BackLink from "@/components/back-link";
 import Logo from "@/components/logo";
-import { siteUrl } from "@/lib/came-from";
+import { siteUrl } from "@/lib/site";
 import OtpForm from "@/components/otp-form";
 import { getErrorMessage } from "@/lib/api-error";
 import { maskPhone } from "@/lib/phone";
@@ -70,10 +69,7 @@ export default function LoginFlow() {
       }
       description="Watch payments land at your counter, check your pods and reconcile your till."
     >
-      <div className="flex items-center justify-between gap-4">
-        <Logo href={siteUrl} className="h-9 lg:hidden" />
-        <BackLink className="ml-auto text-muted-foreground hover:text-foreground" />
-      </div>
+      <Logo href={siteUrl} className="h-9 lg:hidden" />
 
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
         <StepTransition stepKey={phone ? "otp" : "phone"}>

@@ -35,6 +35,7 @@ const sections: LegalSection[] = [
         <Bullets
           items={[
             "Your mobile money number and network.",
+            "Your name and email address, if you add them in the Wallet. We use your name to greet you there and your email to contact you about your account.",
             "Your card’s ID, which links the card to your number.",
             "Your payments: amount, shop, date and time, and whether they succeeded.",
             "Your settings, such as your daily limit and whether your card is frozen.",

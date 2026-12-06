@@ -21,3 +21,12 @@ export interface SpendSummaryModel {
 export interface UpdateDailyLimitPayload {
   daily_limit_pesewas: number;
 }
+
+// The details a customer adds in Account > Edit info. Each one is optional ("" when not set).
+export interface ProfileModel {
+  full_name: string;
+  preferred_name: string;
+  email: string;
+}
+
+export type UpdateProfilePayload = ProfileModel;

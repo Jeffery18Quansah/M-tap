@@ -5,7 +5,6 @@ import { SignOutIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import Link from "next/link";
 
-import BackLink from "@/components/back-link";
 import Logo from "@/components/logo";
 import { useSignOut } from "@/hooks";
 import { routes } from "@/routes";
@@ -57,7 +56,6 @@ export default function Sidebar() {
         </ul>
       </nav>
 
-      <BackLink className="h-12 gap-3 rounded-2xl px-4 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
       <button
         type="button"
         onClick={() => signOut.mutate(undefined, { onSuccess: () => router.replace(routes.login) })}

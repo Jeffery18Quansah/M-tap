@@ -1,10 +1,11 @@
 "use client";
 
-import { CaretRightIcon, DeviceMobileIcon, SignOutIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, PencilSimpleIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { useSession, useSignOut, useSpendSummary } from "@/hooks";
+import { useProfile, useSession, useSignOut, useSpendSummary } from "@/hooks";
+import ProfileDialog from "@/components/profile-dialog";
 import LimitDialog from "@/components/limit-dialog";
 import { Button } from "@/components/ui/button";
 import { formatLocalPhone } from "@/lib/phone";
@@ -16,14 +17,24 @@ import ThemeSelect from "./theme-select";
 export default function AccountDetails() {
   // state
   const [isEditingLimit, setIsEditingLimit] = useState(false);
+  const [isEditingInfo, setIsEditingInfo] = useState(false);
 
   // hooks
   const { data: session } = useSession();
   const spend = useSpendSummary();
+  const profile = useProfile();
   const signOut = useSignOut();
 
   // routes or navigation
   const router = useRouter();
+
+  // variables
+  const fullName = profile.data?.full_name ?? "";
+  const initials = fullName
+    .split(" ")
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 
   // functions
   const handleSignOut = () => {
@@ -33,16 +44,30 @@ export default function AccountDetails() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       {/* Who is signed in */}
-      <section className="flex items-center gap-4 rounded-[1.75rem] bg-accent p-5 sm:p-6">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-          <DeviceMobileIcon size={26} weight="duotone" aria-hidden="true" />
+      <section className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-accent p-5 sm:p-6">
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary font-heading text-xl font-extrabold text-primary-foreground">
+          {initials || <UserIcon size={26} weight="duotone" aria-hidden="true" />}
         </span>
-        <div className="min-w-0">
-          <p className="text-sm text-accent-foreground/70">Mobile money number</p>
-          <p className="font-heading text-2xl font-extrabold tracking-tight tabular-nums">
+        <div className="min-w-0 flex-1">
+          {profile.isPending ? (
+            <span className="block h-7 w-40 animate-pulse rounded-md bg-accent-foreground/10" />
+          ) : (
+            <p className="truncate font-heading text-2xl font-extrabold tracking-tight">{fullName || "Add your name"}</p>
+          )}
+          <p className="text-sm text-accent-foreground/70 tabular-nums">
             {session ? formatLocalPhone(session.phone_number) : ""}
           </p>
+          {profile.data?.email && <p className="truncate text-sm text-accent-foreground/70">{profile.data.email}</p>}
         </div>
+        <Button
+          variant="outline"
+          className="rounded-full bg-card"
+          onClick={() => setIsEditingInfo(true)}
+          disabled={!profile.data}
+        >
+          <PencilSimpleIcon data-icon="inline-start" />
+          Edit info
+        </Button>
       </section>
 
       {/* Settings */}
@@ -79,6 +104,15 @@ export default function AccountDetails() {
         </div>
       </section>
 
+      {profile.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          We couldn&apos;t load your details.{" "}
+          <button type="button" onClick={() => profile.refetch()} className="font-medium underline underline-offset-4">
+            Try again
+          </button>
+        </p>
+      )}
+
       {spend.isError && (
         <p role="alert" className="text-sm text-destructive">
           We couldn&apos;t load your daily limit.{" "}
@@ -92,6 +126,8 @@ export default function AccountDetails() {
         <SignOutIcon data-icon="inline-start" />
         {signOut.isPending ? "Signing out…" : "Sign out"}
       </Button>
+
+      {profile.data && <ProfileDialog open={isEditingInfo} onOpenChange={setIsEditingInfo} profile={profile.data} />}
 
       {spend.data && (
         <LimitDialog open={isEditingLimit} onOpenChange={setIsEditingLimit} currentLimit={spend.data.daily_limit_pesewas} />

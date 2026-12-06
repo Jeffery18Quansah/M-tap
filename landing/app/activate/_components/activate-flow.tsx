@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from "motion/react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { useState, type ComponentType } from "react";
-import Link from "next/link";
 
 import { StepLinkScene, StepCardScene, WalletScene } from "@/components/illustrations/scenes";
 import { startLinking, submitLinkingCode } from "@/lib/linking";
@@ -99,11 +98,8 @@ export default function ActivateFlow() {
   return (
     <div className="flex min-h-screen flex-col bg-white">
       <header className="border-b border-neutral-100">
-        <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-[72px] max-w-[1200px] items-center px-5 sm:px-8">
           <MtapLogo height={32} />
-          <Link href="/" className="text-sm font-semibold text-neutral-700 transition-colors hover:text-black">
-            Back to site
-          </Link>
         </div>
       </header>
 
