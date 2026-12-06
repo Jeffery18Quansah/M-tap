@@ -1,7 +1,8 @@
 "use client";
 
-import { ClipboardTextIcon, MagnifyingGlassIcon, StickerIcon } from "@phosphor-icons/react";
+import { ClipboardTextIcon, MagnifyingGlassIcon, ProhibitIcon, StickerIcon } from "@phosphor-icons/react";
 import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
 import Link from "next/link";
 
 import { isValidUid, normaliseUid } from "@/lib/token-csv";
@@ -17,7 +18,8 @@ import { getErrorMessage } from "@/lib/api-error";
 import { Input } from "@/components/ui/input";
 import { maskMsisdn } from "@/lib/format";
 import { tokenTypeLabel } from "@/lib/audit";
-import { useTagLookup } from "@/hooks";
+import { useRevokeTag, useTagLookup } from "@/hooks";
+import ReasonDialog from "@/components/reason-dialog";
 import { routes } from "@/routes";
 
 export default function TagLookup() {
@@ -25,9 +27,11 @@ export default function TagLookup() {
   const [input, setInput] = useState("");
   const [inputError, setInputError] = useState<string | null>(null);
   const [searchedUid, setSearchedUid] = useState<string | null>(null);
+  const [isRevoking, setIsRevoking] = useState(false);
 
   // hooks
   const { data: tag, isFetching, isError, error, refetch } = useTagLookup(searchedUid);
+  const revokeTag = useRevokeTag();
 
   // functions
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -41,6 +45,25 @@ export default function TagLookup() {
 
     setInputError(null);
     setSearchedUid(uid);
+  };
+
+  const handleRevokeOpenChange = (open: boolean) => {
+    setIsRevoking(open);
+    if (!open) revokeTag.reset();
+  };
+
+  const handleRevoke = (reason: string) => {
+    if (!tag) return;
+
+    revokeTag.mutate(
+      { tag_uid: tag.tag_uid, reason },
+      {
+        onSuccess: () => {
+          toast.success(`${tag.tag_uid} is revoked`);
+          handleRevokeOpenChange(false);
+        },
+      },
+    );
   };
 
   return (
@@ -125,14 +148,43 @@ export default function TagLookup() {
               <dd className="font-medium tabular-nums">{tag.failed_prompt_count}</dd>
             </div>
           </dl>
-          <Button asChild variant="outline" size="lg" className="bg-card sm:self-start">
-            <Link href={routes.auditFor(tag.tag_uid)}>
-              <ClipboardTextIcon data-icon="inline-start" />
-              View audit trail
-            </Link>
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button asChild variant="outline" size="lg" className="bg-card">
+              <Link href={routes.auditFor(tag.tag_uid)}>
+                <ClipboardTextIcon data-icon="inline-start" />
+                View audit trail
+              </Link>
+            </Button>
+            {tag.status !== "REVOKED" && (
+              <Button
+                variant="outline"
+                size="lg"
+                className="bg-card text-destructive hover:text-destructive"
+                onClick={() => setIsRevoking(true)}
+              >
+                <ProhibitIcon data-icon="inline-start" />
+                Revoke card
+              </Button>
+            )}
+          </div>
         </div>
       )}
+
+      <ReasonDialog
+        open={isRevoking}
+        onOpenChange={handleRevokeOpenChange}
+        title={`Revoke ${tag?.tag_uid ?? "card"}?`}
+        description={
+          tag?.customer_msisdn
+            ? "This can't be undone. The card stops paying straight away and can't be linked again. The customer keeps their account and can link a new card."
+            : "This can't be undone. The card can't be linked or used to pay. Use it for cards that are lost, stolen, damaged or never sold."
+        }
+        confirmLabel="Revoke card"
+        isDestructive
+        isPending={revokeTag.isPending}
+        errorMessage={revokeTag.error ? getErrorMessage(revokeTag.error, "We couldn't revoke that card.") : undefined}
+        onConfirm={handleRevoke}
+      />
     </section>
   );
 }

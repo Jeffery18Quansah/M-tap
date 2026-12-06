@@ -10,6 +10,7 @@ import StatusText from "@/components/status-text";
 import { Button } from "@/components/ui/button";
 import { formatLocalPhone } from "@/lib/phone";
 import { formatDate } from "@/lib/dates";
+import { businessCategoryLabel } from "@/lib/business";
 import { useMediaQuery } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { routes } from "@/routes";
@@ -60,17 +61,48 @@ export default function MerchantPanel({ merchant, open, onOpenChange, onChangeSt
                   <StatusText status={merchantStatusDisplay[merchant.status]} />
                 </dd>
               </div>
+              {merchant.owner_name && (
+                <div className="flex justify-between gap-4 py-3.5">
+                  <dt className="text-muted-foreground">Owner</dt>
+                  <dd className="min-w-0 text-right font-medium">
+                    <span className="block truncate">{merchant.owner_name}</span>
+                    {merchant.owner_email && (
+                      <span className="block truncate text-xs text-muted-foreground">{merchant.owner_email}</span>
+                    )}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Contact number</dt>
                 <dd className="font-medium tabular-nums">{formatLocalPhone(merchant.settlement_msisdn)}</dd>
               </div>
+              {merchant.business_category && (
+                <div className="flex justify-between gap-4 py-3.5">
+                  <dt className="text-muted-foreground">Type of business</dt>
+                  <dd className="font-medium">{businessCategoryLabel(merchant.business_category)}</dd>
+                </div>
+              )}
+              {merchant.ghana_card_number && (
+                <div className="flex justify-between gap-4 py-3.5">
+                  <dt className="text-muted-foreground">Ghana Card</dt>
+                  <dd className="font-mono font-medium">{merchant.ghana_card_number}</dd>
+                </div>
+              )}
+              {merchant.tin_number && (
+                <div className="flex justify-between gap-4 py-3.5">
+                  <dt className="text-muted-foreground">TIN</dt>
+                  <dd className="font-mono font-medium">{merchant.tin_number}</dd>
+                </div>
+              )}
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Paid out to</dt>
                 <dd className="text-right font-medium">
                   <span className="block tabular-nums">
-                    {merchant.settlement_type === "MOMO"
-                      ? `MoMo ${formatLocalPhone(merchant.settlement_account_number)}`
-                      : `${merchant.settlement_bank_code} · ${merchant.settlement_account_number}`}
+                    {!merchant.settlement_account_number
+                      ? "Not set up yet"
+                      : merchant.settlement_type === "MOMO"
+                        ? `MoMo ${formatLocalPhone(merchant.settlement_account_number)}`
+                        : `${merchant.settlement_bank_code} · ${merchant.settlement_account_number}`}
                   </span>
                   <span className="block text-xs text-muted-foreground">
                     {merchant.resolved_account_name ?? "Name not checked yet"}
@@ -89,7 +121,8 @@ export default function MerchantPanel({ merchant, open, onOpenChange, onChangeSt
 
             {merchant.status === "PENDING_KYC" && (
               <p className="text-sm text-muted-foreground">
-                Check the business registration and the owner&apos;s Ghana Card before approving.
+                Check the owner&apos;s Ghana Card matches their name before approving.
+                {!merchant.settlement_account_number && " They also need to finish Payout setup in their dashboard first."}
               </p>
             )}
 

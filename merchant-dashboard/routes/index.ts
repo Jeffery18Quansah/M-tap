@@ -1,6 +1,8 @@
 export const routes = {
   live: "/",
   login: "/login",
+  // Self-serve sign-up for new shops.
+  register: "/register",
   terminals: "/terminals",
   reports: "/reports",
   account: "/account",

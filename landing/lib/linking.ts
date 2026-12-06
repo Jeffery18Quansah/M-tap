@@ -30,7 +30,7 @@ const knownServerMessages: { pattern: RegExp; message: string }[] = [
   },
   { pattern: /permanently revoked/i, message: "This card has been switched off and can't be linked. Use a different card." },
   { pattern: /token is frozen/i, message: "This card is frozen. Unfreeze it from the M-Tap Wallet it belongs to, or contact support." },
-  { pattern: /unrecognized|not found|does not exist/i, message: "We don't recognise that ID. Check the ID printed on the packaging." },
+  { pattern: /recognise|unrecognized|not found|does not exist/i, message: "We don't recognise this card. Check the ID printed on the packaging, or call us." },
   { pattern: /pairing session expired|never initiated/i, message: "This linking attempt has expired. Please start again." },
   { pattern: /invalid.*otp|incorrect.*code|otp.*invalid/i, message: "That code is incorrect. Check the SMS from Paystack and try again." },
   { pattern: /phone|msisdn/i, message: "Check the mobile money number and try again." },

@@ -59,6 +59,27 @@ export const verifyLoginOtpService = async (phone_number: string, otp: string): 
   return session;
 };
 
+export interface RegisterMerchantPayload {
+  business_name: string;
+  business_category: string;
+  full_name: string;
+  email: string;
+  // 233XXXXXXXXX. The owner signs in with it; payout details come next, in Payout setup.
+  phone_number: string;
+  ghana_card_number: string;
+  tin_number: string;
+}
+
+// Creates the business (waiting for M-Tap's review) and signs the owner in with HttpOnly cookies.
+export const registerMerchantService = async (payload: RegisterMerchantPayload): Promise<SessionModel> => {
+  await http.post("/auth/merchant/register", payload);
+
+  const session = await getSessionService();
+  if (!session) throw new Error("Your shop is registered. Sign in with your phone number to continue.");
+
+  return session;
+};
+
 export const signOutService = async (): Promise<void> => {
   await http.post("/auth/logout");
 };

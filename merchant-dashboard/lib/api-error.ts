@@ -9,6 +9,9 @@ const knownServerMessages: { pattern: RegExp; message: string }[] = [
   { pattern: /invalid otp code|invalid 6-digit settlement/i, message: "That code didn't work. Check it and try again." },
   { pattern: /operator account is suspended|merchant account unavailable/i, message: "This account is on hold. Please contact M-Tap support." },
   { pattern: /invalid or already claimed terminal pairing code/i, message: "That code is wrong or was already used. Check the code on the device." },
+  { pattern: /already registered/i, message: "This email or phone number is already registered. Sign in instead, or use different details." },
+  { pattern: /email must be a valid/i, message: "Enter a valid email address." },
+  { pattern: /too many otp requests from this ip/i, message: "Too many sign-ups from this connection. Please try again in an hour." },
   { pattern: /account name verification failed|resolve/i, message: "We couldn't find that account. Check the number and the provider." },
 ];
 

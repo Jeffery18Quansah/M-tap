@@ -153,21 +153,21 @@ export default function PricingPage() {
         <div className="flex flex-col items-start justify-between gap-6 rounded-[1.75rem] bg-brand-yellow p-8 sm:flex-row sm:items-center sm:p-10">
           <div>
             <h2 className="text-2xl font-semibold text-black sm:text-3xl">Want a pod at your counter?</h2>
-            <p className="mt-2 text-base text-black/70">Call us and we’ll set you up.</p>
+            <p className="mt-2 text-base text-black/70">Register your shop online in two minutes, or call us and we’ll set you up.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             <a
+              href={appLinks.merchantRegister}
+              className="inline-flex min-h-12 items-center justify-center rounded-full bg-black px-6 text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              Register your shop
+            </a>
+            <a
               href={company.phoneHref}
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-black px-6 text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-black/20 px-6 text-sm font-semibold text-black hover:border-black"
             >
               <Phone className="size-4" aria-hidden="true" />
               Call {company.phoneDisplay}
-            </a>
-            <a
-              href={appLinks.merchant}
-              className="inline-flex min-h-12 items-center justify-center rounded-full border border-black/20 px-6 text-sm font-semibold text-black hover:border-black"
-            >
-              Merchant sign in
             </a>
           </div>
         </div>

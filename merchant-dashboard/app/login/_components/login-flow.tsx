@@ -2,6 +2,7 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 import { useRequestLoginOtp, useSession, useVerifyLoginOtp } from "@/hooks";
 import FullScreenLoader from "@/components/full-screen-loader";
@@ -103,9 +104,23 @@ export default function LoginFlow() {
         </StepTransition>
       </div>
 
-      <p className="text-center text-xs text-muted-foreground">
-        By continuing you agree to the M-Tap terms of use.
-      </p>
+      <div className="flex flex-col gap-3 text-center">
+        {!phone && (
+          <p className="text-sm text-muted-foreground">
+            New to M-Tap?{" "}
+            <Link href={routes.register} className="font-semibold text-foreground underline-offset-4 hover:underline">
+              Register your shop
+            </Link>
+          </p>
+        )}
+        <p className="text-xs text-muted-foreground">
+          By continuing you agree to the M-Tap{" "}
+          <a href={`${siteUrl}/terms`} className="underline underline-offset-2 hover:text-foreground">
+            terms of use
+          </a>
+          .
+        </p>
+      </div>
     </FlowShell>
   );
 }

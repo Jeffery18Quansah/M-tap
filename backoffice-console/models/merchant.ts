@@ -16,6 +16,12 @@ export interface MerchantModel {
   kyc_rejection_reason: string | null;
   terminal_count: number;
   created_at: string;
+  // What the business gave when it signed up (self-registered shops), for the KYC review.
+  business_category: string | null;
+  ghana_card_number: string | null;
+  tin_number: string | null;
+  owner_name: string | null;
+  owner_email: string | null;
 }
 
 // POST /admin/merchants. Staff-registered merchants are active straight away.
@@ -34,9 +40,23 @@ export interface SetMerchantStatusPayload {
 
 // Each list call is one page from GET /admin/merchants.
 export interface MerchantPageApiModel {
-  items: (Omit<MerchantModel, "resolved_account_name" | "kyc_rejection_reason"> & {
+  items: (Omit<
+    MerchantModel,
+    | "resolved_account_name"
+    | "kyc_rejection_reason"
+    | "business_category"
+    | "ghana_card_number"
+    | "tin_number"
+    | "owner_name"
+    | "owner_email"
+  > & {
     resolved_account_name?: string;
     kyc_rejection_reason?: string;
+    business_category?: string;
+    ghana_card_number?: string;
+    tin_number?: string;
+    owner_name?: string;
+    owner_email?: string;
   })[];
   total_count: number;
 }

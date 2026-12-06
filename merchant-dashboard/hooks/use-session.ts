@@ -5,6 +5,7 @@ import {
   requestLoginOtpService,
   getSessionService,
   signOutService,
+  registerMerchantService,
 } from "@/services/auth";
 
 export const sessionQueryKey = ["session"];
@@ -21,6 +22,15 @@ export const useVerifyLoginOtp = () => {
   return useMutation({
     mutationFn: ({ phone, otp }: { phone: string; otp: string }) =>
       verifyLoginOtpService(phone, otp),
+    onSuccess: (session) => queryClient.setQueryData(sessionQueryKey, session),
+  });
+};
+
+export const useRegisterMerchant = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: registerMerchantService,
     onSuccess: (session) => queryClient.setQueryData(sessionQueryKey, session),
   });
 };

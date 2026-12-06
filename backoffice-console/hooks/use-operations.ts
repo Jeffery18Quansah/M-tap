@@ -14,6 +14,7 @@ import {
   getTerminalsService,
   getAuditLogsService,
   unfreezeTagService,
+  revokeTagService,
   lookupTagService,
 } from "@/services/operations";
 
@@ -120,6 +121,15 @@ export const useUploadTokenBatch = () => {
   return useMutation({
     mutationFn: uploadTokenBatchService,
     onSuccess: () => refresh(queryClient, keys.inventory),
+  });
+};
+
+export const useRevokeTag = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: revokeTagService,
+    onSuccess: (_, { tag_uid }) => refresh(queryClient, keys.telemetry, keys.inventory, ["tokens", "lookup", tag_uid]),
   });
 };
 

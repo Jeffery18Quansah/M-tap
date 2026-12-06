@@ -71,6 +71,11 @@ export const unfreezeTagService = async ({ tag_uid, reason }: UnfreezeTagPayload
   await http.post(`/admin/tokens/${encodeURIComponent(tag_uid)}/unfreeze`, { reason });
 };
 
+// Permanent: the card can't be linked or pay again. Works for cards in stock and linked cards.
+export const revokeTagService = async ({ tag_uid, reason }: UnfreezeTagPayload) => {
+  await http.post(`/admin/tokens/${encodeURIComponent(tag_uid)}/revoke`, { reason });
+};
+
 // ---------------------------------------------------------------- merchants
 
 const MERCHANT_PAGE_SIZE = 200;
@@ -84,6 +89,11 @@ const toMerchant = (merchant: MerchantApiItem & { terminal_count?: number }): Me
   resolved_account_name: merchant.resolved_account_name ?? null,
   kyc_rejection_reason: merchant.kyc_rejection_reason ?? null,
   terminal_count: merchant.terminal_count ?? 0,
+  business_category: merchant.business_category ?? null,
+  ghana_card_number: merchant.ghana_card_number ?? null,
+  tin_number: merchant.tin_number ?? null,
+  owner_name: merchant.owner_name ?? null,
+  owner_email: merchant.owner_email ?? null,
 });
 
 export const getMerchantsService = async (): Promise<MerchantModel[]> => {

@@ -35,7 +35,7 @@ const questions = [
   {
     question: "I run a shop. How do I start taking M-Tap?",
     answer:
-      "Call us to get a counter pod. Once it's set up, sign in to the merchant dashboard to watch payments arrive and download your daily reports.",
+      "Register your shop on the merchant dashboard, or call us. We check your details, set you up with a counter pod, and then you can watch payments arrive and download your daily reports.",
   },
 ];
 

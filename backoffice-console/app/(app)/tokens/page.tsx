@@ -8,6 +8,7 @@ import InventoryTiles from "./_components/inventory-tiles";
 import BatchesTable from "./_components/batches-table";
 import BatchUpload from "./_components/batch-upload";
 import TagLookup from "./_components/tag-lookup";
+import AddCards from "./_components/add-cards";
 
 export const metadata: Metadata = {
   title: "Tokens",
@@ -20,13 +21,16 @@ export default function TokensPage() {
   return (
     <PageContainer>
       <FadeIn>
-        <PageHeader title="Tokens" description="NFC cards and stickers, from the factory batch to the customer." />
+        <PageHeader title="Tokens" description="Add the cards and stickers we make, look them up, and revoke any that are lost or damaged. Only cards added here can be linked." />
       </FadeIn>
       <FadeIn delay={0.03}>
         <InventoryTiles />
       </FadeIn>
       <FadeIn delay={0.06} className="grid gap-6 xl:grid-cols-2 xl:items-start">
-        <TagLookup />
+        <div className="flex flex-col gap-6">
+          <AddCards />
+          <TagLookup />
+        </div>
         <BatchUpload />
       </FadeIn>
       <FadeIn delay={0.09}>

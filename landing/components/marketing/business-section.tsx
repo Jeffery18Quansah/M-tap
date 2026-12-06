@@ -62,10 +62,10 @@ export function BusinessSection() {
           </p>
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">
             <a
-              href={appLinks.merchant}
+              href={appLinks.merchantRegister}
               className="group inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-brand-yellow px-7 text-[15px] font-semibold text-black transition-colors hover:bg-brand-yellow-hover focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none"
             >
-              Merchant sign in
+              Register your shop
               <ArrowUpRight className="size-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </a>
             <a
