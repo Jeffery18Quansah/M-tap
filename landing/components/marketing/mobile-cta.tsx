@@ -34,7 +34,7 @@ export function MobileCta() {
         >
           <Link
             href={appLinks.activate}
-            className="flex min-h-14 items-center justify-center gap-3 rounded-full bg-black text-base font-semibold text-white shadow-[0_12px_30px_rgba(0,0,0,0.3)] focus-visible:ring-2 focus-visible:ring-brand-yellow focus-visible:outline-none"
+            className="flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand-yellow text-[15px] font-medium text-black shadow-[0_12px_30px_rgba(0,0,0,0.18)] focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none"
           >
             Activate your card
             <ArrowRight className="size-4" aria-hidden="true" />
