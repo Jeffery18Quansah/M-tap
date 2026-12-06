@@ -1,4 +1,4 @@
-# M-Tap Merchant Dashboard (`merchant.boronlabs.app`)
+# M-Tap Merchant Dashboard (`merchant.mtap.boronlabs.app`)
 
 Web and tablet portal for M-Tap merchants: live view of incoming taps,
 today's takings, counter pod status, and end-of-day reconciliation.

@@ -8,10 +8,11 @@ const columns = [
   {
     title: "Product",
     links: [
-      { label: "How it works", href: "#how-it-works", isExternal: false },
-      { label: "Security", href: "#security", isExternal: false },
-      { label: "For business", href: "#for-business", isExternal: false },
-      { label: "FAQ", href: "#faq", isExternal: false },
+      { label: "How it works", href: "/#how-it-works", isExternal: false },
+      { label: "Security", href: "/#security", isExternal: false },
+      { label: "For business", href: "/#for-business", isExternal: false },
+      { label: "Pricing", href: "/pricing", isExternal: false },
+      { label: "FAQ", href: "/#faq", isExternal: false },
     ],
   },
   {
@@ -26,6 +27,13 @@ const columns = [
     title: "Contact",
     links: [{ label: "Call us: 054 600 7121", href: appLinks.contactPhone, isExternal: true }],
   },
+  {
+    title: "Legal",
+    links: [
+      { label: "Terms of use", href: "/terms", isExternal: false },
+      { label: "Privacy policy", href: "/privacy", isExternal: false },
+    ],
+  },
 ];
 
 export function SiteFooter() {
@@ -38,7 +46,7 @@ export function SiteFooter() {
             One small tap. A simpler way to pay. Built in Ghana by Boron Labs.
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
           {columns.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               <p className="text-sm font-semibold text-black">{column.title}</p>
