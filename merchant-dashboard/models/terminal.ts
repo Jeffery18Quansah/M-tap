@@ -1,5 +1,3 @@
-export type TerminalKind = "POD" | "SOFTPOS";
-
 // ACTIVE takes payments. PAUSED stays paired but refuses taps until resumed (like freezing a card).
 export type TerminalStatus = "ACTIVE" | "PAUSED";
 
@@ -7,7 +5,6 @@ export type TerminalStatus = "ACTIVE" | "PAUSED";
 export interface TerminalModel {
   id: string;
   terminal_identifier: string;
-  kind: TerminalKind;
   status: TerminalStatus;
   hardware_mac: string | null;
   firmware_version: string;
@@ -17,7 +14,6 @@ export interface TerminalModel {
 }
 
 export interface PairTerminalPayload {
-  kind: TerminalKind;
   pairing_code: string;
 }
 
@@ -34,7 +30,7 @@ export interface UnpairTerminalPayload {
 export interface TerminalApiModel {
   id: string;
   terminal_identifier: string;
-  terminal_type: "ESP32_POD" | "SOFTPOS_ANDROID";
+  terminal_type: "ESP32_POD";
   status: string;
   hardware_mac?: string | null;
   firmware_version: string;

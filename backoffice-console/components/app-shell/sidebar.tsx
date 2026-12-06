@@ -11,6 +11,7 @@ import { routes } from "@/routes";
 import { humanise } from "@/lib/audit";
 import { cn } from "@/lib/utils";
 
+import NotificationsBell from "./notifications-bell";
 import { navItems } from "./nav-items";
 
 export default function Sidebar() {
@@ -24,7 +25,10 @@ export default function Sidebar() {
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground lg:flex dark:border-r dark:border-sidebar-border">
-      <Logo onDark href="/" className="ml-3 h-9" />
+      <div className="flex items-center justify-between gap-3">
+        <Logo onDark href="/" className="ml-3 h-9" />
+        <NotificationsBell variant="sidebar" />
+      </div>
       <p className="mt-2 ml-3 text-xs font-semibold tracking-[0.2em] text-sidebar-primary uppercase">Backoffice</p>
 
       {/* Who is signed in, and with which role. */}

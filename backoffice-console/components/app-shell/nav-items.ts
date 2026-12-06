@@ -1,6 +1,7 @@
 import {
   DotsThreeOutlineIcon,
   ClipboardTextIcon,
+  HeartbeatIcon,
   ShieldWarningIcon,
   DeviceTabletIcon,
   SquaresFourIcon,
@@ -26,15 +27,16 @@ export const navItems: NavItem[] = [
   { href: routes.terminals, label: "Terminals", icon: DeviceTabletIcon },
   { href: routes.tokens, label: "Tokens", icon: StickerIcon },
   { href: routes.audit, label: "Audit logs", icon: ClipboardTextIcon },
+  { href: routes.system, label: "System", icon: HeartbeatIcon },
   { href: routes.account, label: "Account", icon: UserIcon },
 ];
 
 // Pages reached through "More" on phones (listed on the Account page there).
 export const morePages: NavItem[] = navItems.filter((item) =>
-  [routes.terminals, routes.tokens, routes.audit].includes(item.href),
+  [routes.terminals, routes.tokens, routes.audit, routes.system].includes(item.href),
 );
 
-// Phone bottom bar: seven pages don't fit, so the last tab is "More".
+// Phone bottom bar: eight pages don't fit, so the last tab is "More".
 export const bottomNavItems: (NavItem & { activeFor: string[] })[] = [
   { href: routes.overview, label: "Overview", icon: SquaresFourIcon, activeFor: [routes.overview] },
   { href: routes.risk, label: "Risk", icon: ShieldWarningIcon, activeFor: [routes.risk] },

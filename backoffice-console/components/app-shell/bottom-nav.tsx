@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
+import NotificationsBell from "./notifications-bell";
 import { bottomNavItems } from "./nav-items";
 
 export default function BottomNav() {
@@ -18,11 +19,17 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/85 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg lg:hidden"
     >
       <ul className="mx-auto flex max-w-lg">
-        {bottomNavItems.map((item) => {
+        {bottomNavItems.map((item, index) => {
           const isActive = item.activeFor.includes(pathname);
           const IconComponent = item.icon;
 
-          return (
+          return [
+            // The bell sits just before "More".
+            index === bottomNavItems.length - 1 && (
+              <li key="notifications" className="flex-1">
+                <NotificationsBell variant="tab" />
+              </li>
+            ),
             <li key={item.href} className="flex-1">
               <Link
                 href={item.href}
@@ -42,8 +49,8 @@ export default function BottomNav() {
                 <IconComponent size={22} weight={isActive ? "fill" : "regular"} aria-hidden="true" />
                 {item.label}
               </Link>
-            </li>
-          );
+            </li>,
+          ];
         })}
       </ul>
     </nav>

@@ -53,7 +53,7 @@ export default function TerminalsView() {
       <FadeIn>
         <PageHeader
           title="Terminals"
-          description="Your counter pods and SoftPOS phones."
+          description="Your counter pods."
           action={
             canPair && (
             <Button
@@ -102,8 +102,8 @@ export default function TerminalsView() {
             title="No terminals yet"
             description={
               canPair
-                ? "Pair a counter pod or a SoftPOS phone to start taking M-Tap payments."
-                : "Ask the business owner or a manager to pair a counter pod or SoftPOS phone."
+                ? "Pair a counter pod to start taking M-Tap payments."
+                : "Ask the business owner or a manager to pair a counter pod."
             }
             action={
               canPair && (

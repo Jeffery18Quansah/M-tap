@@ -12,7 +12,6 @@ function toTerminal(terminal: TerminalApiModel): TerminalModel {
   return {
     id: terminal.id,
     terminal_identifier: terminal.terminal_identifier,
-    kind: terminal.terminal_type === "SOFTPOS_ANDROID" ? "SOFTPOS" : "POD",
     status: terminal.status === "PAUSED" ? "PAUSED" : "ACTIVE",
     hardware_mac: terminal.hardware_mac ?? null,
     firmware_version: terminal.firmware_version,
@@ -30,10 +29,10 @@ export const getTerminalsService = async (): Promise<TerminalModel[]> => {
     .map(toTerminal);
 };
 
-export const pairTerminalService = async ({ kind, pairing_code }: PairTerminalPayload): Promise<TerminalModel> => {
+export const pairTerminalService = async ({ pairing_code }: PairTerminalPayload): Promise<TerminalModel> => {
   const { data } = await http.post<{ terminal: TerminalApiModel }>("/merchant/terminals/pair", {
     pairing_code,
-    terminal_type: kind === "SOFTPOS" ? "SOFTPOS_ANDROID" : "ESP32_POD",
+    terminal_type: "ESP32_POD",
   });
   return toTerminal(data.terminal);
 };

@@ -15,7 +15,6 @@ export interface TapsPerMinuteModel {
 
 export interface TelemetryModel {
   generated_at: string;
-  asynqmon_url: string;
   redis: {
     connected: boolean;
     // null until Redis has served any lookups since it started.
@@ -41,7 +40,6 @@ export interface TelemetryModel {
 // The raw response.
 export interface TelemetryApiModel {
   timestamp: string;
-  asynqmon_url: string;
   redis: {
     connected: boolean;
     ping_latency_us: number;

@@ -122,7 +122,7 @@ function TerminalDetails({ terminal, now, onRotated }: TerminalDetailsInterface)
               </div>
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">MAC address</dt>
-                <dd className="font-mono text-xs leading-5 font-medium">{terminal.hardware_mac ?? "None (SoftPOS)"}</dd>
+                <dd className="font-mono text-xs leading-5 font-medium">{terminal.hardware_mac ?? "Not recorded"}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
                 <dt className="text-muted-foreground">Signing key</dt>

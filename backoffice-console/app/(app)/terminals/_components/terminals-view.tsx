@@ -59,7 +59,7 @@ export default function TerminalsView() {
           description={
             terminals
               ? `${terminals.length} provisioned · ${offlineCount} offline right now.`
-              : "Every pod and SoftPOS phone bound to a merchant."
+              : "Every counter pod bound to a merchant."
           }
           action={
             <Button

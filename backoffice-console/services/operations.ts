@@ -10,14 +10,38 @@ import type {
   TokenBatchPayload,
   TokenBatchResultModel,
   TokenInventoryModel,
+  TokenListModel,
+  TokenListQueryModel,
+  TokenRowApiModel,
   TokenStatus,
 } from "@/models/token";
+import type { OverviewModel } from "@/models/overview";
+import type { NotificationFeedModel } from "@/models/notification";
 
 import { http, isNotFound } from "@/lib/http";
 
 const MB = 1024 * 1024;
 
-// ---------------------------------------------------------------- overview & risk
+// ---------------------------------------------------------------- overview
+
+// Money, customers, merchants, pods and taps over the last `days` days.
+export const getOverviewService = async (days: number): Promise<OverviewModel> => {
+  const { data } = await http.get<OverviewModel>("/admin/overview", { params: { days } });
+  return { ...data, daily: data.daily ?? [], top_merchants: data.top_merchants ?? [] };
+};
+
+// ---------------------------------------------------------------- notifications
+
+export const getNotificationsService = async (): Promise<NotificationFeedModel> => {
+  const { data } = await http.get<NotificationFeedModel>("/admin/notifications");
+  return { items: data.items ?? [], unread_count: data.unread_count };
+};
+
+export const markNotificationsReadService = async () => {
+  await http.post("/admin/notifications/read");
+};
+
+// ---------------------------------------------------------------- system & risk
 
 export interface TelemetryWithAlerts {
   telemetry: TelemetryModel;
@@ -33,7 +57,6 @@ export const getTelemetryService = async (): Promise<TelemetryWithAlerts> => {
   return {
     telemetry: {
       generated_at: data.timestamp,
-      asynqmon_url: data.asynqmon_url,
       redis: {
         connected: redis.connected,
         hit_rate_pct: lookups > 0 ? redis.hit_rate_bps / 100 : null,
@@ -176,7 +199,7 @@ export const getTerminalsService = async (): Promise<TerminalModel[]> => {
 export const provisionTerminalService = async (payload: ProvisionTerminalPayload): Promise<TerminalSecretModel> => {
   const { data } = await http.post<{ terminal: TerminalApiItem; hmac_secret: string }>("/admin/terminals", {
     ...payload,
-    terminal_type: payload.terminal_identifier.startsWith("SOFTPOS") ? "SOFTPOS_ANDROID" : "ESP32_POD",
+    terminal_type: "ESP32_POD",
   });
   return toSecret(data);
 };
@@ -214,6 +237,30 @@ export const getTokenInventoryService = async (): Promise<TokenInventoryModel> =
     counts,
     total: Object.values(data.status_breakdown).reduce((sum, count) => sum + count, 0),
     batches: data.recent_batches.map(toBatch),
+  };
+};
+
+export const TOKEN_PAGE_SIZE = 25;
+
+// Every card and sticker, newest first, filtered by status and searched by card ID or phone.
+export const getTokenListService = async ({ status, q, page }: TokenListQueryModel): Promise<TokenListModel> => {
+  const { data } = await http.get<{ tokens: TokenRowApiModel[] | null; total_count: number }>("/admin/tokens/inventory", {
+    params: { status: status || undefined, q: q.trim() || undefined, page, limit: TOKEN_PAGE_SIZE },
+  });
+
+  return {
+    tokens: (data.tokens ?? []).map((token) => ({
+      tag_uid: token.tag_uid,
+      status: token.status,
+      token_type: token.token_type,
+      customer_msisdn: token.customer_phone ?? null,
+      batch_file_name: token.batch_name ?? null,
+      activated_at: token.activated_at ?? null,
+      updated_at: token.updated_at,
+    })),
+    total: data.total_count,
+    page,
+    page_count: Math.max(1, Math.ceil(data.total_count / TOKEN_PAGE_SIZE)),
   };
 };
 

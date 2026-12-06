@@ -43,7 +43,7 @@ export default function TerminalsTable({ terminals, now, onSelect }: TerminalsTa
                   className="rounded-md text-left focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
                   <span className="block font-mono font-semibold">{terminal.terminal_identifier}</span>
-                  <span className="block font-mono text-xs text-muted-foreground">{terminal.hardware_mac ?? "SoftPOS"}</span>
+                  <span className="block font-mono text-xs text-muted-foreground">{terminal.hardware_mac ?? "No MAC address"}</span>
                 </button>
               </TableCell>
               <TableCell className="hidden md:table-cell">

@@ -4,21 +4,18 @@ import { CaretRightIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import Image from "next/image";
 
-import { isTerminalOnline, terminalKindLabels, terminalStatusDisplay } from "@/lib/terminal";
+import { isTerminalOnline, TERMINAL_LABEL, terminalStatusDisplay } from "@/lib/terminal";
 import type { TerminalModel } from "@/models/terminal";
 import StatusText from "@/components/status-text";
 import { formatLastSeen } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
-const illustrations = {
-  POD: { src: "/illustrations/merchant/pod.svg", background: "bg-success-soft" },
-  SOFTPOS: { src: "/illustrations/merchant/softpos.svg", background: "bg-info-soft" },
-};
+const illustration = { src: "/illustrations/merchant/pod.svg", background: "bg-success-soft" };
 
 // Shared by the card and the details panel. Terminals that can't take payments right now
 // (offline or paused) go grey so they stand out from the working ones.
 export function getTerminalLook(terminal: TerminalModel, now: number) {
-  const look = illustrations[terminal.kind];
+  const look = illustration;
   const isWorking = terminal.status === "ACTIVE" && isTerminalOnline(terminal.last_heartbeat, now);
 
   return { src: look.src, background: isWorking ? look.background : "bg-muted", isMuted: !isWorking };
@@ -29,9 +26,7 @@ export function terminalHint(terminal: TerminalModel, now: number): string | nul
   if (terminal.status === "PAUSED") return "Payments are paused. Resume to take taps again.";
   if (isTerminalOnline(terminal.last_heartbeat, now)) return null;
 
-  return terminal.kind === "POD"
-    ? "Check the pod is switched on and connected to Wi-Fi."
-    : "Open the M-Tap app on the phone and check it's online.";
+  return "Check the pod is switched on and connected to Wi-Fi.";
 }
 
 interface TerminalCardInterface {
@@ -76,7 +71,7 @@ export default function TerminalCard({ terminal, index, now, paidTapsToday, onSe
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-xl font-bold tracking-tight">{terminal.terminal_identifier}</h3>
-              <p className="text-sm text-muted-foreground">{terminalKindLabels[terminal.kind]}</p>
+              <p className="text-sm text-muted-foreground">{TERMINAL_LABEL}</p>
             </div>
             <StatusText status={terminalStatusDisplay(terminal, now)} />
           </div>

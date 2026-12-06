@@ -32,7 +32,7 @@ Open http://localhost:3001 (port 3001 so it can run next to the wallet on 3000).
 | `/login` | Business phone number, then a 6-digit code |
 | `/payout-setup` | Onboarding: set up the Paystack payout account (subaccount). Required before using the dashboard. `?change=1` is used from Account to change it |
 | `/` (Live) | Today's totals and the live tap stream, with a reconnect banner if the feed drops |
-| `/terminals` | Counter pods and SoftPOS phones, Online/Offline from the last heartbeat, pair a terminal |
+| `/terminals` | Counter pods, Online/Offline from the last heartbeat, pair a terminal |
 | `/reports` | Totals for a date range and the reconciliation CSV download |
 | `/account` | Business, payout account, appearance, sign out |
 

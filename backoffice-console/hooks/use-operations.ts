@@ -1,6 +1,7 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
 import type { AuditQueryModel } from "@/models/audit";
+import type { TokenListQueryModel } from "@/models/token";
 
 import {
   getTokenInventoryService,
@@ -17,6 +18,10 @@ import {
   revealGhanaCardService,
   revokeTagService,
   lookupTagService,
+  getOverviewService,
+  getNotificationsService,
+  markNotificationsReadService,
+  getTokenListService,
 } from "@/services/operations";
 
 const keys = {
@@ -24,6 +29,9 @@ const keys = {
   merchants: ["merchants"],
   terminals: ["terminals"],
   inventory: ["tokens", "inventory"],
+  tokenList: ["tokens", "list"],
+  overview: ["overview"],
+  notifications: ["notifications"],
   audit: ["audit"],
 };
 
@@ -33,6 +41,30 @@ const refresh = (queryClient: QueryClient, ...queryKeys: string[][]) => {
 };
 
 // ---------------------------------------------------------------- overview
+
+export const useOverview = (days: number) =>
+  useQuery({
+    queryKey: [...keys.overview, days],
+    queryFn: () => getOverviewService(days),
+    refetchInterval: 60_000,
+    placeholderData: keepPreviousData,
+  });
+
+// ---------------------------------------------------------------- notifications
+
+export const useNotifications = () =>
+  useQuery({ queryKey: keys.notifications, queryFn: getNotificationsService, refetchInterval: 30_000 });
+
+export const useMarkNotificationsRead = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: markNotificationsReadService,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: keys.notifications }),
+  });
+};
+
+// ---------------------------------------------------------------- system
 
 // Live-ish: refreshes every 10 seconds while the page is open.
 export const useTelemetry = () =>
@@ -59,7 +91,7 @@ export const useUnfreezeTag = () => {
 
   return useMutation({
     mutationFn: unfreezeTagService,
-    onSuccess: () => refresh(queryClient, keys.telemetry, keys.inventory),
+    onSuccess: () => refresh(queryClient, keys.telemetry, keys.inventory, keys.tokenList),
   });
 };
 
@@ -110,6 +142,13 @@ export const useRotateTerminalKey = () => {
 
 // ---------------------------------------------------------------- tokens
 
+export const useTokenList = (query: TokenListQueryModel) =>
+  useQuery({
+    queryKey: [...keys.tokenList, query],
+    queryFn: () => getTokenListService(query),
+    placeholderData: keepPreviousData,
+  });
+
 export const useTokenInventory = () => useQuery({ queryKey: keys.inventory, queryFn: getTokenInventoryService });
 
 // The newest 20 batches come with the inventory counts.
@@ -121,7 +160,7 @@ export const useUploadTokenBatch = () => {
 
   return useMutation({
     mutationFn: uploadTokenBatchService,
-    onSuccess: () => refresh(queryClient, keys.inventory),
+    onSuccess: () => refresh(queryClient, keys.inventory, keys.tokenList),
   });
 };
 
@@ -130,7 +169,7 @@ export const useRevokeTag = () => {
 
   return useMutation({
     mutationFn: revokeTagService,
-    onSuccess: (_, { tag_uid }) => refresh(queryClient, keys.telemetry, keys.inventory, ["tokens", "lookup", tag_uid]),
+    onSuccess: (_, { tag_uid }) => refresh(queryClient, keys.telemetry, keys.inventory, keys.tokenList, ["tokens", "lookup", tag_uid]),
   });
 };
 

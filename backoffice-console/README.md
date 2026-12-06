@@ -19,7 +19,7 @@ Same as the Customer Wallet and Merchant Dashboard, so the three apps look and b
 ## Run locally
 
 ```powershell
-Copy-Item .env.example .env.local   # then set MTAP_API_BASE_URL (NEXT_PUBLIC_ASYNQMON_URL is only a fallback)
+Copy-Item .env.example .env.local   # then set MTAP_API_BASE_URL
 pnpm install
 pnpm dev
 ```
@@ -31,7 +31,8 @@ Open http://localhost:3002 (port 3002 so it can run next to the wallet on 3000 a
 | Route | What it does |
 |---|---|
 | `/login` | Work email and password, then a 6-digit authenticator code (MFA is required) |
-| `/` (Overview) | Health status, Redis and Postgres numbers, taps per minute, Asynq queues, link to Asynqmon, risk banner |
+| `/` (Overview) | Money moved and M-Tap's fees, taps and success rate, customers, merchants, pods online, daily volume, top merchants, risk banner |
+| `/system` | Health status, Redis and Postgres numbers, taps per minute, background job queues |
 | `/risk` | Tags frozen by velocity rules. Unfreezing needs a written reason, saved to the audit log |
 | `/merchants` | Search and filter, register a merchant, approve KYC, suspend or reactivate (with a reason) |
 | `/terminals` | Online/offline from the heartbeat, provision a pod, rotate its signing key. The HMAC secret is shown once only |
@@ -46,7 +47,8 @@ Every page talks to the Go backend (`m-tap-backend`); there is no mock layer any
 | Page | Endpoints |
 |---|---|
 | `/login` | `POST /auth/admin/login` (email and password, returns an MFA challenge), `POST /auth/admin/verify-mfa` (6-digit TOTP code; sets the session cookies), `GET /admin/me` |
-| Overview, `/risk` | `GET /admin/telemetry` (Redis, Postgres pool, Asynq queues, taps per minute and frozen tags in one call, every 10 s), `POST /admin/tokens/:tag_uid/unfreeze` |
+| Overview | `GET /admin/overview?days=` (money, taps, customers, merchants, pods, daily volume, top merchants), `GET /admin/notifications`, `POST /admin/notifications/read` |
+| `/system`, `/risk` | `GET /admin/telemetry` (Redis, Postgres pool, Asynq queues, taps per minute and frozen tags in one call, every 10 s), `POST /admin/tokens/:tag_uid/unfreeze` |
 | `/merchants` | `GET /admin/merchants`, `POST /admin/merchants`, `POST /admin/merchants/:id/kyc-review` (approve or reject), `PATCH /admin/merchants/:id` (suspend or reactivate, with a reason) |
 | `/terminals` | `GET /admin/terminals`, `POST /admin/terminals`, `POST /admin/terminals/:id/rotate-key` |
 | `/tokens` | `GET /admin/tokens/inventory` (counts and the 20 newest batches), `GET /admin/tokens/:tag_uid`, `POST /admin/tokens/batch` (multipart CSV) |

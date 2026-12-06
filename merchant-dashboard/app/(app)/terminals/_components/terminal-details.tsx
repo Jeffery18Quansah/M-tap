@@ -6,7 +6,7 @@ import Image from "next/image";
 import { toast } from "sonner";
 
 import { DrawerClose, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { connectionDisplay, terminalKindLabels } from "@/lib/terminal";
+import { connectionDisplay, TERMINAL_LABEL } from "@/lib/terminal";
 import { useSession, useSetTerminalPaused, useUnpairTerminal } from "@/hooks";
 import { canManage } from "@/models/merchant";
 import StepTransition from "@/components/step-transition";
@@ -116,7 +116,7 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
           <div className="flex flex-col gap-6 pt-6">
             <div>
               <DrawerTitle className="font-heading text-2xl font-bold">{name}</DrawerTitle>
-              <DrawerDescription>{terminalKindLabels[terminal.kind]}</DrawerDescription>
+              <DrawerDescription>{TERMINAL_LABEL}</DrawerDescription>
             </div>
 
             <dl className="divide-y rounded-3xl border bg-card px-5 text-sm">
@@ -141,7 +141,7 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
                 <dd className="font-medium tabular-nums">{paidTapsToday}</dd>
               </div>
               <div className="flex justify-between gap-4 py-3.5">
-                <dt className="text-muted-foreground">{terminal.kind === "POD" ? "Firmware" : "App version"}</dt>
+                <dt className="text-muted-foreground">Firmware</dt>
                 <dd className="font-medium">v{terminal.firmware_version}</dd>
               </div>
               {terminal.hardware_mac && (

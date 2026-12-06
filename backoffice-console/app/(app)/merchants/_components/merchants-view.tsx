@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusIcon, StorefrontIcon } from "@phosphor-icons/react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -25,10 +26,32 @@ import MerchantPanel from "./merchant-panel";
 
 const statusFilters: MerchantStatus[] = ["PENDING_KYC", "ACTIVE", "SUSPENDED", "KYC_REJECTED", "INACTIVE"];
 
+// Links can open the page already filtered, e.g. /merchants?status=PENDING_KYC or ?q=MT-0001.
+function statusFromUrl(value: string | null): MerchantStatus | "" {
+  return statusFilters.find((status) => status === value) ?? "";
+}
+
+// The key restarts the filters whenever the link changes (e.g. a notification opened from this page).
 export default function MerchantsView() {
+  // routes or navigation
+  const searchParams = useSearchParams();
+
+  // variables
+  const initialSearch = searchParams.get("q") ?? "";
+  const initialStatus = statusFromUrl(searchParams.get("status"));
+
+  return <Merchants key={`${initialSearch}|${initialStatus}`} initialSearch={initialSearch} initialStatus={initialStatus} />;
+}
+
+interface MerchantsInterface {
+  initialSearch: string;
+  initialStatus: MerchantStatus | "";
+}
+
+function Merchants({ initialSearch, initialStatus }: MerchantsInterface) {
   // state
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<MerchantStatus | "">("");
+  const [search, setSearch] = useState(initialSearch);
+  const [statusFilter, setStatusFilter] = useState<MerchantStatus | "">(initialStatus);
   const [isRegistering, setIsRegistering] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Kept separate from selectedId so the panel keeps its content while it animates closed.

@@ -3,7 +3,6 @@ import { z } from "zod";
 import { normalisePairingCode } from "@/lib/terminal";
 
 export const pairTerminalFormSchema = z.object({
-  kind: z.enum(["POD", "SOFTPOS"]),
   pairing_code: z
     .string()
     .refine(

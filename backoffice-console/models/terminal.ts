@@ -5,9 +5,9 @@ export interface TerminalModel {
   id: string;
   terminal_identifier: string;
   label: string | null;
-  // SoftPOS phones have no MAC address.
+  // Older pods may have been added without one.
   hardware_mac: string | null;
-  terminal_type: "ESP32_POD" | "SOFTPOS_ANDROID";
+  terminal_type: "ESP32_POD";
   status: TerminalStatus;
   // The backend's view: active and checked in within the last 2 minutes.
   online: boolean;

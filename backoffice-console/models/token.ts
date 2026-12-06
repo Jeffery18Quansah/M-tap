@@ -51,3 +51,38 @@ export interface TokenBatchApiModel {
   duplicate_count: number;
   created_at: string;
 }
+
+// One row of GET /admin/tokens/inventory: every card or sticker we've made, linked or not.
+export interface TokenRowModel {
+  tag_uid: string;
+  status: TokenStatus;
+  token_type: string;
+  customer_msisdn: string | null;
+  batch_file_name: string | null;
+  activated_at: string | null;
+  updated_at: string;
+}
+
+export interface TokenListQueryModel {
+  status: TokenStatus | "";
+  // A card ID (or its start) or a customer's phone number.
+  q: string;
+  page: number;
+}
+
+export interface TokenListModel {
+  tokens: TokenRowModel[];
+  total: number;
+  page: number;
+  page_count: number;
+}
+
+export interface TokenRowApiModel {
+  tag_uid: string;
+  status: TokenStatus;
+  token_type: string;
+  activated_at?: string;
+  updated_at: string;
+  customer_phone?: string;
+  batch_name?: string;
+}

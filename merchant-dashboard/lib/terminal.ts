@@ -1,4 +1,4 @@
-import type { TerminalKind, TerminalModel } from "@/models/terminal";
+import type { TerminalModel } from "@/models/terminal";
 import type { StatusDisplay } from "@/lib/status";
 
 // A terminal counts as online if it checked in within this window (the backend uses the same 2 minutes).
@@ -9,10 +9,8 @@ export function isTerminalOnline(lastHeartbeat: string | null, now: number): boo
   return lastHeartbeat !== null && now - new Date(lastHeartbeat).getTime() < ONLINE_WINDOW_MS;
 }
 
-export const terminalKindLabels: Record<TerminalKind, string> = {
-  POD: "Counter pod",
-  SOFTPOS: "SoftPOS phone",
-};
+// Every terminal is a counter pod.
+export const TERMINAL_LABEL = "Counter pod";
 
 const onlineDisplay: StatusDisplay = { label: "Online", tone: "success" };
 const offlineDisplay: StatusDisplay = { label: "Offline", tone: "danger" };

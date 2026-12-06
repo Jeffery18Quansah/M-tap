@@ -16,6 +16,13 @@ interface LineChartInterface {
   unit: string;
   // A sentence describing the chart for screen readers.
   summary: string;
+  // Writes a value for the tooltip and the screen-reader table, unit included, e.g. "GHS 1,234.00".
+  // Without it a value shows as the number followed by the unit.
+  formatValue?: (value: number) => string;
+  // Shorter labels for the y-axis, e.g. "GHS 1.2K".
+  formatAxis?: (value: number) => string;
+  // Width of the y-axis labels in rem; widen it for long labels like money.
+  axisWidth?: number;
   className?: string;
 }
 
@@ -32,7 +39,7 @@ function niceMax(value: number): number {
 // A single-series line chart, following the dataviz guidelines:
 // thin 2px line, recessive grid, a crosshair + tooltip on hover (and with arrow keys),
 // one direct label on the latest value, no legend (one series), and a hidden table for screen readers.
-export default function LineChart({ data, unit, summary, className }: LineChartInterface) {
+export default function LineChart({ data, unit, summary, formatValue, formatAxis, axisWidth = 2, className }: LineChartInterface) {
   // state
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
@@ -49,6 +56,8 @@ export default function LineChart({ data, unit, summary, className }: LineChartI
   const shownIndex = activeIndex ?? lastIndex;
   const shown = data[shownIndex];
   const labelIndexes = [0, Math.floor(lastIndex / 2), lastIndex];
+  const writeValue = (value: number) => (formatValue ? formatValue(value) : `${value} ${unit}`);
+  const writeAxis = formatAxis ?? String;
 
   // functions
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -71,10 +80,14 @@ export default function LineChart({ data, unit, summary, className }: LineChartI
     <figure className={cn("flex flex-col gap-2", className)}>
       <div className="flex gap-3">
         {/* y-axis labels, recessive */}
-        <div className="relative w-8 shrink-0 text-right text-xs text-muted-foreground tabular-nums" style={{ height: HEIGHT }} aria-hidden="true">
+        <div
+          className="relative shrink-0 text-right text-xs text-muted-foreground tabular-nums"
+          style={{ height: HEIGHT, width: `${axisWidth}rem` }}
+          aria-hidden="true"
+        >
           {gridValues.map((value) => (
             <span key={value} className="absolute right-0 -translate-y-1/2" style={{ top: yFor(value) }}>
-              {value}
+              {writeAxis(value)}
             </span>
           ))}
         </div>
@@ -136,7 +149,7 @@ export default function LineChart({ data, unit, summary, className }: LineChartI
             aria-hidden="true"
           >
             <span className="block font-heading text-sm font-bold tabular-nums">
-              {shown.value} {unit}
+              {writeValue(shown.value)}
             </span>
             <span className="block text-muted-foreground">{activeIndex === null ? `Latest · ${shown.label}` : shown.label}</span>
           </div>
@@ -144,7 +157,7 @@ export default function LineChart({ data, unit, summary, className }: LineChartI
       </div>
 
       {/* x-axis labels: start, middle, end */}
-      <div className="relative ml-11 h-4 text-xs text-muted-foreground tabular-nums" aria-hidden="true">
+      <div className="relative h-4 text-xs text-muted-foreground tabular-nums" style={{ marginLeft: `${axisWidth + 0.75}rem` }} aria-hidden="true">
         {labelIndexes.map((index, position) => (
           <span
             key={index}
@@ -170,7 +183,7 @@ export default function LineChart({ data, unit, summary, className }: LineChartI
             {data.map((point) => (
               <tr key={point.label}>
                 <td>{point.label}</td>
-                <td>{point.value}</td>
+                <td>{writeValue(point.value)}</td>
               </tr>
             ))}
           </tbody>

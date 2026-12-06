@@ -19,7 +19,8 @@ import AuditTable from "./audit-table";
 
 const emptyFilters: AuditFilterValues = { search: "", entityType: "", action: "", actorType: "", from: "", to: "" };
 
-// Other pages link here with ?entity_id=… to open the trail for one tag, merchant or terminal.
+// Other pages link here with ?entity_id=… to open the trail for one tag, merchant or terminal,
+// and notifications with ?action=… (e.g. AUTH_FAILED) to open one kind of event.
 // The key restarts the filters whenever that link changes (e.g. clicking "Audit logs" in the sidebar).
 export default function AuditView() {
   // routes or navigation
@@ -27,17 +28,19 @@ export default function AuditView() {
 
   // variables
   const entityId = searchParams.get("entity_id") ?? "";
+  const action = searchParams.get("action") ?? "";
 
-  return <AuditLog key={entityId} initialSearch={entityId} />;
+  return <AuditLog key={`${entityId}|${action}`} initialSearch={entityId} initialAction={action} />;
 }
 
 interface AuditLogInterface {
   initialSearch: string;
+  initialAction: string;
 }
 
-function AuditLog({ initialSearch }: AuditLogInterface) {
+function AuditLog({ initialSearch, initialAction }: AuditLogInterface) {
   // state
-  const [filters, setFilters] = useState<AuditFilterValues>({ ...emptyFilters, search: initialSearch });
+  const [filters, setFilters] = useState<AuditFilterValues>({ ...emptyFilters, search: initialSearch, action: initialAction });
   // The search box waits for a pause in typing before asking the server.
   const [debouncedSearch, setDebouncedSearch] = useState(filters.search);
 
