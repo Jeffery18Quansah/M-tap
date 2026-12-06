@@ -7,48 +7,23 @@ import { useState } from "react";
 import { Reveal, easeOut } from "./marketing-motion";
 
 const questions = [
-  {
-    question: "Do I need a smartphone?",
-    answer:
-      "No. The card works with any phone, including basic ones, and so does the sticker. The payment request arrives as a normal mobile money prompt, so you approve it the way you already do.",
-  },
-  {
-    question: "Is my money stored on the card?",
-    answer:
-      "No. The card (or sticker) only holds an ID that points to your mobile money number. Your money stays in your MoMo account, and nothing moves without your PIN.",
-  },
-  {
-    question: "What happens if I lose my card?",
-    answer:
-      "Freeze it or remove it in the M-Tap Wallet straight away. Even before you do, nobody can pay with it, because every payment still needs your PIN on your phone.",
-  },
-  {
-    question: "How do I activate my card?",
-    answer:
-      "Scan the QR code on the packaging, or go to Activate on this site. Choose your mobile money number and network, type the code Paystack texts you, then approve a GH₵ 1.00 linking fee with your PIN.",
-  },
-  {
-    question: "Why does linking cost GH₵ 1.00?",
-    answer:
-      "Paying a small amount from your number is how we know the number is really yours, and that it can receive MoMo prompts when you tap. It's a one-off fee for each card or sticker and it isn't refunded.",
-  },
-  {
-    question: "I run a shop. How do I start taking M-Tap?",
-    answer:
-      "Register your shop on the merchant dashboard, or call us. We check your details, set you up with a counter pod, and then you can watch payments arrive and download your daily reports.",
-  },
+  { question: "Do I need a smartphone?", answer: "No. Any phone that gets MoMo prompts works." },
+  { question: "Is money stored on the card?", answer: "No. It only points to your MoMo number. Nothing moves without your PIN." },
+  { question: "What if I lose my card?", answer: "Freeze it in the Wallet. Nobody can pay with it anyway, because every payment needs your PIN." },
+  { question: "Why does linking cost GH₵ 1.00?", answer: "Paying from your number proves it's yours. It's charged once per card." },
+  { question: "How do I get M-Tap for my shop?", answer: "Register your shop online or call 054 600 7121. We set you up with a counter pod." },
 ];
 
 export function FaqSection() {
   // state
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section id="faq" className="scroll-mt-20 bg-[#FAFAF8] py-20 sm:py-28">
-      <div className="mx-auto grid max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+    <section id="faq" className="scroll-mt-24 pb-20 sm:pb-28">
+      <div className="mx-auto grid max-w-[1320px] gap-10 px-5 sm:px-10 lg:grid-cols-[1fr_1.2fr] lg:gap-16 lg:px-16">
         <Reveal>
-          <h2 className="text-4xl leading-[1.05] font-semibold tracking-[-0.01em] text-black sm:text-5xl">
-            Questions, answered.
+          <h2 className="text-4xl leading-[1] font-bold tracking-[-0.03em] text-black sm:text-6xl">
+            Quick answers.
           </h2>
         </Reveal>
 
@@ -73,7 +48,7 @@ export function FaqSection() {
                         animate={{ rotate: isOpen ? 45 : 0 }}
                         transition={{ duration: 0.3, ease: easeOut }}
                         className={`flex size-9 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          isOpen ? "bg-brand-yellow" : "bg-white ring-1 ring-neutral-200"
+                          isOpen ? "bg-brand-yellow" : "bg-neutral-100"
                         }`}
                       >
                         <Plus className="size-4" aria-hidden="true" />

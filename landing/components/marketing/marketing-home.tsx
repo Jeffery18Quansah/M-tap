@@ -1,17 +1,16 @@
-import { HowItWorksSection } from "./how-it-works-section";
 import { SecuritySection } from "./security-section";
-import { BusinessSection } from "./business-section";
 import { ClosingSection } from "./closing-section";
 import { MarketingMotion } from "./marketing-motion";
-import { PlacesSection } from "./places-section";
-import { StatsSection } from "./stats-section";
+import { PathsSection } from "./paths-section";
+import { StepsSection } from "./steps-section";
 import { HeroSection } from "./hero-section";
-import { AppsSection } from "./apps-section";
 import { SiteHeader } from "./site-header";
 import { SiteFooter } from "./site-footer";
 import { FaqSection } from "./faq-section";
+import { MobileCta } from "./mobile-cta";
 
-// The marketing page, top to bottom. Light mode only.
+// The marketing page, top to bottom: the pitch, how it works, a door for customers and one for shops,
+// safety, questions, and one last push. Light mode only.
 export function MarketingHome() {
   return (
     <MarketingMotion>
@@ -19,16 +18,14 @@ export function MarketingHome() {
         <SiteHeader />
         <main>
           <HeroSection />
-          <StatsSection />
-          <HowItWorksSection />
-          <AppsSection />
+          <StepsSection />
+          <PathsSection />
           <SecuritySection />
-          <BusinessSection />
-          <PlacesSection />
           <FaqSection />
           <ClosingSection />
         </main>
         <SiteFooter />
+        <MobileCta />
       </div>
     </MarketingMotion>
   );

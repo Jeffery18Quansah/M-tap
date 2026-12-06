@@ -14,7 +14,7 @@ import { easeOut } from "./marketing-motion";
 const sectionLinks = [
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#security", label: "Security" },
-  { href: "/#for-business", label: "For business" },
+  { href: "/#for-business", label: "For shops" },
   { href: "/pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];

@@ -10,7 +10,7 @@ const columns = [
     links: [
       { label: "How it works", href: "/#how-it-works", isExternal: false },
       { label: "Security", href: "/#security", isExternal: false },
-      { label: "For business", href: "/#for-business", isExternal: false },
+      { label: "For shops", href: "/#for-business", isExternal: false },
       { label: "Pricing", href: "/pricing", isExternal: false },
       { label: "FAQ", href: "/#faq", isExternal: false },
     ],
