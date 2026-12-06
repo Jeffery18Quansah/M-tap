@@ -23,7 +23,7 @@ export default function LiveHeader({ status }: LiveHeaderInterface) {
     <header className="flex flex-col gap-6">
       {/* Phone only: logo + business. Desktop shows these in the sidebar. */}
       <div className="flex h-12 items-center justify-between lg:hidden">
-        <Logo className="h-8" />
+        <Logo href="/" className="h-8" />
         <span className="text-sm font-medium text-muted-foreground">{session?.business_name}</span>
       </div>
 

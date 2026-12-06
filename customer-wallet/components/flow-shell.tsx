@@ -12,16 +12,18 @@ interface FlowShellInterface {
   title: ReactNode;
   description: string;
   children: ReactNode;
+  // Where clicking the logo goes.
+  logoHref?: string;
 }
 
 // Layout for full-screen, single-task flows (sign in, add a card, pay).
 // Desktop: flat, edge-to-edge split. Dark illustrated half on the left, the flow on the right.
 // Phone: just the flow. The panel is dark because the logo's yellow "M" vanishes on yellow.
-export default function FlowShell({ illustration, title, description, children }: FlowShellInterface) {
+export default function FlowShell({ illustration, title, description, children, logoHref = "/" }: FlowShellInterface) {
   return (
     <div className="grid min-h-dvh flex-1 lg:grid-cols-[1.1fr_1fr]">
       <aside className="relative hidden flex-col overflow-hidden bg-sidebar p-12 text-white lg:flex xl:p-16">
-        <Logo onDark className="h-11" />
+        <Logo onDark href={logoHref} className="h-11" />
 
         <div className="flex flex-1 items-center justify-center">
           <motion.div

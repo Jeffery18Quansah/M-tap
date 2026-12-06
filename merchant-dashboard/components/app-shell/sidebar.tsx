@@ -5,6 +5,7 @@ import { SignOutIcon } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import Link from "next/link";
 
+import BackLink from "@/components/back-link";
 import Logo from "@/components/logo";
 import { useSession, useSignOut } from "@/hooks";
 import { routes } from "@/routes";
@@ -23,7 +24,7 @@ export default function Sidebar() {
 
   return (
     <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground lg:flex dark:border-r dark:border-sidebar-border">
-      <Logo onDark className="ml-3 h-9" />
+      <Logo onDark href="/" className="ml-3 h-9" />
 
       {/* Whose till this is, so a shared counter tablet is never ambiguous. */}
       {session && (
@@ -65,6 +66,7 @@ export default function Sidebar() {
         </ul>
       </nav>
 
+      <BackLink className="h-12 gap-3 rounded-2xl px-4 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" />
       <button
         type="button"
         onClick={() => signOut.mutate(undefined, { onSettled: () => router.replace(routes.login) })}

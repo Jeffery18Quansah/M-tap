@@ -16,7 +16,7 @@ export default function HomeHeader() {
     <header className="flex flex-col gap-6">
       {/* Phone only: brand + add button. Desktop has the brand in the sidebar. */}
       <div className="flex h-12 items-center justify-between lg:hidden">
-        <Logo className="h-8" />
+        <Logo href="/" className="h-8" />
         <Button asChild variant="outline" size="icon-lg" className="rounded-full">
           <Link href={routes.activate} aria-label="Add a card or sticker">
             <PlusIcon size={20} />

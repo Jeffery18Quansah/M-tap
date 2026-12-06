@@ -9,7 +9,9 @@ import StepTransition from "@/components/step-transition";
 import type { SignInFormValues } from "@/schemas/auth";
 import { getErrorMessage } from "@/lib/api-error";
 import FlowShell from "@/components/flow-shell";
+import BackLink from "@/components/back-link";
 import Logo from "@/components/logo";
+import { siteUrl } from "@/lib/came-from";
 import { routes } from "@/routes";
 
 import CredentialsStep from "./credentials-step";
@@ -58,6 +60,7 @@ export default function LoginFlow() {
 
   return (
     <FlowShell
+      logoHref={siteUrl}
       illustration="/illustrations/backoffice/sign-in.svg"
       title={
         <>
@@ -66,9 +69,12 @@ export default function LoginFlow() {
       }
       description="Telemetry, merchants, terminals, token inventory and the audit trail, for Boron Labs staff."
     >
-      <div className="flex items-center gap-3 lg:hidden">
-        <Logo className="h-9" />
-        <span className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">Backoffice</span>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3 lg:hidden">
+          <Logo href={siteUrl} className="h-9" />
+          <span className="text-xs font-semibold tracking-[0.2em] text-muted-foreground uppercase">Backoffice</span>
+        </div>
+        <BackLink className="ml-auto text-muted-foreground hover:text-foreground" />
       </div>
 
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">

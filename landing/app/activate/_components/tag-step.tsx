@@ -1,16 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import { ArrowRight } from "lucide-react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { ArrowRight, Nfc, QrCode } from "lucide-react";
 
 import { formatTagUid } from "@/lib/utils/mask-phone";
+import { canUseCamera, normaliseUid } from "@/lib/qr-reader";
 
-import { primaryButton, textInput } from "./styles";
+import { primaryButton, secondaryButton, textInput } from "./styles";
 import StepHeading from "./step-heading";
+import { NfcScanner, QrScanner } from "./tag-scanner";
 
-// NTAG213 tags have a 7-byte ID: 14 letters and numbers (0-9, A-F).
-function normaliseUid(value: string): string {
-  return value.replace(/[^a-fA-F0-9]/g, "").toUpperCase();
+const noSubscribe = () => () => {};
+
+// What this browser can scan with. Both are false while the page is drawn on the server.
+function useScanSupport() {
+  const hasCamera = useSyncExternalStore(noSubscribe, canUseCamera, () => false);
+  const hasNfc = useSyncExternalStore(noSubscribe, () => Boolean(window.NDEFReader), () => false);
+  return { hasCamera, hasNfc };
 }
 
 interface TagStepInterface {
@@ -24,6 +30,10 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
   const [isEditing, setIsEditing] = useState(!uidFromQr);
   const [value, setValue] = useState(uidFromQr ?? "");
   const [error, setError] = useState<string | null>(null);
+  const [scanner, setScanner] = useState<"qr" | "nfc" | null>(null);
+
+  // hooks
+  const { hasCamera, hasNfc } = useScanSupport();
 
   // functions
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -39,6 +49,13 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
     onContinue(uid);
   };
 
+  const handleScanned = (uid: string) => {
+    setValue(uid);
+    setError(null);
+    setScanner(null);
+    setIsEditing(false);
+  };
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-8" noValidate>
       <StepHeading
@@ -46,7 +63,27 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
         description="Your M-Tap card or sticker pays from one mobile money number. It takes a few steps and a one-off GH₵ 1.00 linking fee."
       />
 
-      {isEditing ? (
+      {scanner === "qr" && <QrScanner onFound={handleScanned} onCancel={() => setScanner(null)} />}
+      {scanner === "nfc" && <NfcScanner onFound={handleScanned} onCancel={() => setScanner(null)} />}
+
+      {scanner === null && isEditing && (hasCamera || hasNfc) && (
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {hasCamera && (
+            <button type="button" onClick={() => setScanner("qr")} className={secondaryButton}>
+              <QrCode className="size-5" aria-hidden="true" />
+              Scan the QR code
+            </button>
+          )}
+          {hasNfc && (
+            <button type="button" onClick={() => setScanner("nfc")} className={secondaryButton}>
+              <Nfc className="size-5" aria-hidden="true" />
+              Tap card to phone
+            </button>
+          )}
+        </div>
+      )}
+
+      {scanner !== null ? null : isEditing ? (
         <div>
           <label htmlFor="tag-id" className="mb-2 block text-sm font-semibold text-black">
             Card ID
@@ -86,7 +123,7 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
         </div>
       )}
 
-      <button type="submit" className={primaryButton}>
+      <button type="submit" className={primaryButton} hidden={scanner !== null}>
         Continue
         <ArrowRight className="size-4" aria-hidden="true" />
       </button>

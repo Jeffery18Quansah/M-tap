@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import StateMessage from "@/components/state-message";
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
+import { canUseCamera, createQrReader } from "@/lib/qr-reader";
 import { uidFromQrText } from "@/lib/token";
 
 type ScanStatus = "starting" | "scanning" | "denied" | "wrong-code";
@@ -28,14 +29,14 @@ export default function QrScanStep({ onFound, onManual }: QrScanStepInterface) {
   const handleFound = useEffectEvent((uid: string) => onFound(uid));
 
   // variables
-  // In-browser QR scanning needs the BarcodeDetector API (Chrome on Android). Safari doesn't have it.
-  const isSupported = typeof window !== "undefined" && Boolean(window.BarcodeDetector);
+  // Scanning needs camera access, which every current browser has on a secure page.
+  const isSupported = canUseCamera();
 
   // effect
   useEffect(() => {
-    if (!window.BarcodeDetector) return;
+    if (!canUseCamera()) return;
 
-    const detector = new window.BarcodeDetector({ formats: ["qr_code"] });
+    const reader = createQrReader();
     let stream: MediaStream | null = null;
     let timer: number | undefined;
     let isStopped = false;
@@ -48,12 +49,11 @@ export default function QrScanStep({ onFound, onManual }: QrScanStepInterface) {
       const video = videoRef.current;
       if (isStopped || !video) return;
 
-      detector
-        .detect(video)
-        .then((codes) => {
+      reader
+        .read(video)
+        .then((text) => {
           if (isStopped) return;
 
-          const text = codes[0]?.rawValue;
           const uid = text ? uidFromQrText(text) : null;
 
           if (uid) {

@@ -8,7 +8,9 @@ import { useRequestLoginOtp, useSession, useVerifyLoginOtp } from "@/hooks";
 import FullScreenLoader from "@/components/full-screen-loader";
 import StepTransition from "@/components/step-transition";
 import FlowShell from "@/components/flow-shell";
+import BackLink from "@/components/back-link";
 import Logo from "@/components/logo";
+import { siteUrl } from "@/lib/came-from";
 import OtpForm from "@/components/otp-form";
 import { getErrorMessage } from "@/lib/api-error";
 import { maskPhone } from "@/lib/phone";
@@ -76,6 +78,7 @@ export default function LoginFlow() {
 
   return (
     <FlowShell
+      logoHref={siteUrl}
       illustration="/illustrations/wallet/sign-in.svg"
       title={
         <>
@@ -84,7 +87,10 @@ export default function LoginFlow() {
       }
       description="Your M-Tap cards, spending limit and receipts, all in one place."
     >
-      <Logo className="h-9 lg:hidden" />
+      <div className="flex items-center justify-between gap-4">
+        <Logo href={siteUrl} className="h-9 lg:hidden" />
+        <BackLink className="ml-auto text-muted-foreground hover:text-foreground" />
+      </div>
 
       <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-12">
         <StepTransition stepKey={phone ? "otp" : unlinkedPhone ? "no-tag" : "phone"}>
