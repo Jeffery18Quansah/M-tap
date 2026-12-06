@@ -50,8 +50,8 @@ The landing page sends people to the Wallet and Merchant Dashboard with plain li
 
 | Variable | Live default | Local value |
 |---|---|---|
-| `NEXT_PUBLIC_WALLET_URL` | `https://app.boronlabs.app` | `http://localhost:3000` |
-| `NEXT_PUBLIC_MERCHANT_URL` | `https://merchant.boronlabs.app` | `http://localhost:3001` |
+| `NEXT_PUBLIC_WALLET_URL` | `https://app.mtap.boronlabs.app` | `http://localhost:3000` |
+| `NEXT_PUBLIC_MERCHANT_URL` | `https://merchant.mtap.boronlabs.app` | `http://localhost:3001` |
 
 ## Landing page structure
 
