@@ -162,6 +162,17 @@
 }
 
 @layer base {
+  /* iOS Safari gives date and time inputs a built-in minimum width, so they spill out of narrow
+     cards. Dropping the native look lets them shrink to their box like any other input. */
+  input[type="date"],
+  input[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+  }
+  input::-webkit-date-and-time-value {
+    text-align: left;
+  }
   * {
     @apply border-border outline-ring/50;
   }

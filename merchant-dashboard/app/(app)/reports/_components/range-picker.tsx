@@ -60,7 +60,7 @@ export default function RangePicker({ preset, range, today, problem, onPresetCha
         })}
       </div>
 
-      <div className="grid gap-4 sm:max-w-md sm:grid-cols-2">
+      <div className="grid gap-4 sm:max-w-md sm:grid-cols-2 [&>*]:min-w-0">
         <Field data-invalid={Boolean(problem)}>
           <FieldLabel htmlFor="range-from">From</FieldLabel>
           <Input
