@@ -18,21 +18,20 @@ export default function LiveHeader({ status }: LiveHeaderInterface) {
 
   // variables
   const isLive = status === "live";
-  // First name only; a signed-in person without a saved name gets a plain "Hi".
-  const firstName = session?.full_name?.trim().split(/\s+/)[0];
+  // The business name, which every shop has; plain "Hi" only while the session loads.
+  const businessName = session?.business_name?.trim();
 
   return (
     <header className="flex flex-col gap-6">
-      {/* Phone only: logo + business. Desktop shows these in the sidebar. */}
-      <div className="flex h-12 items-center justify-between lg:hidden">
+      {/* Phone only: the logo. Desktop shows it in the sidebar; the greeting below names the business. */}
+      <div className="flex h-12 items-center lg:hidden">
         <Logo href="/" className="h-8" />
-        <span className="text-sm font-medium text-muted-foreground">{session?.business_name}</span>
       </div>
 
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-            {firstName ? `Hi ${firstName}` : "Hi"}
+            {businessName ? `Hi, ${businessName}` : "Hi"}
           </h1>
           <p className="mt-1 text-muted-foreground">{formatLongDate(new Date())}</p>
         </div>
