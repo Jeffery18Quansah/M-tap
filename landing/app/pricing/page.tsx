@@ -3,6 +3,7 @@ import { Check, Phone } from "lucide-react";
 import Link from "next/link";
 
 import { Accordion } from "@/components/marketing/accordion";
+import { buttons } from "@/components/marketing/buttons";
 import { PageShell } from "@/components/legal/page-shell";
 import { company, legalDates, prices } from "@/lib/company";
 import { appLinks } from "@/lib/app-links";
@@ -64,12 +65,11 @@ export default function PricingPage() {
   return (
     <PageShell>
       <section className="mx-auto max-w-[1200px] px-5 pt-14 sm:px-8 sm:pt-20">
-        <p className="border-l-4 border-brand-yellow pl-3 text-xs font-semibold tracking-[0.18em] text-black uppercase">Pricing</p>
-        <h1 className="mt-5 max-w-[760px] text-4xl leading-[1.05] font-semibold tracking-[-0.01em] sm:text-6xl">
+        <h1 className="max-w-[760px] text-[clamp(2.5rem,5.5vw,4.25rem)] leading-[1.02] font-extrabold tracking-tight">
           Simple pricing for shops.
         </h1>
-        <p className="mt-6 max-w-[560px] text-lg leading-8 text-neutral-600">
-          Two plans, no setup fee and no contract. Pick the one that fits how busy your counter is.
+        <p className="mt-5 max-w-[520px] text-lg leading-8 text-neutral-600">
+          Two plans. No setup fee, no contract.
         </p>
       </section>
 
@@ -79,17 +79,25 @@ export default function PricingPage() {
             key={plan.name}
             className={`flex flex-col rounded-[1.75rem] p-8 sm:p-10 ${plan.isFeatured ? "bg-black text-white" : "border border-neutral-200 bg-white"}`}
           >
-            <div className="flex items-center justify-between">
-              <h2 className="text-xl font-semibold">{plan.name}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-2xl font-extrabold tracking-tight">{plan.name}</h2>
               {plan.isFeatured && <span className="rounded-full bg-brand-yellow px-3 py-1 text-xs font-semibold text-black">Best for busy shops</span>}
             </div>
-            <p className="mt-8 flex items-baseline gap-2">
-              <span className={`text-6xl font-bold tracking-[-0.02em] ${plan.isFeatured ? "text-brand-yellow" : "text-black"}`}>{plan.price}</span>
+            <p className="mt-6 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <span
+                className={`font-heading text-5xl font-extrabold tracking-tight whitespace-nowrap tabular-nums sm:text-6xl ${plan.isFeatured ? "text-brand-yellow" : "text-black"}`}
+              >
+                {plan.price}
+              </span>
               <span className={plan.isFeatured ? "text-white/60" : "text-neutral-500"}>{plan.period}</span>
             </p>
-            <p className="mt-3 text-2xl font-semibold">+ {plan.fee}</p>
-            <p className={`mt-4 text-base leading-7 ${plan.isFeatured ? "text-white/70" : "text-neutral-600"}`}>{plan.blurb}</p>
-            <ul className="mt-8 flex flex-col gap-3">
+            <p
+              className={`mt-4 w-fit rounded-full px-3.5 py-1.5 text-sm font-semibold ${plan.isFeatured ? "bg-white/10 text-white" : "bg-surface-soft text-black"}`}
+            >
+              + {plan.fee}
+            </p>
+            <p className={`mt-5 text-base leading-7 ${plan.isFeatured ? "text-white/70" : "text-neutral-600"}`}>{plan.blurb}</p>
+            <ul className="mt-6 flex flex-col gap-3">
               {plan.points.map((point) => (
                 <li key={point} className="flex items-start gap-3 text-sm">
                   <Check className={`mt-0.5 size-4 shrink-0 ${plan.isFeatured ? "text-brand-yellow" : "text-black"}`} aria-hidden="true" />
@@ -97,6 +105,11 @@ export default function PricingPage() {
                 </li>
               ))}
             </ul>
+            <div className="mt-auto pt-8">
+              <a href={appLinks.merchantRegister} className={`${plan.isFeatured ? buttons.primary : buttons.dark} w-full sm:w-auto`}>
+                Register your shop
+              </a>
+            </div>
           </div>
         ))}
       </section>
@@ -109,7 +122,7 @@ export default function PricingPage() {
 
       <section className="mx-auto mt-20 grid max-w-[1200px] gap-12 px-5 sm:px-8 lg:grid-cols-2">
         <div>
-          <h2 className="text-3xl font-semibold tracking-[-0.01em]">Every plan includes</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Every plan includes</h2>
           <ul className="mt-6 flex flex-col gap-4">
             {included.map((item) => (
               <li key={item} className="flex items-start gap-3 text-base text-neutral-700">
@@ -122,7 +135,7 @@ export default function PricingPage() {
           </ul>
         </div>
         <div>
-          <h2 className="text-3xl font-semibold tracking-[-0.01em]">Cards for your customers</h2>
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Cards for your customers</h2>
           <dl className="mt-6 divide-y divide-neutral-100 border-y border-neutral-100">
             {[
               ["M-Tap card", `GH₵ ${prices.card}`],
@@ -139,7 +152,7 @@ export default function PricingPage() {
       </section>
 
       <section className="mx-auto mt-20 max-w-[1200px] px-5 sm:px-8">
-        <h2 className="text-3xl font-semibold tracking-[-0.01em]">Questions</h2>
+        <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Questions</h2>
         <div className="mt-8 max-w-[820px]">
           <Accordion items={questions.map((item) => ({ question: item.q, answer: item.a }))} />
         </div>
