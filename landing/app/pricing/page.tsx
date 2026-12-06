@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Check, Phone } from "lucide-react";
 import Link from "next/link";
 
+import { Accordion } from "@/components/marketing/accordion";
 import { PageShell } from "@/components/legal/page-shell";
 import { company, legalDates, prices } from "@/lib/company";
 import { appLinks } from "@/lib/app-links";
@@ -139,13 +140,8 @@ export default function PricingPage() {
 
       <section className="mx-auto mt-20 max-w-[1200px] px-5 sm:px-8">
         <h2 className="text-3xl font-semibold tracking-[-0.01em]">Questions</h2>
-        <div className="mt-8 grid gap-x-12 gap-y-10 md:grid-cols-2">
-          {questions.map((item) => (
-            <div key={item.q}>
-              <h3 className="text-lg font-semibold">{item.q}</h3>
-              <p className="mt-2 text-base leading-7 text-neutral-600">{item.a}</p>
-            </div>
-          ))}
+        <div className="mt-8 max-w-[820px]">
+          <Accordion items={questions.map((item) => ({ question: item.q, answer: item.a }))} />
         </div>
       </section>
 
