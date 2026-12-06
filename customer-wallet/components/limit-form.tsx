@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/responsive-sheet";
 import { dailyLimitFormSchema, type DailyLimitFormValues } from "@/schemas/spend-limit";
 import { cedisTextToPesewas, formatPesewas, pesewasToCedisText } from "@/lib/money";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -46,10 +46,10 @@ export default function LimitForm({ currentLimit, onDone }: LimitFormInterface) 
 
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-6" noValidate>
-      <DialogHeader>
-        <DialogTitle className="text-xl font-bold">Daily spend limit</DialogTitle>
-        <DialogDescription>Taps that would go over this amount in a day are declined.</DialogDescription>
-      </DialogHeader>
+      <SheetHeader>
+        <SheetTitle className="text-xl font-bold">Daily spend limit</SheetTitle>
+        <SheetDescription>Taps that would go over this amount in a day are declined.</SheetDescription>
+      </SheetHeader>
 
       <Field data-invalid={Boolean(fieldError)}>
         <FieldLabel htmlFor="daily-limit" className="sr-only">
@@ -76,14 +76,14 @@ export default function LimitForm({ currentLimit, onDone }: LimitFormInterface) 
       )}
 
       {/* shadcn reverses footer buttons on phones; keep Save first everywhere. */}
-      <DialogFooter className="flex-col gap-2 sm:flex-col">
+      <SheetFooter>
         <Button type="submit" size="lg" disabled={updateLimit.isPending}>
           {updateLimit.isPending ? "Saving…" : "Save limit"}
         </Button>
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>
           Cancel
         </Button>
-      </DialogFooter>
+      </SheetFooter>
     </form>
   );
 }

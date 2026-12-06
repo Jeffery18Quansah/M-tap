@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import ResponsiveSheet from "@/components/responsive-sheet";
 
 import PairTerminalForm from "./pair-terminal-form";
 
@@ -11,11 +11,9 @@ interface PairTerminalDialogInterface {
 
 export default function PairTerminalDialog({ open, onOpenChange }: PairTerminalDialogInterface) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[1.75rem] p-6 sm:max-w-md">
-        {/* The form mounts each time the dialog opens, so it always starts empty. */}
-        <PairTerminalForm onDone={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+    <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
+      {/* The form mounts each time the sheet opens, so it always starts empty. */}
+      <PairTerminalForm onDone={() => onOpenChange(false)} />
+    </ResponsiveSheet>
   );
 }

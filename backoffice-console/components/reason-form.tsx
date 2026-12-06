@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/responsive-sheet";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { reasonFormSchema, type ReasonFormValues } from "@/schemas/operations";
 import { Button } from "@/components/ui/button";
@@ -38,10 +38,10 @@ export default function ReasonForm({
 
   return (
     <form onSubmit={form.handleSubmit((values) => onConfirm(values.reason))} className="flex flex-col gap-6" noValidate>
-      <DialogHeader>
-        <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
-      </DialogHeader>
+      <SheetHeader>
+        <SheetTitle className="text-xl font-bold">{title}</SheetTitle>
+        <SheetDescription>{description}</SheetDescription>
+      </SheetHeader>
 
       <Field data-invalid={Boolean(reasonError)}>
         <FieldLabel htmlFor="reason">Reason</FieldLabel>
@@ -67,8 +67,7 @@ export default function ReasonForm({
         </p>
       )}
 
-      {/* shadcn reverses footer buttons on phones; keep the main action first everywhere. */}
-      <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <SheetFooter>
         <Button
           type="submit"
           size="lg"
@@ -80,7 +79,7 @@ export default function ReasonForm({
         <Button type="button" variant="ghost" size="lg" onClick={onCancel} disabled={isPending}>
           Cancel
         </Button>
-      </DialogFooter>
+      </SheetFooter>
     </form>
   );
 }

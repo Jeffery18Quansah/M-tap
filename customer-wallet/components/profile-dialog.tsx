@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import ResponsiveSheet from "@/components/responsive-sheet";
 import type { ProfileModel } from "@/models/customer";
 
 import ProfileForm from "./profile-form";
@@ -13,11 +13,9 @@ interface ProfileDialogInterface {
 
 export default function ProfileDialog({ open, profile, onOpenChange }: ProfileDialogInterface) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[1.75rem] p-6 sm:max-w-md">
-        {/* The form mounts each time the dialog opens, so it always starts from the saved details. */}
-        <ProfileForm profile={profile} onDone={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+    <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
+      {/* The form mounts each time the sheet opens, so it always starts from the saved details. */}
+      <ProfileForm profile={profile} onDone={() => onOpenChange(false)} />
+    </ResponsiveSheet>
   );
 }

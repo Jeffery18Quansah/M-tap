@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/responsive-sheet";
 import { profileFormSchema, type ProfileFormValues } from "@/schemas/profile";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import type { ProfileModel } from "@/models/customer";
@@ -43,10 +43,10 @@ export default function ProfileForm({ profile, onDone }: ProfileFormInterface) {
 
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-6" noValidate>
-      <DialogHeader>
-        <DialogTitle className="text-xl font-bold">Edit your info</DialogTitle>
-        <DialogDescription>We use these to greet you in the Wallet. Shops never see them.</DialogDescription>
-      </DialogHeader>
+      <SheetHeader>
+        <SheetTitle className="text-xl font-bold">Edit your info</SheetTitle>
+        <SheetDescription>We use these to greet you in the Wallet. Shops never see them.</SheetDescription>
+      </SheetHeader>
 
       <div className="flex flex-col gap-5">
         <Field data-invalid={Boolean(errors.full_name)}>
@@ -88,14 +88,14 @@ export default function ProfileForm({ profile, onDone }: ProfileFormInterface) {
       )}
 
       {/* shadcn reverses footer buttons on phones; keep Save first everywhere. */}
-      <DialogFooter className="flex-col gap-2 sm:flex-col">
+      <SheetFooter>
         <Button type="submit" size="lg" disabled={updateProfile.isPending}>
           {updateProfile.isPending ? "Saving…" : "Save"}
         </Button>
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>
           Cancel
         </Button>
-      </DialogFooter>
+      </SheetFooter>
     </form>
   );
 }

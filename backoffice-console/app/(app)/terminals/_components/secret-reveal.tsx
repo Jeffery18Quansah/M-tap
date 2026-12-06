@@ -4,7 +4,7 @@ import { CheckIcon, CopyIcon, DownloadSimpleIcon, WarningIcon } from "@phosphor-
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/responsive-sheet";
 import type { TerminalSecretModel } from "@/models/terminal";
 import { Button } from "@/components/ui/button";
 import { downloadBlob } from "@/lib/download";
@@ -48,13 +48,13 @@ export default function SecretReveal({ title, secret, onDone }: SecretRevealInte
 
   return (
     <div className="flex flex-col gap-6">
-      <DialogHeader>
-        <DialogTitle className="text-xl font-bold">{title}</DialogTitle>
-        <DialogDescription>
+      <SheetHeader>
+        <SheetTitle className="text-xl font-bold">{title}</SheetTitle>
+        <SheetDescription>
           {terminal.terminal_identifier} for {terminal.business_name}, key version {terminal.key_version}. The
           terminal can&apos;t take payments until this key is loaded onto it.
-        </DialogDescription>
-      </DialogHeader>
+        </SheetDescription>
+      </SheetHeader>
 
       <div className="flex gap-3 rounded-2xl bg-warning-soft p-4 text-sm">
         <WarningIcon size={20} weight="fill" className="mt-0.5 shrink-0 text-warning" aria-hidden="true" />
@@ -87,11 +87,11 @@ export default function SecretReveal({ title, secret, onDone }: SecretRevealInte
         </Button>
       </div>
 
-      <DialogFooter className="flex-col gap-2 sm:flex-col">
+      <SheetFooter>
         <Button size="lg" onClick={onDone}>
           I&apos;ve saved it
         </Button>
-      </DialogFooter>
+      </SheetFooter>
     </div>
   );
 }

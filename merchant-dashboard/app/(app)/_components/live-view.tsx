@@ -7,6 +7,7 @@ import ConnectionBanner from "./connection-banner";
 import SummaryTiles from "./summary-tiles";
 import LiveHeader from "./live-header";
 import TapStream from "./tap-stream";
+import TodayChart from "./today-chart";
 
 // The Live page. The stream is connected here, once, so the header,
 // banner and list all share the same connection status.
@@ -23,6 +24,9 @@ export default function LiveView() {
         </FadeIn>
         <FadeIn delay={0.05}>
           <SummaryTiles />
+        </FadeIn>
+        <FadeIn delay={0.08}>
+          <TodayChart />
         </FadeIn>
         <FadeIn delay={0.1}>
           <TapStream />

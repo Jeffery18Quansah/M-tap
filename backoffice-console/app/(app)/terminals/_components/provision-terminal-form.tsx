@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import { provisionTerminalFormSchema, type ProvisionTerminalFormValues } from "@/schemas/operations";
-import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/responsive-sheet";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { useMerchants, useProvisionTerminal } from "@/hooks";
 import type { TerminalSecretModel } from "@/models/terminal";
@@ -41,12 +41,12 @@ export default function ProvisionTerminalForm({ onProvisioned, onCancel }: Provi
 
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-6" noValidate>
-      <DialogHeader>
-        <DialogTitle className="text-xl font-bold">Provision a terminal</DialogTitle>
-        <DialogDescription>
+      <SheetHeader>
+        <SheetTitle className="text-xl font-bold">Provision a terminal</SheetTitle>
+        <SheetDescription>
           Binds a pod to a merchant and creates its signing key. You&apos;ll see the key once, on the next screen.
-        </DialogDescription>
-      </DialogHeader>
+        </SheetDescription>
+      </SheetHeader>
 
       <div className="flex flex-col gap-5">
         <Field data-invalid={Boolean(errors.merchant_id)}>
@@ -113,15 +113,14 @@ export default function ProvisionTerminalForm({ onProvisioned, onCancel }: Provi
         </p>
       )}
 
-      {/* shadcn reverses footer buttons on phones; keep the main action first everywhere. */}
-      <DialogFooter className="flex-col gap-2 sm:flex-col">
+            <SheetFooter>
         <Button type="submit" size="lg" disabled={provisionTerminal.isPending}>
           {provisionTerminal.isPending ? "Provisioning…" : "Provision terminal"}
         </Button>
         <Button type="button" variant="ghost" size="lg" onClick={onCancel}>
           Cancel
         </Button>
-      </DialogFooter>
+      </SheetFooter>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import ResponsiveSheet from "@/components/responsive-sheet";
 
 import ReasonForm, { type ReasonFormInterface } from "./reason-form";
 
@@ -13,11 +13,9 @@ interface ReasonDialogInterface extends Omit<ReasonFormInterface, "onCancel"> {
 // asks for a written reason before running the action.
 export default function ReasonDialog({ open, onOpenChange, ...formProps }: ReasonDialogInterface) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-[1.75rem] p-6 sm:max-w-md">
-        {/* The form mounts each time the dialog opens, so it always starts empty. */}
-        <ReasonForm {...formProps} onCancel={() => onOpenChange(false)} />
-      </DialogContent>
-    </Dialog>
+    <ResponsiveSheet open={open} onOpenChange={onOpenChange}>
+      {/* The form mounts each time the sheet opens, so it always starts empty. */}
+      <ReasonForm {...formProps} onCancel={() => onOpenChange(false)} />
+    </ResponsiveSheet>
   );
 }

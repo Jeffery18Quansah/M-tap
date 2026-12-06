@@ -9,6 +9,7 @@ import type { DateRangeModel } from "@/models/report";
 import PageHeader from "@/components/page-header";
 import { getErrorMessage } from "@/lib/api-error";
 import { downloadBlob } from "@/lib/download";
+import CollectedChart from "@/components/collected-chart";
 import FadeIn from "@/components/fade-in";
 
 import ReportSummary from "./report-summary";
@@ -72,6 +73,7 @@ export default function ReportsView() {
       {problem === null && (
         <FadeIn delay={0.1} className="flex flex-col gap-8">
           <ReportSummary transactions={transactions.data} isPending={transactions.isPending} />
+          <CollectedChart range={range} transactions={transactions.data} />
           <ReportResults
             range={range}
             transactions={transactions.data}
