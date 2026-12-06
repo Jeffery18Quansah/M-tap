@@ -127,11 +127,11 @@ export default function PricingPage() {
             {[
               ["M-Tap card", `GH₵ ${prices.card}`],
               ["Cards in bulk, for partners", `GH₵ ${prices.cardBulk} each`],
-              ["Linking a card to a MoMo number", `GH₵ ${prices.linkingFee.toFixed(2)}, once`],
+              ["Linking a card to MoMo, once", `GH₵ ${prices.linkingFee.toFixed(2)}`],
             ].map(([label, value]) => (
-              <div key={label} className="flex items-center justify-between gap-6 py-4">
-                <dt className="text-base text-neutral-700">{label}</dt>
-                <dd className="text-base font-semibold text-black">{value}</dd>
+              <div key={label} className="flex items-baseline justify-between gap-6 py-4">
+                <dt className="min-w-0 text-base text-neutral-700">{label}</dt>
+                <dd className="shrink-0 text-right text-base font-semibold whitespace-nowrap text-black tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
