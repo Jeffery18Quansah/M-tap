@@ -18,6 +18,8 @@ export default function LiveHeader({ status }: LiveHeaderInterface) {
 
   // variables
   const isLive = status === "live";
+  // First name only; a signed-in person without a saved name gets a plain "Hi".
+  const firstName = session?.full_name?.trim().split(/\s+/)[0];
 
   return (
     <header className="flex flex-col gap-6">
@@ -29,7 +31,9 @@ export default function LiveHeader({ status }: LiveHeaderInterface) {
 
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Live</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+            {firstName ? `Hi ${firstName}` : "Hi"}
+          </h1>
           <p className="mt-1 text-muted-foreground">{formatLongDate(new Date())}</p>
         </div>
 
