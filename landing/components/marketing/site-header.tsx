@@ -5,6 +5,7 @@ import { ArrowRight, ArrowUpRight, Menu, X } from "lucide-react";
 import { useState } from "react";
 import Link from "next/link";
 
+import { ThemeToggle } from "@/components/brand/theme-toggle";
 import { MtapLogo } from "@/components/brand/mtap-logo";
 import { appLinks } from "@/lib/app-links";
 
@@ -46,6 +47,7 @@ export function SiteHeader() {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <ThemeToggle />
           <a
             href={appLinks.merchant}
             className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-neutral-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none"
@@ -67,16 +69,19 @@ export function SiteHeader() {
           </Link>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setIsMenuOpen((open) => !open)}
-          aria-expanded={isMenuOpen}
-          aria-controls="mobile-menu"
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
-          className="flex size-11 items-center justify-center rounded-full border border-neutral-200 text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none lg:hidden"
-        >
-          {isMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
-        </button>
+        <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-menu"
+            aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+            className="flex size-11 items-center justify-center rounded-full border border-neutral-200 text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none"
+          >
+            {isMenuOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>

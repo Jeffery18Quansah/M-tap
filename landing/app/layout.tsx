@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Poppins } from "next/font/google";
+import { themeScript } from "@/components/brand/theme-toggle";
+
 import "./globals.css";
 
 // The wallet's pair: Bricolage Grotesque for headings, Poppins for body text.
@@ -25,6 +27,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#FFCC00",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
@@ -33,7 +36,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${poppins.variable} h-full antialiased`}>
+    // The theme script adds "dark" before React loads, so the class can differ from the server's.
+    <html lang="en" className={`${bricolage.variable} ${poppins.variable} h-full antialiased`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col bg-surface-page text-text-primary font-sans antialiased">
         {children}
       </body>

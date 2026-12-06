@@ -50,7 +50,7 @@ export function LegalDocument({ eyebrow, title, updated, intro, sections }: Lega
             {sections.map((section, index) => (
               <section key={section.id} id={section.id} className="scroll-mt-24">
                 <h2 className="flex items-baseline gap-3 text-2xl font-semibold tracking-[-0.01em]">
-                  <span className="text-base font-bold text-[#8A6800] tabular-nums">{String(index + 1).padStart(2, "0")}</span>
+                  <span className="text-base font-bold text-[#8A6800] dark:text-brand-yellow tabular-nums">{String(index + 1).padStart(2, "0")}</span>
                   {section.title}
                 </h2>
                 <div className="legal-body mt-4 flex flex-col gap-4 text-base leading-7 text-neutral-700">{section.body}</div>

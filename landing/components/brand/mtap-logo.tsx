@@ -29,7 +29,16 @@ export const MtapLogo: React.FC<MtapLogoProps> = ({
         width={width}
         height={height}
         priority
-        className="h-full w-full object-contain"
+        className="h-full w-full object-contain dark:hidden"
+      />
+      {/* "-Tap" is black in the logo, so dark mode uses the copy with white lettering. */}
+      <Image
+        src="/brand/mtap-logo-light.png"
+        alt="M-TAP"
+        width={width}
+        height={height}
+        priority
+        className="hidden h-full w-full object-contain dark:block"
       />
     </div>
   );
