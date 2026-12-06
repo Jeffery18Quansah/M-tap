@@ -79,7 +79,17 @@ export default function FeeStep({ uid, details, isStarting, errorMessage, onConf
           onChange={(event) => setHasAgreed(event.target.checked)}
           className="mt-1 size-5 shrink-0 accent-black"
         />
-        I agree to pay a one-off, non-refundable {LINKING_FEE_TEXT} from {maskedPhone} to link this card.
+        <span>
+          I agree to pay a one-off, non-refundable {LINKING_FEE_TEXT} from {maskedPhone} to link this card, and I accept the{" "}
+          <a href="/terms" target="_blank" rel="noopener" className="underline">
+            terms of use
+          </a>{" "}
+          and{" "}
+          <a href="/privacy" target="_blank" rel="noopener" className="underline">
+            privacy policy
+          </a>
+          .
+        </span>
       </label>
 
       {errorMessage && (

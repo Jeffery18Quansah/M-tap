@@ -10,11 +10,13 @@ import { appLinks } from "@/lib/app-links";
 
 import { easeOut } from "./marketing-motion";
 
+// Home page sections start with "/" so they also work from the pricing and legal pages.
 const sectionLinks = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#security", label: "Security" },
-  { href: "#for-business", label: "For business" },
-  { href: "#faq", label: "FAQ" },
+  { href: "/#how-it-works", label: "How it works" },
+  { href: "/#security", label: "Security" },
+  { href: "/#for-business", label: "For business" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function SiteHeader() {
