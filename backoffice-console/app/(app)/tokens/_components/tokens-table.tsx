@@ -1,9 +1,8 @@
 "use client";
 
-import { CaretLeftIcon, CaretRightIcon, ClipboardTextIcon, StickerIcon } from "@phosphor-icons/react";
+import { CaretLeftIcon, CaretRightIcon, StickerIcon } from "@phosphor-icons/react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { TokenListQueryModel, TokenStatus } from "@/models/token";
@@ -22,13 +21,14 @@ import { formatDate } from "@/lib/dates";
 import { TOKEN_PAGE_SIZE } from "@/services/operations";
 import { useTokenList } from "@/hooks";
 import { cn } from "@/lib/utils";
-import { routes } from "@/routes";
+
+import TokenPanel from "./token-panel";
 
 const statuses = Object.keys(tokenStatusDisplay) as TokenStatus[];
 const SEARCH_PAUSE_MS = 300;
 
 // Every card and sticker we've made, whether it's in stock, linked, frozen or revoked.
-// Notifications link here with ?uid=… to open one card.
+// Links can open it searched for one card with ?uid=…; clicking a row opens that card's details.
 export default function TokensTable() {
   // routes or navigation
   const searchParams = useSearchParams();
@@ -41,6 +41,9 @@ function Tokens({ initialSearch }: { initialSearch: string }) {
   // state
   const [search, setSearch] = useState(initialSearch);
   const [query, setQuery] = useState<TokenListQueryModel>({ status: "", q: initialSearch, page: 1 });
+  const [selectedUid, setSelectedUid] = useState<string | null>(null);
+  // Kept separate from selectedUid so the panel keeps its content while it animates closed.
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
 
   // hooks
   const { data, isPending, isError, error, refetch, isPlaceholderData } = useTokenList(query);
@@ -111,15 +114,30 @@ function Tokens({ initialSearch }: { initialSearch: string }) {
                   <TableHead className="hidden lg:table-cell">Type</TableHead>
                   <TableHead className="hidden xl:table-cell">Batch</TableHead>
                   <TableHead className="hidden sm:table-cell">Updated</TableHead>
-                  <TableHead className="w-10">
-                    <span className="sr-only">History</span>
+                  <TableHead className="w-8">
+                    <span className="sr-only">Open</span>
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {data.tokens.map((token) => (
-                  <TableRow key={token.tag_uid}>
-                    <TableCell className="py-3 font-mono text-sm">{token.tag_uid}</TableCell>
+                  <TableRow
+                    key={token.tag_uid}
+                    className="cursor-pointer"
+                    onClick={() => {
+                      setSelectedUid(token.tag_uid);
+                      setIsPanelOpen(true);
+                    }}
+                  >
+                    <TableCell className="py-3">
+                      {/* A real button for keyboards; clicking anywhere on the row does the same. */}
+                      <button
+                        type="button"
+                        className="rounded-md font-mono text-sm focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                      >
+                        {token.tag_uid}
+                      </button>
+                    </TableCell>
                     <TableCell>
                       <StatusText status={tokenStatusDisplay[token.status]} />
                     </TableCell>
@@ -130,11 +148,7 @@ function Tokens({ initialSearch }: { initialSearch: string }) {
                     <TableCell className="hidden max-w-48 truncate text-muted-foreground xl:table-cell">{token.batch_file_name ?? "—"}</TableCell>
                     <TableCell className="hidden text-muted-foreground sm:table-cell">{formatDate(token.updated_at)}</TableCell>
                     <TableCell>
-                      <Button asChild variant="ghost" size="icon" aria-label={`History of ${token.tag_uid}`}>
-                        <Link href={routes.auditFor(token.tag_uid)}>
-                          <ClipboardTextIcon />
-                        </Link>
-                      </Button>
+                      <CaretRightIcon size={16} className="text-muted-foreground" aria-hidden="true" />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -169,6 +183,8 @@ function Tokens({ initialSearch }: { initialSearch: string }) {
           </nav>
         </>
       )}
+
+      <TokenPanel tagUid={selectedUid} open={isPanelOpen} onOpenChange={setIsPanelOpen} />
     </section>
   );
 }

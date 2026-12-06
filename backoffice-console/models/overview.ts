@@ -18,11 +18,15 @@ export interface OverviewModel {
     settled: number;
     declined: number;
     timed_out: number;
+    // Waiting for the customer to approve the prompt right now.
     pending: number;
+    // Waiting far longer than a prompt lasts: they never got an answer.
+    stuck: number;
     today: number;
     success_rate_bps: number;
   };
   users: { total: number; new_in_range: number; with_card: number; paid_in_range: number };
+  // linked_in_range counts linking charges (re-links included), so it can exceed `linked`.
   cards: { linked: number; in_stock: number; frozen: number; linked_in_range: number };
   merchants: { total: number; active: number; awaiting_kyc: number; new_in_range: number };
   pods: { total: number; active: number; online: number };
