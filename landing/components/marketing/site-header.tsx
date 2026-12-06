@@ -10,11 +10,11 @@ import { MtapLogo } from "@/components/brand/mtap-logo";
 import { appLinks } from "@/lib/app-links";
 
 import { easeOut } from "./marketing-motion";
+import { SignInMenu } from "./sign-in-menu";
 
 // Home page sections start with "/" so they also work from the pricing and legal pages.
 const sectionLinks = [
   { href: "/#how-it-works", label: "How it works" },
-  { href: "/#security", label: "Security" },
   { href: "/#for-business", label: "For shops" },
   { href: "/pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
@@ -38,7 +38,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between gap-6 px-5 sm:px-8">
         <MtapLogo height={34} />
 
-        <nav aria-label="Main navigation" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Main navigation" className="hidden items-center gap-7 lg:flex">
           {sectionLinks.map((link) => (
             <Link key={link.href} href={link.href} className="text-sm font-medium text-neutral-700 transition-colors hover:text-black">
               {link.label}
@@ -46,24 +46,12 @@ export function SiteHeader() {
           ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <ThemeToggle />
-          <a
-            href={appLinks.merchant}
-            className="inline-flex min-h-11 items-center rounded-full px-4 text-sm font-semibold text-neutral-700 transition-colors hover:text-black focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none"
-          >
-            Merchant sign in
-          </a>
-          <a
-            href={appLinks.wallet}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-neutral-200 px-4 text-sm font-semibold text-black transition-colors hover:border-black focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none"
-          >
-            Open Wallet
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </a>
+        <div className="hidden items-center gap-1 lg:flex">
+          <ThemeToggle className="border-transparent hover:border-transparent hover:bg-neutral-100" />
+          <SignInMenu />
           <Link
             href={appLinks.activate}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-yellow px-5 text-sm font-semibold text-black transition-colors hover:bg-brand-yellow-hover focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
+            className="ml-1 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand-yellow px-5 text-sm font-medium text-black transition-colors hover:bg-brand-yellow-hover focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
           >
             Activate your card
           </Link>
