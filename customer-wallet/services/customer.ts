@@ -5,7 +5,6 @@ import { http } from "@/lib/http";
 interface ApiProfile {
   full_name?: string;
   preferred_name?: string;
-  email?: string;
   daily_limit_pesewas: number;
   spent_today_pesewas: number;
 }
@@ -28,7 +27,6 @@ export const updateDailyLimitService = async (payload: UpdateDailyLimitPayload):
 const toProfile = (profile: ApiProfile): ProfileModel => ({
   full_name: profile.full_name ?? "",
   preferred_name: profile.preferred_name ?? "",
-  email: profile.email ?? "",
 });
 
 export const getProfileService = async (): Promise<ProfileModel> => {

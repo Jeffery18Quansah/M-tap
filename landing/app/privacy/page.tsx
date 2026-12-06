@@ -35,7 +35,7 @@ const sections: LegalSection[] = [
         <Bullets
           items={[
             "Your mobile money number and network.",
-            "Your name and email address, if you add them in the Wallet. We use your name to greet you there and your email to contact you about your account.",
+            "Your name, if you add it in the Wallet. We use it to greet you there. We don’t ask for your email address: your phone number is your account.",
             "Your card’s ID, which links the card to your number.",
             "Your payments: amount, shop, date and time, and whether they succeeded.",
             "Your settings, such as your daily limit and whether your card is frozen.",
@@ -45,8 +45,8 @@ const sections: LegalSection[] = [
         <p><strong className="text-black">If you run a shop on M-Tap:</strong></p>
         <Bullets
           items={[
-            "Your business name and details, and the names, phone numbers and email addresses of the owner and staff who use the dashboard.",
-            "Documents you give us to confirm who you are.",
+            "Your business name and details, and the names and phone numbers of the owner and staff who use the dashboard. We don’t ask for email addresses.",
+            "The owner’s Ghana Card number, and your TIN if you have one, so we can confirm who you are before your shop takes payments.",
             "The bank or mobile money account where you are paid.",
             "Your pods: where they are registered, when they are online, and the payments they take.",
           ]}
@@ -120,6 +120,24 @@ const sections: LegalSection[] = [
         taps from being reused. Only staff who need your information to do their jobs can see it, and their actions are
         logged.
       </p>
+    ),
+  },
+  {
+    id: "ghana-card",
+    title: "Your Ghana Card number",
+    body: (
+      <>
+        <p>We treat your Ghana Card number as sensitive and handle it with extra care:</p>
+        <Bullets
+          items={[
+            "We use it only to confirm who owns a shop. We never use it for marketing and never sell or share it, except with authorities when the law requires.",
+            "We store it encrypted, so it can’t be read from our database or backups without a separate key.",
+            "Our apps and staff tools show only the last four digits.",
+            "Staff can see the full number only to check your identity. They must give a reason, and every view is recorded.",
+            "We keep it while your shop account is open, and afterwards only as long as the law requires.",
+          ]}
+        />
+      </>
     ),
   },
   {

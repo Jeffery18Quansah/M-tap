@@ -63,14 +63,20 @@ export interface RegisterMerchantPayload {
   business_name: string;
   business_category: string;
   full_name: string;
-  email: string;
   // 233XXXXXXXXX. The owner signs in with it; payout details come next, in Payout setup.
   phone_number: string;
+  // The SMS code sent to phone_number, proving the owner holds it.
+  otp: string;
   ghana_card_number: string;
   tin_number: string;
 }
 
 // Creates the business (waiting for M-Tap's review) and signs the owner in with HttpOnly cookies.
+// Texts the code a new owner enters to prove the number is theirs.
+export const requestRegisterOtpService = async (phone_number: string): Promise<void> => {
+  await http.post("/auth/merchant/register/request-otp", { phone_number });
+};
+
 export const registerMerchantService = async (payload: RegisterMerchantPayload): Promise<SessionModel> => {
   await http.post("/auth/merchant/register", payload);
 

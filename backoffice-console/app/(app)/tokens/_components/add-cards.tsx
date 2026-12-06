@@ -1,7 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { ContactlessPaymentIcon, QrCodeIcon } from "@phosphor-icons/react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
+
+import CardScanner, { type ScanMode } from "./card-scanner";
+import { canUseCamera } from "@/lib/qr-reader";
 
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { parseUidCsv } from "@/lib/token-csv";
@@ -22,15 +26,23 @@ function batchFileName(): string {
   return `added-in-console-${new Date().toISOString().slice(0, 10)}.csv`;
 }
 
+const noopSubscribe = () => () => {};
+
 // Adds cards we've made to stock by typing or pasting their IDs (or tapping them on a USB NFC reader,
 // which types each ID followed by Enter). Only cards in stock can be linked by customers.
 export default function AddCards() {
   // state
   const [text, setText] = useState("");
   const [tokenType, setTokenType] = useState<InventoryTokenType>("PVC_CARD");
+  const [scanMode, setScanMode] = useState<ScanMode | null>(null);
+  // The latest text, so quick scans in a row each see the IDs added before them.
+  const textRef = useRef(text);
 
   // hooks
   const uploadBatch = useUploadTokenBatch();
+  // Checked after hydration: the server can't know what the browser supports.
+  const hasCamera = useSyncExternalStore(noopSubscribe, canUseCamera, () => false);
+  const hasNfc = useSyncExternalStore(noopSubscribe, () => typeof window.NDEFReader === "function", () => false);
 
   // variables
   // Commas, spaces between IDs and new lines all separate IDs. The "tag_uid" line stops the
@@ -41,6 +53,21 @@ export default function AddCards() {
   const noun = tokenType === "PVC_CARD" ? "card" : "sticker";
 
   // functions
+  const updateText = (value: string) => {
+    textRef.current = value;
+    setText(value);
+  };
+
+  // Adds a scanned ID to the list, unless it's already there.
+  const handleFound = (uid: string): boolean => {
+    const current = textRef.current;
+    if (current.toUpperCase().split(/[^0-9A-F]+/).includes(uid)) return false;
+    updateText(current.trim() ? `${current.trimEnd()}
+${uid}` : uid);
+    uploadBatch.reset();
+    return true;
+  };
+
   const handleAdd = () => {
     uploadBatch.mutate(
       { uids: parsed.valid, file_name: batchFileName(), token_type: tokenType },
@@ -50,7 +77,7 @@ export default function AddCards() {
             `${formatNumber(batch.accepted)} ${batch.accepted === 1 ? noun : `${noun}s`} added to stock` +
               (batch.skipped > 0 ? `. ${formatNumber(batch.skipped)} already in stock, skipped.` : ""),
           );
-          setText("");
+          updateText("");
         },
       },
     );
@@ -91,6 +118,27 @@ export default function AddCards() {
         </div>
       </fieldset>
 
+      {scanMode ? (
+        <CardScanner mode={scanMode} onFound={handleFound} onDone={() => setScanMode(null)} />
+      ) : (
+        (hasCamera || hasNfc) && (
+          <div className="flex flex-wrap gap-2">
+            {hasCamera && (
+              <Button variant="outline" onClick={() => setScanMode("qr")} disabled={uploadBatch.isPending}>
+                <QrCodeIcon aria-hidden="true" />
+                Scan QR codes
+              </Button>
+            )}
+            {hasNfc && (
+              <Button variant="outline" onClick={() => setScanMode("nfc")} disabled={uploadBatch.isPending}>
+                <ContactlessPaymentIcon aria-hidden="true" />
+                Tap cards
+              </Button>
+            )}
+          </div>
+        )
+      )}
+
       <Field>
         <FieldLabel htmlFor="card-ids">Card IDs</FieldLabel>
         <textarea
@@ -98,7 +146,7 @@ export default function AddCards() {
           value={text}
           onChange={(event) => {
             uploadBatch.reset();
-            setText(event.target.value);
+            updateText(event.target.value);
           }}
           rows={5}
           spellCheck={false}
@@ -108,7 +156,7 @@ export default function AddCards() {
           className="w-full rounded-2xl border bg-card px-4 py-3 font-mono text-sm uppercase outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
         />
         <FieldDescription>
-          One per line, or separated by commas. With a USB NFC reader, click here and tap each card.
+          One per line, or separated by commas. Scanned and tapped cards appear here. With a USB NFC reader, click here and tap each card.
         </FieldDescription>
       </Field>
 

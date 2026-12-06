@@ -78,6 +78,16 @@ export const revokeTagService = async ({ tag_uid, reason }: UnfreezeTagPayload) 
 
 // ---------------------------------------------------------------- merchants
 
+// The full Ghana Card number, for checking a business owner's identity. The backend records who
+// asked and why in the audit log.
+export const revealGhanaCardService = async ({ merchant_id, reason }: { merchant_id: string; reason: string }) => {
+  const { data } = await http.post<{ ghana_card_number: string }>(
+    `/admin/merchants/${encodeURIComponent(merchant_id)}/ghana-card/reveal`,
+    { reason },
+  );
+  return data.ghana_card_number;
+};
+
 const MERCHANT_PAGE_SIZE = 200;
 // The page filters and searches in the browser, so it loads every merchant (up to 2,000).
 const MAX_MERCHANT_PAGES = 10;
@@ -93,7 +103,6 @@ const toMerchant = (merchant: MerchantApiItem & { terminal_count?: number }): Me
   ghana_card_number: merchant.ghana_card_number ?? null,
   tin_number: merchant.tin_number ?? null,
   owner_name: merchant.owner_name ?? null,
-  owner_email: merchant.owner_email ?? null,
 });
 
 export const getMerchantsService = async (): Promise<MerchantModel[]> => {

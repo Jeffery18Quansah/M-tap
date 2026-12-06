@@ -17,11 +17,11 @@ export interface MerchantModel {
   terminal_count: number;
   created_at: string;
   // What the business gave when it signed up (self-registered shops), for the KYC review.
+  // The API only ever returns the Ghana Card number masked (GHA-•••••6789-0).
   business_category: string | null;
   ghana_card_number: string | null;
   tin_number: string | null;
   owner_name: string | null;
-  owner_email: string | null;
 }
 
 // POST /admin/merchants. Staff-registered merchants are active straight away.
@@ -48,7 +48,6 @@ export interface MerchantPageApiModel {
     | "ghana_card_number"
     | "tin_number"
     | "owner_name"
-    | "owner_email"
   > & {
     resolved_account_name?: string;
     kyc_rejection_reason?: string;
@@ -56,7 +55,6 @@ export interface MerchantPageApiModel {
     ghana_card_number?: string;
     tin_number?: string;
     owner_name?: string;
-    owner_email?: string;
   })[];
   total_count: number;
 }

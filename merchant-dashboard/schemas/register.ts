@@ -19,7 +19,6 @@ export const registerFormSchema = z.object({
     .trim()
     .min(1, "Enter your phone number.")
     .refine((value) => toGhanaE164(value) !== null, "Enter a valid Ghana number, e.g. 024 123 4567."),
-  email: z.string().trim().toLowerCase().pipe(z.email("Enter an email like you@example.com.")),
   ghana_card_number: z
     .string()
     .trim()

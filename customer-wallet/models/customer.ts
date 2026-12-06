@@ -26,7 +26,6 @@ export interface UpdateDailyLimitPayload {
 export interface ProfileModel {
   full_name: string;
   preferred_name: string;
-  email: string;
 }
 
 export type UpdateProfilePayload = ProfileModel;

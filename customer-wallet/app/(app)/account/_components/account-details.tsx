@@ -57,7 +57,6 @@ export default function AccountDetails() {
           <p className="text-sm text-accent-foreground/70 tabular-nums">
             {session ? formatLocalPhone(session.phone_number) : ""}
           </p>
-          {profile.data?.email && <p className="truncate text-sm text-accent-foreground/70">{profile.data.email}</p>}
         </div>
         <Button
           variant="outline"

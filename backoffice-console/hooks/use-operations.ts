@@ -14,6 +14,7 @@ import {
   getTerminalsService,
   getAuditLogsService,
   unfreezeTagService,
+  revealGhanaCardService,
   revokeTagService,
   lookupTagService,
 } from "@/services/operations";
@@ -130,6 +131,17 @@ export const useRevokeTag = () => {
   return useMutation({
     mutationFn: revokeTagService,
     onSuccess: (_, { tag_uid }) => refresh(queryClient, keys.telemetry, keys.inventory, ["tokens", "lookup", tag_uid]),
+  });
+};
+
+// Not cached: the number lives only in the component that asked for it.
+export const useRevealGhanaCard = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: revealGhanaCardService,
+    // Each view is a new audit entry.
+    onSuccess: () => refresh(queryClient),
   });
 };
 

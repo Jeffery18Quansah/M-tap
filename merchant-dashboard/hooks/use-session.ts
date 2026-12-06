@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   verifyLoginOtpService,
   requestLoginOtpService,
+  requestRegisterOtpService,
   getSessionService,
   signOutService,
   registerMerchantService,
@@ -15,6 +16,8 @@ export const useSession = () =>
   useQuery({ queryKey: sessionQueryKey, queryFn: getSessionService, staleTime: 5 * 60_000 });
 
 export const useRequestLoginOtp = () => useMutation({ mutationFn: requestLoginOtpService });
+
+export const useRequestRegisterOtp = () => useMutation({ mutationFn: requestRegisterOtpService });
 
 export const useVerifyLoginOtp = () => {
   const queryClient = useQueryClient();

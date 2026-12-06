@@ -5,12 +5,12 @@ import { isAxiosError } from "axios";
 const knownServerMessages: { pattern: RegExp; message: string }[] = [
   { pattern: /too many incorrect codes/i, message: "Too many incorrect codes. Wait 15 minutes, then request a new code." },
   { pattern: /please wait (\d+) seconds/i, message: "A code was just sent. Please wait a few seconds before asking for another." },
-  { pattern: /otp expired or was never requested/i, message: "This code has expired. Request a new one." },
-  { pattern: /invalid otp code|invalid 6-digit settlement/i, message: "That code didn't work. Check it and try again." },
+  { pattern: /otp expired or was never requested|that code has expired/i, message: "This code has expired. Request a new one." },
+  { pattern: /invalid otp code|invalid 6-digit settlement|that code isn't right/i, message: "That code didn't work. Check it and try again." },
   { pattern: /operator account is suspended|merchant account unavailable/i, message: "This account is on hold. Please contact M-Tap support." },
   { pattern: /invalid or already claimed terminal pairing code/i, message: "That code is wrong or was already used. Check the code on the device." },
-  { pattern: /already registered/i, message: "This email or phone number is already registered. Sign in instead, or use different details." },
-  { pattern: /email must be a valid/i, message: "Enter a valid email address." },
+  { pattern: /already registered/i, message: "This phone number is already registered. Sign in instead, or use a different number." },
+  { pattern: /ghana_card_number must look like/i, message: "Enter your Ghana Card number as printed, e.g. GHA-123456789-0." },
   { pattern: /too many otp requests from this ip/i, message: "Too many sign-ups from this connection. Please try again in an hour." },
   { pattern: /account name verification failed|resolve/i, message: "We couldn't find that account. Check the number and the provider." },
 ];

@@ -79,26 +79,6 @@ export default function ProfileForm({ profile, onDone }: ProfileFormInterface) {
           )}
         </Field>
 
-        <Field data-invalid={Boolean(errors.email)}>
-          <FieldLabel htmlFor="email">
-            Email <span className="font-normal text-muted-foreground">(optional)</span>
-          </FieldLabel>
-          <Input
-            id="email"
-            type="email"
-            inputMode="email"
-            autoComplete="email"
-            placeholder="ama@example.com"
-            aria-invalid={Boolean(errors.email)}
-            className={inputClass}
-            {...form.register("email")}
-          />
-          {errors.email ? (
-            <FieldError errors={[errors.email]} />
-          ) : (
-            <FieldDescription>So we can reach you about your account.</FieldDescription>
-          )}
-        </Field>
       </div>
 
       {updateProfile.error && (

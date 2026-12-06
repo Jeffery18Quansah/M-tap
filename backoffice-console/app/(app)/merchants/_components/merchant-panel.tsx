@@ -15,6 +15,7 @@ import { useMediaQuery } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { routes } from "@/routes";
 
+import GhanaCardRow from "./ghana-card-row";
 import { statusActions, type StatusAction } from "./status-actions";
 
 interface MerchantPanelInterface {
@@ -66,9 +67,6 @@ export default function MerchantPanel({ merchant, open, onOpenChange, onChangeSt
                   <dt className="text-muted-foreground">Owner</dt>
                   <dd className="min-w-0 text-right font-medium">
                     <span className="block truncate">{merchant.owner_name}</span>
-                    {merchant.owner_email && (
-                      <span className="block truncate text-xs text-muted-foreground">{merchant.owner_email}</span>
-                    )}
                   </dd>
                 </div>
               )}
@@ -83,10 +81,7 @@ export default function MerchantPanel({ merchant, open, onOpenChange, onChangeSt
                 </div>
               )}
               {merchant.ghana_card_number && (
-                <div className="flex justify-between gap-4 py-3.5">
-                  <dt className="text-muted-foreground">Ghana Card</dt>
-                  <dd className="font-mono font-medium">{merchant.ghana_card_number}</dd>
-                </div>
+                <GhanaCardRow key={merchant.id} merchant={merchant} maskedNumber={merchant.ghana_card_number} />
               )}
               {merchant.tin_number && (
                 <div className="flex justify-between gap-4 py-3.5">
