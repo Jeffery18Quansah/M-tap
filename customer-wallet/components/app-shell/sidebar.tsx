@@ -21,8 +21,8 @@ export default function Sidebar() {
   const router = useRouter();
 
   return (
-    <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground lg:flex dark:border-r dark:border-sidebar-border">
-      <Logo onDark href="/" className="ml-3 h-9" />
+    <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground border-r border-sidebar-border lg:flex">
+      <Logo href="/" className="ml-3 h-9" />
 
       <nav aria-label="Main" className="mt-14 flex-1">
         <ul className="flex flex-col gap-1">

@@ -23,7 +23,7 @@ interface FlowShellInterface {
 export default function FlowShell({ illustration, title, description, children, logoHref = "/" }: FlowShellInterface) {
   return (
     <div className="grid min-h-dvh flex-1 lg:grid-cols-[1.1fr_1fr]">
-      <aside className="relative hidden flex-col overflow-hidden bg-sidebar p-12 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start xl:p-16">
+      <aside className="relative hidden flex-col overflow-hidden bg-[#151515] p-12 text-white dark:bg-black lg:sticky lg:top-0 lg:flex lg:h-dvh lg:self-start xl:p-16">
         <Logo onDark href={logoHref} className="h-11" />
 
         <div className="mt-12 max-w-md xl:mt-16">

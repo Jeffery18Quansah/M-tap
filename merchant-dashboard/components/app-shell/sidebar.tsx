@@ -22,13 +22,13 @@ export default function Sidebar() {
   const router = useRouter();
 
   return (
-    <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground lg:flex dark:border-r dark:border-sidebar-border">
-      <Logo onDark href="/" className="ml-3 h-9" />
+    <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground border-r border-sidebar-border lg:flex">
+      <Logo href="/" className="ml-3 h-9" />
 
       {/* Whose till this is, so a shared counter tablet is never ambiguous. */}
       {session && (
         <div className="mx-3 mt-8 border-t border-sidebar-border pt-6">
-          <p className="font-heading text-lg font-bold text-white">{session.business_name}</p>
+          <p className="font-heading text-lg font-bold text-sidebar-accent-foreground">{session.business_name}</p>
           <p className="text-sm">{session.merchant_code}</p>
         </div>
       )}

@@ -24,9 +24,9 @@ export default function Sidebar() {
   const router = useRouter();
 
   return (
-    <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground lg:flex dark:border-r dark:border-sidebar-border">
+    <aside className="hidden w-64 shrink-0 flex-col bg-sidebar px-5 py-8 text-sidebar-foreground border-r border-sidebar-border lg:flex">
       <div className="flex items-center justify-between gap-3">
-        <Logo onDark href="/" className="ml-3 h-9" />
+        <Logo href="/" className="ml-3 h-9" />
         <NotificationsBell variant="sidebar" />
       </div>
       <p className="mt-2 ml-3 text-xs font-semibold tracking-[0.2em] text-sidebar-primary uppercase">Backoffice</p>
@@ -34,7 +34,7 @@ export default function Sidebar() {
       {/* Who is signed in, and with which role. */}
       {session && (
         <div className="mx-3 mt-6 border-t border-sidebar-border pt-6">
-          <p className="truncate font-heading text-lg font-bold text-white">{session.name}</p>
+          <p className="truncate font-heading text-lg font-bold text-sidebar-accent-foreground">{session.name}</p>
           <p className="text-sm">{humanise(session.role)}</p>
         </div>
       )}

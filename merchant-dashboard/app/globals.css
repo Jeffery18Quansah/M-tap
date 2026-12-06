@@ -105,15 +105,15 @@
   --chart-4: #d98a16;
   --chart-5: #151515;
 
-  /* Dark ink sidebar in both themes, with yellow for the active item */
-  --sidebar: #151515;
-  --sidebar-foreground: #b9bec8;
-  --sidebar-primary: #ffcc00;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: rgb(255 255 255 / 8%);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: rgb(255 255 255 / 8%);
-  --sidebar-ring: #ffcc00;
+  /* Light sidebar in light mode: the current page sits on a soft yellow pill. Dark mode keeps the ink sidebar. */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3d4858;
+  --sidebar-primary: #151515;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #fff4cc;
+  --sidebar-accent-foreground: #151515;
+  --sidebar-border: #eceff3;
+  --sidebar-ring: #151515;
 }
 
 .dark {
