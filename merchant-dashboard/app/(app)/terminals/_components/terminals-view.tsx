@@ -13,6 +13,7 @@ import { isTerminalOnline } from "@/lib/terminal";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api-error";
 import FadeIn from "@/components/fade-in";
+import { supportEmail, supportMailto } from "@/lib/site";
 
 import PairTerminalDialog from "./pair-terminal-dialog";
 import PairTerminalTile from "./pair-terminal-tile";
@@ -107,9 +108,14 @@ export default function TerminalsView() {
             }
             action={
               canPair && (
-                <Button className="rounded-full" onClick={() => setIsPairing(true)}>
-                  Pair a terminal
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2">
+                  <Button className="rounded-full" onClick={() => setIsPairing(true)}>
+                    Pair a terminal
+                  </Button>
+                  <Button asChild variant="outline" className="rounded-full">
+                    <a href={supportMailto("pod", session?.business_name)}>Request a pod</a>
+                  </Button>
+                </div>
               )
             }
           />
@@ -143,6 +149,18 @@ export default function TerminalsView() {
               </li>
             )}
           </ul>
+
+          {canPair && (
+            <p className="text-sm text-muted-foreground">
+              Need another pod?{" "}
+              <a
+                href={supportMailto("pod", session?.business_name)}
+                className="font-medium text-foreground underline underline-offset-4"
+              >
+                Email {supportEmail}
+              </a>
+            </p>
+          )}
         </>
       )}
 

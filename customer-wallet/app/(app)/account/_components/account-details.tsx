@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretRightIcon, PencilSimpleIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
+import { CaretRightIcon, EnvelopeSimpleIcon, PencilSimpleIcon, SignOutIcon, UserIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -10,6 +10,7 @@ import LimitDialog from "@/components/limit-dialog";
 import { Button } from "@/components/ui/button";
 import { formatLocalPhone } from "@/lib/phone";
 import { formatPesewas } from "@/lib/money";
+import { supportEmail, supportMailto } from "@/lib/support";
 import { routes } from "@/routes";
 
 import ThemeSelect from "./theme-select";
@@ -100,6 +101,19 @@ export default function AccountDetails() {
             <span className="block text-sm text-muted-foreground">Light, dark, or match your device.</span>
           </span>
           <ThemeSelect />
+        </div>
+
+        <div>
+          <a
+            href={supportMailto(session?.phone_number)}
+            className="-mx-5 flex w-[calc(100%+2.5rem)] items-center justify-between gap-4 px-5 py-5 transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none sm:-mx-6 sm:w-[calc(100%+3rem)] sm:px-6"
+          >
+            <span className="min-w-0">
+              <span className="block font-medium">Get help</span>
+              <span className="block text-sm [overflow-wrap:anywhere] text-muted-foreground">Email {supportEmail}</span>
+            </span>
+            <EnvelopeSimpleIcon size={20} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+          </a>
         </div>
       </section>
 

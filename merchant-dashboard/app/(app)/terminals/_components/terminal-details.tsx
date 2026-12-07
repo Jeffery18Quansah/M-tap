@@ -16,6 +16,7 @@ import StatusText from "@/components/status-text";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api-error";
 import { cn } from "@/lib/utils";
+import { supportEmail } from "@/lib/site";
 
 import { getTerminalLook, terminalHint } from "./terminal-card";
 
@@ -89,8 +90,8 @@ export default function TerminalDetails({ terminal, now, paidTapsToday, onClose 
             <div>
               <DrawerTitle className="font-heading text-2xl font-bold">Unpair {name}?</DrawerTitle>
               <DrawerDescription className="mt-2">
-                It stops taking payments straight away and is removed from your account. To use it again, contact
-                M-Tap support to set it up for pairing. If you only need a break, pause payments instead.
+                It stops taking payments straight away and is removed from your account. To use it again, ask M-Tap
+                support ({supportEmail}) to set it up for pairing. If you only need a break, pause payments instead.
               </DrawerDescription>
             </div>
             {unpair.error && (

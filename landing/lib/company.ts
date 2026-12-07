@@ -5,13 +5,13 @@ export const company = {
   country: "Ghana",
   phoneDisplay: "054 600 7121",
   phoneHref: "tel:+233546007121",
-  email: "support@boronlabs.app",
+  email: "boronlabs.world@gmail.com",
 };
 
 // Change these dates whenever the page's text changes.
 export const legalDates = {
-  terms: "6 December 2026",
-  privacy: "6 December 2026",
+  terms: "7 December 2026",
+  privacy: "7 December 2026",
   pricing: "6 December 2026",
 };
 

@@ -2,7 +2,7 @@
 
 import { HourglassMediumIcon, WarningCircleIcon } from "@phosphor-icons/react";
 
-import { supportPhone } from "@/lib/site";
+import { supportMailto, supportPhone } from "@/lib/site";
 import { useSession } from "@/hooks";
 
 // Shops that signed up themselves can't take payments until M-Tap has checked their details.
@@ -12,6 +12,7 @@ export default function ReviewBanner() {
 
   // variables
   const status = session?.merchant_status;
+  const reviewMail = supportMailto("review", session?.business_name);
 
   if (status === "PENDING_KYC") {
     return (
@@ -22,6 +23,10 @@ export default function ReviewBanner() {
           payouts now; you can take payments once we&apos;ve approved your shop. Questions? Call{" "}
           <a href={supportPhone.href} className="font-semibold underline underline-offset-2">
             {supportPhone.display}
+          </a>{" "}
+          or{" "}
+          <a href={reviewMail} className="font-semibold underline underline-offset-2">
+            email us
           </a>
           .
         </p>
@@ -37,6 +42,10 @@ export default function ReviewBanner() {
           <span className="font-semibold">We couldn&apos;t approve your shop yet.</span> Call us on{" "}
           <a href={supportPhone.href} className="font-semibold underline underline-offset-2">
             {supportPhone.display}
+          </a>{" "}
+          or{" "}
+          <a href={reviewMail} className="font-semibold underline underline-offset-2">
+            email us
           </a>{" "}
           and we&apos;ll help you sort it out.
         </p>

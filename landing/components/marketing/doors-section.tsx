@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MerchantScene } from "@/components/illustrations/scenes";
 import { appLinks } from "@/lib/app-links";
 import { prices } from "@/lib/company";
+import { contactMailto } from "@/lib/contact";
 
 import { buttons } from "./buttons";
 
@@ -42,6 +43,9 @@ export function DoorsSection() {
             <Link href="/pricing" className="text-[15px] font-medium text-neutral-700 underline-offset-4 hover:text-black hover:underline">
               See pricing
             </Link>
+            <a href={contactMailto("pod")} className="text-[15px] font-medium text-neutral-700 underline-offset-4 hover:text-black hover:underline">
+              Email us for a pod
+            </a>
           </div>
         </div>
         <MerchantScene className="pointer-events-none absolute -right-8 -bottom-6 w-64 sm:w-80" />

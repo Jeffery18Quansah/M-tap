@@ -2,6 +2,8 @@ import Link from "next/link";
 
 import { MtapLogo } from "@/components/brand/mtap-logo";
 import { appLinks } from "@/lib/app-links";
+import { company } from "@/lib/company";
+import { contactMailto } from "@/lib/contact";
 
 // Internal links use Link; the Wallet and Merchant Dashboard are separate sites, so they use <a>.
 const columns = [
@@ -25,7 +27,12 @@ const columns = [
   },
   {
     title: "Contact",
-    links: [{ label: "Call us: 054 600 7121", href: appLinks.contactPhone, isExternal: true }],
+    links: [
+      { label: `Call us: ${company.phoneDisplay}`, href: appLinks.contactPhone, isExternal: true },
+      { label: company.email, href: contactMailto("general"), isExternal: true },
+      { label: "Request a pod", href: contactMailto("pod"), isExternal: true },
+      { label: "Help with a card", href: contactMailto("card"), isExternal: true },
+    ],
   },
   {
     title: "Legal",
@@ -54,7 +61,7 @@ export function SiteFooter() {
                 {column.links.map((link) => (
                   <li key={link.label}>
                     {link.isExternal ? (
-                      <a href={link.href} className="text-sm text-neutral-600 transition-colors hover:text-black">
+                      <a href={link.href} className="text-sm [overflow-wrap:anywhere] text-neutral-600 transition-colors hover:text-black">
                         {link.label}
                       </a>
                     ) : (

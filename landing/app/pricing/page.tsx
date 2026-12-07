@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, Phone } from "lucide-react";
+import { Check, Mail, Phone } from "lucide-react";
 import Link from "next/link";
 
 import { Accordion } from "@/components/marketing/accordion";
@@ -7,6 +7,7 @@ import { buttons } from "@/components/marketing/buttons";
 import { PageShell } from "@/components/legal/page-shell";
 import { company, legalDates, prices } from "@/lib/company";
 import { appLinks } from "@/lib/app-links";
+import { contactMailto } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Pricing for shops — M-Tap",
@@ -148,6 +149,13 @@ export default function PricingPage() {
               </div>
             ))}
           </dl>
+          <p className="mt-4 text-sm text-neutral-600">
+            Buying cards for a school, church, union or company?{" "}
+            <a href={contactMailto("bulk")} className="font-medium text-black underline underline-offset-4">
+              Email us
+            </a>
+            .
+          </p>
         </div>
       </section>
 
@@ -159,12 +167,15 @@ export default function PricingPage() {
       </section>
 
       <section className="mx-auto mt-20 mb-24 max-w-[1200px] px-5 sm:px-8">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-[1.75rem] bg-brand-yellow p-8 sm:flex-row sm:items-center sm:p-10">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-[1.75rem] bg-brand-yellow p-8 sm:p-10 xl:flex-row xl:items-center">
           <div>
             <h2 className="text-2xl font-semibold text-black sm:text-3xl">Want a pod at your counter?</h2>
-            <p className="mt-2 text-base text-black/70">Register your shop online in two minutes, or call us and we’ll set you up.</p>
+            <p className="mt-2 text-base text-black/70">
+              Register your shop online in two minutes, or call or email us and we’ll set you up. Write to{" "}
+              <span className="font-medium [overflow-wrap:anywhere] text-black">{company.email}</span>.
+            </p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="flex shrink-0 flex-col gap-3 *:whitespace-nowrap sm:flex-row sm:flex-wrap">
             <a
               href={appLinks.merchantRegister}
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-black px-6 text-sm font-semibold text-white focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -177,6 +188,13 @@ export default function PricingPage() {
             >
               <Phone className="size-4" aria-hidden="true" />
               Call {company.phoneDisplay}
+            </a>
+            <a
+              href={contactMailto("pod")}
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-black/20 px-6 text-sm font-semibold text-black hover:border-black"
+            >
+              <Mail className="size-4" aria-hidden="true" />
+              Email us
             </a>
           </div>
         </div>
