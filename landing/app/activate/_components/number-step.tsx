@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react";
 import { formatAsLocalGhana, normalizeGhanaPhone } from "@/lib/utils/phone";
 import { formatTagUid } from "@/lib/utils/mask-phone";
 import type { MomoNetwork } from "@/models/linking";
-import { guessNetwork } from "@/lib/networks";
+import { networkForPhone, networkMismatch } from "@/lib/networks";
 
 import { primaryButton, textInput } from "./styles";
 import NetworkPicker from "./network-picker";
@@ -32,8 +32,6 @@ export default function NumberStep({ uid, defaults, onContinue }: NumberStepInte
   // state
   const [phone, setPhone] = useState(defaults ? toLocal(defaults.phone_number) : "");
   const [network, setNetwork] = useState<MomoNetwork | null>(defaults?.network ?? null);
-  // Once the customer picks a network themselves, stop guessing it from the number.
-  const [hasPickedNetwork, setHasPickedNetwork] = useState(Boolean(defaults));
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const [networkError, setNetworkError] = useState<string | null>(null);
 
@@ -43,29 +41,36 @@ export default function NumberStep({ uid, defaults, onContinue }: NumberStepInte
     setPhone(formatted);
     setPhoneError(null);
 
-    if (!hasPickedNetwork) {
-      const guess = normalizeGhanaPhone(formatted).isValid ? guessNetwork(formatted) : null;
-      if (guess) {
-        setNetwork(guess);
-        setNetworkError(null);
-      }
+    // The number decides the network, so pick it as soon as the prefix is typed.
+    const detected = networkForPhone(formatted);
+    if (detected && formatted.replace(/\D/g, "").length >= 3) {
+      setNetwork(detected);
+      setNetworkError(null);
     }
   };
 
   const handleNetworkChange = (value: MomoNetwork) => {
     setNetwork(value);
-    setHasPickedNetwork(true);
-    setNetworkError(null);
+    setNetworkError(networkMismatch(phone, value));
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = normalizeGhanaPhone(phone);
 
-    setPhoneError(result.isValid ? null : "Enter a valid Ghana mobile number, e.g. 024 123 4567.");
-    setNetworkError(network ? null : "Choose your mobile money network.");
+    const knownNetwork = result.isValid && networkForPhone(result.normalized) !== null;
+    const mismatch = result.isValid ? networkMismatch(result.normalized, network) : null;
 
-    if (result.isValid && network) {
+    setPhoneError(
+      !result.isValid
+        ? "Enter a valid Ghana mobile number, e.g. 024 123 4567."
+        : !knownNetwork
+          ? "That isn't an MTN, Telecel or AT number. Check the number."
+          : null,
+    );
+    setNetworkError(network ? mismatch : "Choose your mobile money network.");
+
+    if (result.isValid && knownNetwork && network && !mismatch) {
       onContinue({ phone_number: result.normalized.replace("+", ""), network });
     }
   };
@@ -115,7 +120,7 @@ export default function NumberStep({ uid, defaults, onContinue }: NumberStepInte
             {networkError}
           </p>
         ) : (
-          <p className="mt-2 text-sm text-neutral-500">We guess it from your number. Change it if you&apos;ve switched networks.</p>
+          <p className="mt-2 text-sm text-neutral-500">We pick it from your number. It has to match the number&apos;s network.</p>
         )}
       </div>
 

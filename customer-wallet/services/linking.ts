@@ -13,10 +13,10 @@ interface ApiPairingResult {
   next_action?: string;
 }
 
-// Starts the GH₵ 1.00 Paystack charge. The backend works out the network from the number,
-// so `network` is only used by the wallet to show the right logo.
-export const startLinkingService = async ({ tag_uid, phone_number }: StartLinkingPayload): Promise<LinkingAttemptModel> => {
-  const { data } = await http.post<ApiPairingResult>("/tags/initiate-pairing", { tag_uid, phone_number });
+// Starts the GH₵ 1.00 Paystack charge. The backend charges the network the number's prefix names and
+// refuses a chosen network that doesn't match it.
+export const startLinkingService = async ({ tag_uid, phone_number, network }: StartLinkingPayload): Promise<LinkingAttemptModel> => {
+  const { data } = await http.post<ApiPairingResult>("/tags/initiate-pairing", { tag_uid, phone_number, network });
 
   return {
     reference: data.reference,

@@ -33,6 +33,7 @@ const knownServerMessages: { pattern: RegExp; message: string }[] = [
   { pattern: /recognise|unrecognized|not found|does not exist/i, message: "We don't recognise this card. Check the ID printed on the packaging, or call us." },
   { pattern: /pairing session expired|never initiated/i, message: "This linking attempt has expired. Please start again." },
   { pattern: /invalid.*otp|incorrect.*code|otp.*invalid/i, message: "That code is incorrect. Check the SMS from Paystack and try again." },
+  { pattern: /numbers are on .+ Choose/i, message: "" }, // already written for customers: shown as sent
   { pattern: /phone|msisdn/i, message: "Check the mobile money number and try again." },
 ];
 
@@ -58,18 +59,18 @@ async function request<T>(path: string, init: RequestInit | undefined, fallback:
     const message =
       body && typeof body === "object" && "message" in body && typeof body.message === "string" ? body.message : "";
     const known = message ? knownServerMessages.find((item) => item.pattern.test(message)) : undefined;
-    throw new LinkingError(known?.message ?? fallback);
+    throw new LinkingError(known ? known.message || `${message}.` : fallback);
   }
 
   return body as T;
 }
 
-// Starts the GH₵ 1.00 charge. The backend works out the network from the number;
-// `network` is only used here to show the right logo.
-export async function startLinking({ tag_uid, phone_number }: StartLinkingPayload): Promise<LinkingAttemptModel> {
+// Starts the GH₵ 1.00 charge. The backend charges the network the number's prefix names and refuses
+// a chosen network that doesn't match it.
+export async function startLinking({ tag_uid, phone_number, network }: StartLinkingPayload): Promise<LinkingAttemptModel> {
   const data = await request<{ reference: string; next_action?: string }>(
     "/tags/initiate-pairing",
-    { method: "POST", body: JSON.stringify({ tag_uid, phone_number }) },
+    { method: "POST", body: JSON.stringify({ tag_uid, phone_number, network }) },
     "We couldn't start the GH₵ 1.00 payment. Please try again.",
   );
 

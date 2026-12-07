@@ -1,12 +1,14 @@
 "use client";
 
-import { Controller, useForm } from "react-hook-form";
+import { useEffect } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { linkNumberFormSchema, type LinkNumberFormValues } from "@/schemas/linking";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { formatLocalPhone, toGhanaE164 } from "@/lib/phone";
 import type { MomoNetwork } from "@/models/linking";
+import { networkForPhone } from "@/lib/networks";
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,9 +35,18 @@ export default function NumberStep({ uid, fixedPhone, defaults, onSubmit }: Numb
     resolver: zodResolver(linkNumberFormSchema),
     defaultValues: {
       phone: fixedPhone ? formatLocalPhone(fixedPhone) : defaults.phone_number ? formatLocalPhone(defaults.phone_number) : "",
-      network: defaults.network,
+      network: defaults.network ?? (fixedPhone ? (networkForPhone(fixedPhone) ?? undefined) : undefined),
     },
   });
+  const phone = useWatch({ control: form.control, name: "phone" });
+
+  // The number decides the network, so pick it as soon as the prefix is typed.
+  useEffect(() => {
+    const detected = phone.replace(/\D/g, "").length >= 3 ? networkForPhone(phone) : null;
+    if (detected && form.getValues("network") !== detected) {
+      form.setValue("network", detected, { shouldValidate: form.formState.isSubmitted });
+    }
+  }, [phone, form]);
 
   // variables
   const { errors } = form.formState;
@@ -86,7 +97,14 @@ export default function NumberStep({ uid, fixedPhone, defaults, onSubmit }: Numb
           control={form.control}
           name="network"
           render={({ field }) => (
-            <NetworkPicker value={field.value} isInvalid={Boolean(errors.network)} onChange={field.onChange} />
+            <NetworkPicker
+              value={field.value}
+              isInvalid={Boolean(errors.network)}
+              onChange={(value) => {
+                field.onChange(value);
+                void form.trigger("network");
+              }}
+            />
           )}
         />
         <FieldError errors={[errors.network]} />

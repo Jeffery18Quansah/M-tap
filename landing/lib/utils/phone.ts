@@ -15,16 +15,16 @@ export function detectMno(normalizedNumber: string): MnoInfo {
   const localDigits = digits.startsWith("233") ? digits.slice(3) : digits.startsWith("0") ? digits.slice(1) : digits;
   const prefix2 = localDigits.slice(0, 2);
 
-  // MTN Ghana: 24, 54, 55, 59, 53
-  if (["24", "54", "55", "59", "53"].includes(prefix2)) {
+  // MTN Ghana: 24, 25, 53, 54, 55, 59
+  if (["24", "25", "53", "54", "55", "59"].includes(prefix2)) {
     return { name: "MTN Mobile Money", code: "MTN", brandColor: "#FFCC00" };
   }
   // Telecel (formerly Vodafone): 20, 50
   if (["20", "50"].includes(prefix2)) {
     return { name: "Telecel Cash", code: "TELECEL", brandColor: "#E60000" };
   }
-  // AT (AirtelTigo): 27, 57, 26
-  if (["27", "57", "26"].includes(prefix2)) {
+  // AT (AirtelTigo): 26, 27, 56, 57
+  if (["26", "27", "56", "57"].includes(prefix2)) {
     return { name: "AT Money", code: "AT", brandColor: "#0055A5" };
   }
 

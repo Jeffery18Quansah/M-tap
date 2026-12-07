@@ -36,6 +36,7 @@ export function getErrorMessage(error: unknown, fallback: string): string {
     const message = serverMessage(error.response.data);
     const known = message ? knownServerMessages.find((item) => item.pattern.test(message)) : undefined;
 
+    if (message && /numbers are on .+ Choose/i.test(message)) return `${message}.`; // written for customers
     return known?.message ?? fallback;
   }
 
