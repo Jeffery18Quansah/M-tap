@@ -2,6 +2,7 @@ import FadeIn from "@/components/fade-in";
 
 import RecentActivity from "./_components/recent-activity";
 import SpendBanner from "./_components/spend-banner";
+import PastSpending from "./_components/past-spending";
 import HomeHeader from "./_components/home-header";
 import TokenCards from "./_components/token-cards";
 import HomeAside from "./_components/home-aside";
@@ -18,6 +19,9 @@ export default function HomePage() {
         </FadeIn>
         <FadeIn delay={0.05}>
           <SpendBanner />
+        </FadeIn>
+        <FadeIn delay={0.08}>
+          <PastSpending />
         </FadeIn>
         <FadeIn delay={0.1}>
           <TokenCards />

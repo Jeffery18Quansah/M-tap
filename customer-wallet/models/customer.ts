@@ -18,6 +18,22 @@ export interface SpendSummaryModel {
   daily_limit_pesewas: number;
 }
 
+// One day of paid taps. Days run midnight to midnight, Ghana time.
+export interface SpendDayModel {
+  date: string; // "YYYY-MM-DD"
+  spent_pesewas: number;
+  payment_count: number;
+}
+
+// Paid taps for each of the last few days, oldest first, today last (empty days included).
+export interface SpendingHistoryModel {
+  from: string;
+  to: string;
+  total_pesewas: number;
+  payment_count: number;
+  days: SpendDayModel[];
+}
+
 export interface UpdateDailyLimitPayload {
   daily_limit_pesewas: number;
 }

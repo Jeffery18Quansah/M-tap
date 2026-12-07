@@ -82,30 +82,34 @@ export const getTodaysTapsService = () => {
   return getAllTransactions({ from: today, to: today });
 };
 
-// Cashiers can't read the summary (owners and managers only), so for them it's worked out
-// from today's taps, without the pending payout figure.
-export const getSummaryService = async (): Promise<MerchantSummaryModel> => {
+// Totals for every day from range.from to range.to. Cashiers can't read the summary (owners and
+// managers only), so for them it's worked out from the taps, without the pending payout figure.
+export const getSummaryService = async (range: DateRangeModel): Promise<MerchantSummaryModel> => {
   try {
     const { data } = await http.get<MerchantSummaryApiModel>("/merchant/summary", {
-      params: { date: toDateKey(new Date()) },
+      params: { from: range.from, to: range.to },
     });
 
     return {
-      collected_today_pesewas: data.todays_collections_pesewas,
+      collected_pesewas: data.todays_collections_pesewas,
       pending_payout_pesewas: data.pending_paystack_settlement_pesewas,
-      taps_today: data.completed_tap_count,
+      paid_taps: data.completed_tap_count,
+      declined_taps: data.declined_tap_count,
       average_ticket_pesewas: data.average_ticket_pesewas,
     };
   } catch (error) {
     if (!axios.isAxiosError(error) || error.response?.status !== 403) throw error;
 
-    const paid = (await getTodaysTapsService()).filter((tap) => tap.settlement_state === "SETTLED");
+    const taps = await getAllTransactions(range);
+    const paid = taps.filter((tap) => tap.settlement_state === "SETTLED");
+    const declined = taps.filter((tap) => tap.settlement_state === "DECLINED" || tap.settlement_state === "TIMEOUT");
     const collected = paid.reduce((total, tap) => total + tap.amount_pesewas, 0);
 
     return {
-      collected_today_pesewas: collected,
+      collected_pesewas: collected,
       pending_payout_pesewas: null,
-      taps_today: paid.length,
+      paid_taps: paid.length,
+      declined_taps: declined.length,
       average_ticket_pesewas: paid.length ? Math.round(collected / paid.length) : 0,
     };
   }

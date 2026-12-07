@@ -17,10 +17,12 @@ export interface SessionModel {
 
 // From GET /api/v1/merchant/summary. pending_payout_pesewas is null for cashiers,
 // who aren't allowed to read the summary; the rest is then worked out from today's taps.
+// Totals for a range of days (just today on a fresh Live page).
 export interface MerchantSummaryModel {
-  collected_today_pesewas: number;
+  collected_pesewas: number;
   pending_payout_pesewas: number | null;
-  taps_today: number;
+  paid_taps: number;
+  declined_taps: number; // declined or timed out
   average_ticket_pesewas: number;
 }
 
@@ -49,6 +51,7 @@ export interface MerchantSummaryApiModel {
   todays_collections_pesewas: number;
   pending_paystack_settlement_pesewas: number;
   completed_tap_count: number;
+  declined_tap_count: number;
   average_ticket_pesewas: number;
 }
 

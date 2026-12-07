@@ -36,6 +36,23 @@ export function getPresetRange(preset: RangePreset, today: Date): DateRangeModel
   }
 }
 
+// The periods the Live page's totals can show.
+export type LivePeriod = "today" | "yesterday" | "last7" | "last30";
+
+export const livePeriodLabels: Record<LivePeriod, string> = {
+  today: "Today",
+  yesterday: "Yesterday",
+  last7: "7 days",
+  last30: "30 days",
+};
+
+export function getLivePeriodRange(period: LivePeriod, today: Date): DateRangeModel {
+  if (period === "last30") {
+    return { from: toDateKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - 29)), to: toDateKey(today) };
+  }
+  return getPresetRange(period, today);
+}
+
 // Returns a message if the range can't be used, or null if it's fine.
 export function rangeProblem(range: DateRangeModel, today: Date): string | null {
   if (!range.from || !range.to) return "Pick a start and end date.";

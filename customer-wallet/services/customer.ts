@@ -1,4 +1,10 @@
-import type { ProfileModel, SpendSummaryModel, UpdateDailyLimitPayload, UpdateProfilePayload } from "@/models/customer";
+import type {
+  ProfileModel,
+  SpendingHistoryModel,
+  SpendSummaryModel,
+  UpdateDailyLimitPayload,
+  UpdateProfilePayload,
+} from "@/models/customer";
 
 import { http } from "@/lib/http";
 
@@ -17,6 +23,12 @@ const toSummary = (profile: ApiProfile): SpendSummaryModel => ({
 export const getSpendSummaryService = async (): Promise<SpendSummaryModel> => {
   const { data } = await http.get<ApiProfile>("/customer/me");
   return toSummary(data);
+};
+
+// GET /customer/spending: paid-tap totals for each of the last `days` days (at most 90), today included.
+export const getSpendingHistoryService = async (days = 30): Promise<SpendingHistoryModel> => {
+  const { data } = await http.get<SpendingHistoryModel>("/customer/spending", { params: { days } });
+  return data;
 };
 
 export const updateDailyLimitService = async (payload: UpdateDailyLimitPayload): Promise<SpendSummaryModel> => {
