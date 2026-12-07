@@ -1,4 +1,5 @@
 export * from "./use-media-query";
+export * from "./use-keyboard-inset";
 export * from "./use-tap-stream";
 export * from "./use-terminals";
 export * from "./use-merchant";
