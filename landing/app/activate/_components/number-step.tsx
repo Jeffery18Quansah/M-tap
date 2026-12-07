@@ -42,10 +42,13 @@ export default function NumberStep({ uid, defaults, onContinue }: NumberStepInte
     setPhoneError(null);
 
     // The number decides the network, so pick it as soon as the prefix is typed.
-    const detected = networkForPhone(formatted);
-    if (detected && formatted.replace(/\D/g, "").length >= 3) {
+    const detected = formatted.replace(/\D/g, "").length >= 3 ? networkForPhone(formatted) : null;
+    if (detected) {
       setNetwork(detected);
       setNetworkError(null);
+    } else {
+      // Keep only an error that still applies to the number as it now reads.
+      setNetworkError((current) => (current ? networkMismatch(formatted, network) : null));
     }
   };
 
