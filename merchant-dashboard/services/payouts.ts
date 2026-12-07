@@ -21,12 +21,15 @@ export const resolvePayoutAccountService = async ({
   return { account_name: data.account_name };
 };
 
-// 2. Text a confirmation code to the owner's phone (owners only).
-export const requestPayoutOtpService = async (): Promise<void> => {
-  await http.post("/merchant/settlement-account/request-otp");
+// 2. Text a confirmation code to the owner's phone (owners only). No code is needed, and none is
+//    sent, for the first payout account set up within 30 minutes of signing up: the owner has just
+//    proved their number. An older backend doesn't send code_required, so treat that as needed.
+export const requestPayoutOtpService = async (): Promise<{ code_required: boolean }> => {
+  const { data } = await http.post<{ code_required?: boolean }>("/merchant/settlement-account/request-otp");
+  return { code_required: data?.code_required !== false };
 };
 
-// 3. Save the account with that code. The backend checks the name with Paystack again
+// 3. Save the account (with that code, when one was needed). The backend checks the name with Paystack again
 //    and updates the Paystack subaccount if the business already has one.
 export const savePayoutAccountService = async ({
   method,
@@ -35,7 +38,7 @@ export const savePayoutAccountService = async ({
   otp,
 }: SavePayoutAccountPayload): Promise<PayoutAccountModel> => {
   const { data } = await http.patch<MerchantApiModel>("/merchant/settlement-account", {
-    otp,
+    ...(otp ? { otp } : {}),
     settlement_type: method,
     settlement_bank_code: provider_code,
     settlement_account_number: account_number,

@@ -28,7 +28,8 @@ export interface ResolvedPayoutAccountModel {
   account_name: string;
 }
 
-// Step 2: save the confirmed details, with the code the backend just texted to the owner.
+// Step 2: save the confirmed details, with the code the backend texted to the owner (if it asked for one).
 export interface SavePayoutAccountPayload extends ResolvePayoutPayload {
-  otp: string;
+  // Left out when the backend said no code is needed (first setup right after sign-up).
+  otp?: string;
 }

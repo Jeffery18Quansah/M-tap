@@ -61,11 +61,16 @@ export default function PayoutSetupFlow() {
     });
   };
 
+  // A brand-new owner who signed up minutes ago has just proved their number, so the backend
+  // may say no code is needed: then save straight away instead of asking for one.
   const handleConfirm = () => {
-    requestOtp.mutate(undefined, { onSuccess: () => setStep("code") });
+    saveAccount.reset();
+    requestOtp.mutate(undefined, {
+      onSuccess: ({ code_required }) => (code_required ? setStep("code") : save()),
+    });
   };
 
-  const handleCode = (otp: string) => {
+  const save = (otp?: string) => {
     if (!details) return;
 
     saveAccount.mutate(
@@ -152,9 +157,13 @@ export default function PayoutSetupFlow() {
               details={details}
               accountName={accountName}
               businessName={session?.business_name ?? ""}
-              isCreating={requestOtp.isPending}
+              isCreating={requestOtp.isPending || saveAccount.isPending}
               errorMessage={
-                requestOtp.error ? getErrorMessage(requestOtp.error, "We couldn't send a code. Please try again.") : undefined
+                requestOtp.error
+                  ? getErrorMessage(requestOtp.error, "We couldn't send a code. Please try again.")
+                  : saveAccount.error
+                    ? getErrorMessage(saveAccount.error, "We couldn't save that account. Please try again.")
+                    : undefined
               }
               onConfirm={handleConfirm}
               onEdit={handleBack}
@@ -170,7 +179,7 @@ export default function PayoutSetupFlow() {
                   ? getErrorMessage(saveAccount.error, "We couldn't save that account. Please try again.")
                   : undefined
               }
-              onSubmit={handleCode}
+              onSubmit={(otp: string) => save(otp)}
               onResend={() => requestOtp.mutate()}
             />
           )}
