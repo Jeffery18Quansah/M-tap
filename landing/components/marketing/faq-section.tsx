@@ -1,4 +1,4 @@
-import { ArrowUpRight, Mail, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 
 import { Reveal } from "./marketing-motion";
 import { company } from "@/lib/company";
@@ -33,31 +33,28 @@ export function FaqSection() {
             The things people ask before their first tap. Anything else? Talk to a person.
           </p>
 
-          {/* Who to reach when the answer isn't here: two rows styled like the questions. */}
-          <div className="mt-8 hidden rounded-[1.75rem] border border-border-default bg-white p-2 lg:block">
+          {/* Who to reach when the answer isn't here: built like the question rows beside it. */}
+          <ul className="mt-8 hidden divide-y divide-border-subtle rounded-[1.75rem] border border-border-default bg-white px-5 lg:block sm:px-6">
             {[
-              { href: company.phoneHref, Icon: Phone, label: "Call us", value: company.phoneDisplay, tile: "bg-brand-yellow text-black" },
-              { href: contactMailto("general"), Icon: Mail, label: "Email us", value: company.email, tile: "bg-black text-brand-yellow" },
-            ].map(({ href, Icon, label, value, tile }) => (
-              <a
-                key={label}
-                href={href}
-                className="group flex items-center gap-4 rounded-[1.25rem] p-3 transition-colors hover:bg-surface-soft focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:outline-none"
-              >
-                <span className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${tile}`}>
-                  <Icon className="size-5" aria-hidden="true" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-xs text-neutral-500">{label}</span>
-                  <span className="truncate font-medium text-black">{value}</span>
-                </span>
-                <ArrowUpRight
-                  className="size-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-black"
-                  aria-hidden="true"
-                />
-              </a>
+              { href: company.phoneHref, Icon: Phone, label: "Call us", value: company.phoneDisplay },
+              { href: contactMailto("general"), Icon: Mail, label: "Email us", value: company.email },
+            ].map(({ href, Icon, label, value }) => (
+              <li key={label}>
+                <a
+                  href={href}
+                  className="group flex items-center justify-between gap-6 py-5 focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none"
+                >
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-semibold text-black">{label}</span>
+                    <span className="truncate text-[15px] text-neutral-600">{value}</span>
+                  </span>
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-soft text-black transition-colors group-hover:bg-brand-yellow">
+                    <Icon className="size-4" aria-hidden="true" />
+                  </span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </Reveal>
 
         <Reveal delay={0.1}>
