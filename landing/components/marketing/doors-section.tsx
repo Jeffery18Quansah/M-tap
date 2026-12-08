@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -8,6 +8,10 @@ import { prices } from "@/lib/company";
 import { contactMailto } from "@/lib/contact";
 
 import { buttons } from "./buttons";
+
+// Secondary links that still read as links: underlined, with an icon.
+const textLink =
+  "group inline-flex items-center gap-1.5 text-[15px] font-semibold text-black underline decoration-brand-yellow decoration-2 underline-offset-[6px] transition-colors hover:decoration-black focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:outline-none";
 
 // One door for customers, one for shops, each with one button.
 export function DoorsSection() {
@@ -40,10 +44,12 @@ export function DoorsSection() {
             <a href={appLinks.merchantRegister} className={buttons.primary}>
               Register your shop
             </a>
-            <Link href="/pricing" className="text-[15px] font-medium text-neutral-700 underline-offset-4 hover:text-black hover:underline">
+            <Link href="/pricing" className={textLink}>
               See pricing
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
-            <a href={contactMailto("pod")} className="text-[15px] font-medium text-neutral-700 underline-offset-4 hover:text-black hover:underline">
+            <a href={contactMailto("pod")} className={textLink}>
+              <Mail className="size-4" aria-hidden="true" />
               Email us for a pod
             </a>
           </div>
