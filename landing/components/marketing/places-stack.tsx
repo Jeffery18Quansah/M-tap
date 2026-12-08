@@ -2,140 +2,147 @@
 
 import {
   motion,
+  useMotionValue,
   useMotionValueEvent,
   useScroll,
-  type PanInfo,
+  useSpring,
+  useTransform,
+  type MotionValue,
 } from "motion/react";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
-import { easeOut } from "./marketing-motion";
 import { places } from "./places";
 
-// How far each card behind the top one peeks out to the right, and how much smaller it is.
-const PEEK_PX = 14;
+// The sticky header is 4rem; the stack pins just under it.
+const PIN_TOP = 80;
+// How far each card behind the top one peeks out to the right (in % of the card's width) and how
+// much smaller it is.
+const PEEK_PCT = 4;
 const PEEK_SCALE = 0.05;
-const SWIPE_PX = 70;
+// Scrolling used up per card change, as a share of the screen height.
+const SCROLL_PER_CARD = 0.45;
 
-// Phones: the places as a stack of cards. The section pins to the screen while the page scrolls
-// through it: each stretch of scrolling sends the top card off to the left, with the next already
-// showing behind it, and only after the last card does the page move on. Scrolling back up brings
-// them back. The top card can also be swiped either way.
+// Phones: the places as a stack of cards that pins under the header while you scroll. The cards
+// move with the scroll itself: the top one slides off to the left as the next rises into its place,
+// and the page only moves on after the last card. Scrolling back up plays it in reverse.
 export function PlacesStack() {
   // state
-  const [top, setTop] = useState(0);
-  const [direction, setDirection] = useState<1 | -1>(1);
+  const [active, setActive] = useState(0);
 
   // hooks
-  const ref = useRef<HTMLDivElement>(null);
-  const lastScrollStep = useRef(0);
-  // 0 when the pinned section reaches the top of the screen, 1 when it is about to let go.
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end end"],
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const pinnedRef = useRef<HTMLDivElement>(null);
+  const progress = useMotionValue(0);
+  // A little smoothing so a flick doesn't snap the cards.
+  const smooth = useSpring(progress, {
+    stiffness: 260,
+    damping: 34,
+    mass: 0.4,
   });
+  const { scrollY } = useScroll();
 
   // variables
   const count = places.length;
+  const steps = count - 1;
 
   // functions
-  const show = (next: number, step: 1 | -1) => {
-    setDirection(step);
-    setTop((next + count) % count);
-  };
-
-  useMotionValueEvent(scrollYProgress, "change", (progress) => {
-    // The first card holds for a moment before the first change, the last one until the end.
-    const step = Math.min(
-      count - 1,
-      Math.max(0, Math.floor(progress * (count - 1) + 0.35)),
+  const measure = () => {
+    const wrapper = wrapperRef.current;
+    const pinned = pinnedRef.current;
+    if (!wrapper || !pinned) return;
+    const { top, height } = wrapper.getBoundingClientRect();
+    const range = height - pinned.offsetHeight;
+    progress.set(
+      range > 0 ? Math.min(1, Math.max(0, (PIN_TOP - top) / range)) : 0,
     );
-    if (step === lastScrollStep.current) return;
-    show(step, step > lastScrollStep.current ? 1 : -1);
-    lastScrollStep.current = step;
-  });
-
-  const onDragEnd = (_: unknown, info: PanInfo) => {
-    if (info.offset.x < -SWIPE_PX || info.velocity.x < -400) show(top + 1, 1);
-    else if (info.offset.x > SWIPE_PX || info.velocity.x > 400)
-      show(top - 1, -1);
   };
+
+  useMotionValueEvent(scrollY, "change", measure);
+  useLayoutEffect(measure);
+  useMotionValueEvent(smooth, "change", (value) =>
+    setActive(Math.round(value * steps)),
+  );
 
   return (
-    // Tall wrapper: the extra height is the scrolling the stack uses up, about 60% of a screen a card.
-    <div ref={ref} style={{ height: `calc(100svh + ${(count - 1) * 60}svh)` }}>
-      <div className="sticky top-0 flex h-svh flex-col justify-center pt-16 pb-24">
-        <h2 className="mb-8 text-3xl font-extrabold tracking-tight text-black">
+    <div ref={wrapperRef}>
+      <div ref={pinnedRef} className="sticky" style={{ top: PIN_TOP }}>
+        <h2 className="text-3xl font-extrabold tracking-tight text-black">
           Pay where you already go
         </h2>
         <ul
-          className="grid"
-          style={{ paddingRight: PEEK_PX * (count - 1) }}
-          aria-roledescription="carousel"
+          className="mt-6 grid"
+          style={{ paddingRight: `${PEEK_PCT * steps}%` }}
         >
-          {places.map(({ label, Scene }, i) => {
-            // 0 is the top card, count - 1 the one at the very back.
-            const depth = (i - top + count) % count;
-            const isTop = depth === 0;
-            // Going forward, the card that was on top is now at the back: it leaves to the left first.
-            const justLeft = direction === 1 && depth === count - 1;
-            // Going back, the card coming to the top slides in from the left.
-            const justReturned = direction === -1 && isTop;
-            const restX = depth * PEEK_PX;
-            const restScale = 1 - depth * PEEK_SCALE;
-
-            return (
-              <motion.li
-                key={label}
-                aria-hidden={!isTop}
-                className="overflow-hidden rounded-[1.75rem] border border-border-default bg-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] [grid-area:1/1] touch-pan-y select-none"
-                style={{
-                  zIndex: count - depth,
-                  transformOrigin: "right center",
-                }}
-                initial={false}
-                animate={
-                  justLeft
-                    ? {
-                        x: [null, "-115%", restX],
-                        scale: [null, 0.96, restScale],
-                        rotate: [null, -6, 0],
-                      }
-                    : justReturned
-                      ? { x: ["-115%", 0], scale: [0.96, 1], rotate: [-6, 0] }
-                      : { x: restX, scale: restScale, rotate: 0 }
-                }
-                transition={
-                  justLeft
-                    ? { duration: 0.75, times: [0, 0.45, 1], ease: easeOut }
-                    : { duration: justReturned ? 0.6 : 0.5, ease: easeOut }
-                }
-                drag={isTop ? "x" : false}
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.85}
-                onDragEnd={onDragEnd}
-              >
-                <Scene className="pointer-events-none w-full bg-surface-soft" />
-                <p className="px-5 py-4 font-medium text-black">{label}</p>
-              </motion.li>
-            );
-          })}
-        </ul>
-
-        <div className="mt-4 flex justify-center gap-1.5">
-          {places.map(({ label }, i) => (
-            <button
+          {places.map(({ label, Scene }, i) => (
+            <StackCard
               key={label}
-              type="button"
-              aria-label={`Show ${label}`}
-              aria-current={i === top}
-              onClick={() => {
-                show(i, i >= top ? 1 : -1);
-              }}
-              className={`h-1.5 rounded-full transition-all duration-300 ${i === top ? "w-6 bg-black" : "w-1.5 bg-neutral-300"}`}
+              index={i}
+              steps={steps}
+              progress={smooth}
+              isTop={i === active}
+            >
+              <Scene className="pointer-events-none w-full bg-surface-soft" />
+              <p className="px-5 py-4 font-medium text-black">{label}</p>
+            </StackCard>
+          ))}
+        </ul>
+        <div className="mt-4 flex justify-center gap-1.5" aria-hidden="true">
+          {places.map(({ label }, i) => (
+            <span
+              key={label}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-black" : "w-1.5 bg-neutral-300"}`}
             />
           ))}
         </div>
       </div>
+      {/* The scrolling the stack uses up while it is pinned. */}
+      <div style={{ height: `${steps * SCROLL_PER_CARD * 100}svh` }} />
     </div>
+  );
+}
+
+interface StackCardInterface {
+  index: number;
+  steps: number;
+  progress: MotionValue<number>;
+  isTop: boolean;
+  children: ReactNode;
+}
+
+function StackCard({
+  index,
+  steps,
+  progress,
+  isTop,
+  children,
+}: StackCardInterface) {
+  // Where this card is in the deal: below 0 it waits behind the top card (-1 is one card back),
+  // 0 is on top, and 0 to 1 is leaving to the left. The last card never leaves.
+  const position = useTransform(progress, (value) => value * steps - index);
+  const leaving = (p: number) =>
+    index === steps ? 0 : Math.min(Math.max(p, 0), 1);
+  const x = useTransform(position, (p) =>
+    p < 0 ? `${-p * PEEK_PCT}%` : `${-leaving(p) * 112}%`,
+  );
+  const scale = useTransform(position, (p) =>
+    p < 0 ? 1 + p * PEEK_SCALE : 1 - leaving(p) * 0.04,
+  );
+  const rotate = useTransform(position, (p) => -leaving(p) * 7);
+
+  return (
+    <motion.li
+      aria-hidden={!isTop}
+      className="overflow-hidden rounded-[1.75rem] border border-border-default bg-white shadow-[0_10px_30px_-12px_rgba(0,0,0,0.18)] [grid-area:1/1]"
+      style={{
+        x,
+        scale,
+        rotate,
+        zIndex: steps + 1 - index,
+        transformOrigin: "right center",
+        willChange: "transform",
+      }}
+    >
+      {children}
+    </motion.li>
   );
 }
