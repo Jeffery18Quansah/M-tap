@@ -9,10 +9,6 @@ import { contactMailto } from "@/lib/contact";
 
 import { buttons } from "./buttons";
 
-// Secondary links that still read as links: underlined, with an icon.
-const textLink =
-  "group inline-flex items-center gap-1.5 text-[15px] font-semibold text-black underline decoration-brand-yellow decoration-2 underline-offset-[6px] transition-colors hover:decoration-black focus-visible:rounded-sm focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:outline-none";
-
 // One door for customers, one for shops, each with one button.
 export function DoorsSection() {
   return (
@@ -40,19 +36,25 @@ export function DoorsSection() {
         <div className="relative z-10 sm:max-w-[60%]">
           <h2 className="text-3xl font-extrabold tracking-tight text-black sm:text-4xl">Run a shop?</h2>
           <p className="mt-2 text-neutral-600">From GH₵ 0 a month and {prices.payAsYouGoFeePercent}% per tap.</p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <div className="mt-6 flex flex-wrap gap-2">
             <a href={appLinks.merchantRegister} className={buttons.primary}>
               Register your shop
             </a>
-            <Link href="/pricing" className={textLink}>
+            <Link href="/pricing" className={buttons.outline}>
               See pricing
-              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </Link>
-            <a href={contactMailto("pod")} className={textLink}>
-              <Mail className="size-4" aria-hidden="true" />
-              Email us for a pod
-            </a>
           </div>
+          <a
+            href={contactMailto("pod")}
+            className="group mt-4 inline-flex items-center gap-2 rounded-full text-sm text-neutral-600 transition-colors hover:text-black focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:outline-none"
+          >
+            <Mail className="size-4" aria-hidden="true" />
+            Need a counter pod?
+            <span className="inline-flex items-center gap-1 font-semibold text-black">
+              Email us
+              <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            </span>
+          </a>
         </div>
         <MerchantScene className="pointer-events-none absolute -right-8 -bottom-6 w-64 sm:w-80" />
       </div>
