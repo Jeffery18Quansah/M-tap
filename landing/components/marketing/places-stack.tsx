@@ -32,12 +32,14 @@ export function PlacesStack() {
   // hooks
   const wrapperRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef<HTMLDivElement>(null);
+  // Where the pin starts (page offset) and how much scrolling it lasts; measured, not read per frame.
+  const layout = useRef({ start: 0, range: 1 });
   const progress = useMotionValue(0);
-  // A little smoothing so a flick doesn't snap the cards.
+  // Light smoothing: follows the finger closely but irons out uneven scroll events.
   const smooth = useSpring(progress, {
-    stiffness: 260,
-    damping: 34,
-    mass: 0.4,
+    stiffness: 420,
+    damping: 48,
+    mass: 0.25,
   });
   const { scrollY } = useScroll();
 
@@ -46,19 +48,31 @@ export function PlacesStack() {
   const steps = count - 1;
 
   // functions
-  const measure = () => {
-    const wrapper = wrapperRef.current;
-    const pinned = pinnedRef.current;
-    if (!wrapper || !pinned) return;
-    const { top, height } = wrapper.getBoundingClientRect();
-    const range = height - pinned.offsetHeight;
-    progress.set(
-      range > 0 ? Math.min(1, Math.max(0, (PIN_TOP - top) / range)) : 0,
-    );
+  const update = (y: number) => {
+    const { start, range } = layout.current;
+    progress.set(Math.min(1, Math.max(0, (y - start) / range)));
   };
 
-  useMotionValueEvent(scrollY, "change", measure);
-  useLayoutEffect(measure);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const wrapper = wrapperRef.current;
+      const pinned = pinnedRef.current;
+      if (!wrapper || !pinned) return;
+      const top = wrapper.getBoundingClientRect().top + window.scrollY;
+      layout.current = {
+        start: top - PIN_TOP,
+        range: Math.max(1, wrapper.offsetHeight - pinned.offsetHeight),
+      };
+      update(window.scrollY);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useMotionValueEvent(scrollY, "change", update);
   useMotionValueEvent(smooth, "change", (value) =>
     setActive(Math.round(value * steps)),
   );
@@ -90,7 +104,7 @@ export function PlacesStack() {
           {places.map(({ label }, i) => (
             <span
               key={label}
-              className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-black" : "w-1.5 bg-neutral-300"}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-text-primary" : "w-1.5 bg-neutral-300"}`}
             />
           ))}
         </div>
