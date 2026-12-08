@@ -1,4 +1,4 @@
-import { Mail, Phone } from "lucide-react";
+import { ArrowUpRight, Mail, Phone } from "lucide-react";
 
 import { Reveal } from "./marketing-motion";
 import { company } from "@/lib/company";
@@ -30,29 +30,33 @@ export function FaqSection() {
             Quick answers.
           </h2>
           <p className="mt-3 max-w-sm text-neutral-600">
-            The things people ask before their first tap. Anything else, a real person answers.
+            The things people ask before their first tap. Anything else? Talk to a person.
           </p>
 
-          {/* Who to reach when the answer isn't here. */}
-          <div className="relative mt-8 hidden overflow-hidden rounded-[1.75rem] bg-brand-yellow p-6 lg:block">
-            <p className="font-heading text-xl font-extrabold text-black">Still stuck?</p>
-            <p className="mt-1 text-sm text-black/70">Call or email us. For a card problem, have the card ID from the packaging ready.</p>
-            <div className="mt-5 flex flex-col gap-2">
+          {/* Who to reach when the answer isn't here: two rows styled like the questions. */}
+          <div className="mt-8 hidden rounded-[1.75rem] border border-border-default bg-white p-2 lg:block">
+            {[
+              { href: company.phoneHref, Icon: Phone, label: "Call us", value: company.phoneDisplay, tile: "bg-brand-yellow text-black" },
+              { href: contactMailto("general"), Icon: Mail, label: "Email us", value: company.email, tile: "bg-black text-brand-yellow" },
+            ].map(({ href, Icon, label, value, tile }) => (
               <a
-                href={company.phoneHref}
-                className="flex items-center gap-3 rounded-2xl bg-black px-4 py-3 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
+                key={label}
+                href={href}
+                className="group flex items-center gap-4 rounded-[1.25rem] p-3 transition-colors hover:bg-surface-soft focus-visible:ring-3 focus-visible:ring-black/40 focus-visible:outline-none"
               >
-                <Phone className="size-4 text-brand-yellow" aria-hidden="true" />
-                {company.phoneDisplay}
+                <span className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${tile}`}>
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="text-xs text-neutral-500">{label}</span>
+                  <span className="truncate font-medium text-black">{value}</span>
+                </span>
+                <ArrowUpRight
+                  className="size-4 shrink-0 text-neutral-400 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-black"
+                  aria-hidden="true"
+                />
               </a>
-              <a
-                href={contactMailto("general")}
-                className="flex items-center gap-3 rounded-2xl bg-white/70 px-4 py-3 text-sm font-medium text-black transition-colors hover:bg-white"
-              >
-                <Mail className="size-4" aria-hidden="true" />
-                <span className="truncate">{company.email}</span>
-              </a>
-            </div>
+            ))}
           </div>
         </Reveal>
 
