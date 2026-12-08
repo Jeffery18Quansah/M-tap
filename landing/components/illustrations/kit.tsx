@@ -54,8 +54,9 @@ interface PersonInterface {
   top: string;
   bottom?: string;
   shoes?: string;
-  leftArm?: ArmPose;
-  rightArm?: ArmPose;
+  // null leaves the arm out, for scenes that draw and animate it themselves.
+  leftArm?: ArmPose | null;
+  rightArm?: ArmPose | null;
   // -1 looks left, 1 looks right.
   look?: number;
   // Things held in the hands, drawn under the hands so they look gripped.
@@ -65,11 +66,14 @@ interface PersonInterface {
 const defaultLeftArm: ArmPose = { elbow: [-52, -195], hand: [-50, -148] };
 const defaultRightArm: ArmPose = { elbow: [52, -195], hand: [50, -148] };
 
-function Arm({ shoulder, pose, sleeve, skin }: { shoulder: Point; pose: ArmPose; sleeve: string; skin: string }) {
+export function Arm({ shoulder, pose, sleeve, skin }: { shoulder: Point; pose: ArmPose; sleeve: string; skin: string }) {
   return (
     <g>
       <path d={`M${shoulder.join(" ")}L${pose.elbow.join(" ")}`} stroke={sleeve} strokeWidth={22} strokeLinecap="round" />
       <path d={`M${pose.elbow.join(" ")}L${pose.hand.join(" ")}`} stroke={skin} strokeWidth={15} strokeLinecap="round" />
+      {/* the sleeve's cuff */}
+      <circle cx={pose.elbow[0]} cy={pose.elbow[1]} r={11} fill={sleeve} />
+      <circle cx={pose.elbow[0]} cy={pose.elbow[1]} r={11} fill="#000" opacity={0.12} />
       <circle cx={pose.hand[0]} cy={pose.hand[1]} r={10} fill={skin} />
     </g>
   );
@@ -101,8 +105,12 @@ export function Person({
       {/* legs and shoes */}
       <rect x={-31} y={-150} width={27} height={144} rx={13} fill={bottom} />
       <rect x={4} y={-150} width={27} height={144} rx={13} fill={bottom} />
-      <ellipse cx={-19} cy={-6} rx={19} ry={8} fill={shoes} />
-      <ellipse cx={19} cy={-6} rx={19} ry={8} fill={shoes} />
+      {[-38, 2].map((shoeX) => (
+        <g key={shoeX}>
+          <path d={`M${shoeX} -4C${shoeX} -14 ${shoeX + 6} -18 ${shoeX + 16} -18C${shoeX + 28} -18 ${shoeX + 36} -12 ${shoeX + 36} -4Z`} fill={shoes} />
+          <rect x={shoeX - 1} y={-5} width={38} height={6} rx={3} fill={palette.white} />
+        </g>
+      ))}
 
       {/* hair that sits behind the head */}
       {hair === "puff" && <circle cx={0} cy={-312} r={39} fill={hairColor} />}
@@ -113,13 +121,19 @@ export function Person({
         d="M-45 -234C-47 -251 -31 -258 -20 -258L20 -258C31 -258 47 -251 45 -234L40 -138C20 -131 -20 -131 -40 -138Z"
         fill={top}
       />
+      {/* a little shading down one side and along the hem */}
+      <path d="M18 -258C31 -258 47 -251 45 -234L40 -138C33 -136 26 -135 20 -134C26 -170 28 -220 18 -258Z" fill="#000" opacity={0.1} />
+      <path d="M-40 -138C-20 -131 20 -131 40 -138L40.6 -150C20 -143 -20 -143 -40.6 -150Z" fill="#000" opacity={0.12} />
       <rect x={-9} y={-274} width={18} height={22} rx={6} fill={skin} />
+      <path d="M-15 -259L0 -240L15 -259Z" fill="#000" opacity={0.14} />
       <path d="M-11 -258L0 -244L11 -258Z" fill={skin} />
 
       {/* head */}
       <circle cx={-26} cy={-294} r={6} fill={skin} />
       <circle cx={26} cy={-294} r={6} fill={skin} />
       <ellipse cx={0} cy={-296} rx={26} ry={29} fill={skin} />
+      <circle cx={-15 + eyeShift} cy={-287} r={4.5} fill={palette.coral} opacity={0.35} />
+      <circle cx={15 + eyeShift} cy={-287} r={4.5} fill={palette.coral} opacity={0.35} />
       <circle cx={-9 + eyeShift} cy={-298} r={2.8} fill={palette.ink} />
       <circle cx={9 + eyeShift} cy={-298} r={2.8} fill={palette.ink} />
       <path
@@ -155,8 +169,8 @@ export function Person({
 
       {children}
 
-      <Arm shoulder={[-38, -242]} pose={leftArm} sleeve={top} skin={skin} />
-      <Arm shoulder={[38, -242]} pose={rightArm} sleeve={top} skin={skin} />
+      {leftArm && <Arm shoulder={[-38, -242]} pose={leftArm} sleeve={top} skin={skin} />}
+      {rightArm && <Arm shoulder={[38, -242]} pose={rightArm} sleeve={top} skin={skin} />}
     </g>
   );
 }
