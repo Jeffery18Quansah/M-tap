@@ -7,6 +7,7 @@ import { useState } from "react";
 import { useProfile, useSession, useSignOut, useSpendSummary } from "@/hooks";
 import ProfileDialog from "@/components/profile-dialog";
 import LimitDialog from "@/components/limit-dialog";
+import ProfileHeader from "@/components/profile-header";
 import { Button } from "@/components/ui/button";
 import { formatLocalPhone } from "@/lib/phone";
 import { formatPesewas } from "@/lib/money";
@@ -45,30 +46,18 @@ export default function AccountDetails() {
   return (
     <div className="flex max-w-2xl flex-col gap-6">
       {/* Who is signed in */}
-      <section className="flex flex-wrap items-center gap-4 rounded-[1.75rem] bg-accent p-5 sm:p-6">
-        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary font-heading text-xl font-extrabold text-primary-foreground">
-          {initials || <UserIcon size={26} weight="duotone" aria-hidden="true" />}
-        </span>
-        <div className="min-w-0 flex-1">
-          {profile.isPending ? (
-            <span className="block h-7 w-40 animate-pulse rounded-md bg-accent-foreground/10" />
-          ) : (
-            <p className="truncate font-heading text-2xl font-extrabold tracking-tight">{fullName || "Add your name"}</p>
-          )}
-          <p className="text-sm text-accent-foreground/70 tabular-nums">
-            {session ? formatLocalPhone(session.phone_number) : ""}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          className="rounded-full bg-card"
-          onClick={() => setIsEditingInfo(true)}
-          disabled={!profile.data}
-        >
-          <PencilSimpleIcon data-icon="inline-start" />
-          Edit info
-        </Button>
-      </section>
+      <ProfileHeader
+        label="Profile"
+        avatar={initials || <UserIcon size={30} weight="duotone" aria-hidden="true" />}
+        title={profile.isPending ? <span className="block h-7 w-40 animate-pulse rounded-md bg-muted" /> : fullName || "Add your name"}
+        subtitle={session ? <span className="tabular-nums">{formatLocalPhone(session.phone_number)}</span> : undefined}
+        action={
+          <Button variant="outline" className="rounded-full" onClick={() => setIsEditingInfo(true)} disabled={!profile.data}>
+            <PencilSimpleIcon data-icon="inline-start" />
+            Edit info
+          </Button>
+        }
+      />
 
       {/* Settings */}
       <section aria-label="Settings" className="divide-y overflow-hidden rounded-[1.75rem] border bg-card px-5 sm:px-6">

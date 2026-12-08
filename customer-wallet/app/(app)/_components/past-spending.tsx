@@ -75,24 +75,26 @@ export default function PastSpending() {
       </div>
 
       <div className="rounded-[1.75rem] border bg-card p-5 sm:p-6">
-        <dl className="grid grid-cols-3 gap-3 sm:gap-4">
+        {/* Phones: one row per total, amount on the right. Wider screens: three tiles. */}
+        <dl className="divide-y overflow-hidden rounded-2xl bg-muted/60 sm:grid sm:grid-cols-3 sm:gap-4 sm:divide-y-0 sm:rounded-none sm:bg-transparent">
           {totals.map((total) => (
-            <div key={total.label} className="min-w-0 rounded-2xl bg-muted/60 p-3 sm:p-4">
-              <dt className="text-xs font-medium text-muted-foreground sm:text-sm">{total.label}</dt>
-              <dd className="mt-1 truncate font-heading text-base font-extrabold tracking-tight tabular-nums sm:text-xl">
+            <div
+              key={total.label}
+              className="grid min-w-0 grid-cols-[1fr_auto] items-center gap-x-3 px-4 py-3 sm:block sm:rounded-2xl sm:bg-muted/60 sm:p-4"
+            >
+              <dt className="col-start-1 row-start-1 text-sm font-medium text-muted-foreground">{total.label}</dt>
+              <dd className="col-start-2 row-span-2 row-start-1 truncate font-heading text-lg font-extrabold tracking-tight tabular-nums sm:mt-1 sm:text-xl">
                 {formatPesewas(total.spent)}
               </dd>
-              <dd className="mt-0.5 text-xs text-muted-foreground">{paymentsText(total.count)}</dd>
+              <dd className="col-start-1 row-start-2 text-xs text-muted-foreground sm:mt-0.5">{paymentsText(total.count)}</dd>
             </div>
           ))}
         </dl>
 
         <div className="mt-6">
           <p className="mb-3 text-sm font-medium text-muted-foreground">Each day this week</p>
-          {highest === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">No payments in the last 7 days.</p>
-          ) : (
-            <ol className="flex h-36 items-end gap-2 sm:gap-3" aria-label="Spent each day, last 7 days">
+          {/* With nothing spent, the days still show, as a short row of empty bars. */}
+          <ol className={cn("flex items-end gap-2 sm:gap-3", highest === 0 ? "h-10" : "h-36")} aria-label="Spent each day, last 7 days">
               {lastWeek.map((day, index) => {
                 const isToday = index === lastWeek.length - 1;
                 const height = day.spent_pesewas === 0 ? 0 : Math.max(6, Math.round((day.spent_pesewas * 100) / highest));
@@ -119,8 +121,8 @@ export default function PastSpending() {
                   </li>
                 );
               })}
-            </ol>
-          )}
+          </ol>
+          {highest === 0 && <p className="mt-3 text-center text-sm text-muted-foreground">No payments in the last 7 days.</p>}
         </div>
       </div>
     </section>

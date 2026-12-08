@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { morePages } from "@/components/app-shell/nav-items";
 import { useSession, useSignOut } from "@/hooks";
+import ProfileHeader from "@/components/profile-header";
 import { Button } from "@/components/ui/button";
 import { humanise } from "@/lib/audit";
 import { routes } from "@/routes";
@@ -31,15 +32,12 @@ export default function AccountDetails() {
     <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
       <div className="flex flex-col gap-6">
         {/* Who is signed in */}
-        <section aria-label="Profile" className="flex items-center gap-4 rounded-[1.75rem] bg-accent p-5 sm:p-6">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <IdentificationBadgeIcon size={26} weight="duotone" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="font-heading text-2xl font-extrabold tracking-tight">{session.name}</p>
-            <p className="truncate text-sm text-accent-foreground/70">{session.email}</p>
-          </div>
-        </section>
+        <ProfileHeader
+          label="Profile"
+          avatar={<IdentificationBadgeIcon size={30} weight="duotone" aria-hidden="true" />}
+          title={session.name}
+          subtitle={session.email}
+        />
 
         {/* On phones the bottom bar only fits four tabs, so the other pages are listed here. */}
         <nav aria-label="More pages" className="lg:hidden">

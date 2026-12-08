@@ -4,6 +4,7 @@ import { SignOutIcon, StorefrontIcon } from "@phosphor-icons/react";
 import { useRouter } from "next/navigation";
 
 import { useSession, useSignOut } from "@/hooks";
+import ProfileHeader from "@/components/profile-header";
 import { Button } from "@/components/ui/button";
 import { formatLocalPhone } from "@/lib/phone";
 import { routes } from "@/routes";
@@ -30,15 +31,12 @@ export default function AccountDetails() {
     <div className="grid gap-6 xl:grid-cols-2 xl:items-start">
       <div className="flex flex-col gap-6">
         {/* The business this dashboard belongs to */}
-        <section aria-label="Business" className="flex items-center gap-4 rounded-[1.75rem] bg-accent p-5 sm:p-6">
-          <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <StorefrontIcon size={26} weight="duotone" aria-hidden="true" />
-          </span>
-          <div className="min-w-0">
-            <p className="font-heading text-2xl font-extrabold tracking-tight">{session.business_name}</p>
-            <p className="text-sm text-accent-foreground/70">Merchant code {session.merchant_code}</p>
-          </div>
-        </section>
+        <ProfileHeader
+          label="Business"
+          avatar={<StorefrontIcon size={30} weight="duotone" aria-hidden="true" />}
+          title={session.business_name}
+          subtitle={`Merchant code ${session.merchant_code}`}
+        />
 
         <section aria-label="Settings" className="divide-y rounded-[1.75rem] border bg-card px-5 sm:px-6">
           <div className="flex items-center justify-between gap-4 py-5">
