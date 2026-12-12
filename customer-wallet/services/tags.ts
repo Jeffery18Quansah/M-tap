@@ -33,3 +33,8 @@ export const setTokenFrozenService = async ({ tag_uid, frozen }: FreezeTokenPayl
 export const revokeTokenService = async (payload: RevokeTokenPayload): Promise<void> => {
   await http.post("/tags/revoke", payload);
 };
+
+// Takes a card off this number and back to stock, so it can be given away and linked again.
+export const unlinkTokenService = async (tag_uid: string): Promise<void> => {
+  await http.post("/tags/unlink", { tag_uid });
+};

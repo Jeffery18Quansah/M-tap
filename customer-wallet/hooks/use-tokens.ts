@@ -5,6 +5,7 @@ import type { FreezeTokenPayload, TokenModel } from "@/models/token";
 import {
   setTokenFrozenService,
   revokeTokenService,
+  unlinkTokenService,
   getTokensService,
 } from "@/services/tags";
 
@@ -34,6 +35,15 @@ export const useSetTokenFrozen = () => {
       queryClient.setQueryData(tokensQueryKey, context?.previous);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: tokensQueryKey }),
+  });
+};
+
+export const useUnlinkToken = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: unlinkTokenService,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tokensQueryKey }),
   });
 };
 

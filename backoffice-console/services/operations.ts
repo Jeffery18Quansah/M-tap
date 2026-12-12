@@ -94,9 +94,14 @@ export const unfreezeTagService = async ({ tag_uid, reason }: UnfreezeTagPayload
   await http.post(`/admin/tokens/${encodeURIComponent(tag_uid)}/unfreeze`, { reason });
 };
 
-// Permanent: the card can't be linked or pay again. Works for cards in stock and linked cards.
+// The card can't be linked or pay again (until restored). Works for cards in stock and linked cards.
 export const revokeTagService = async ({ tag_uid, reason }: UnfreezeTagPayload) => {
   await http.post(`/admin/tokens/${encodeURIComponent(tag_uid)}/revoke`, { reason });
+};
+
+// Undoes a revoke made by mistake: a card with an owner comes back frozen, one without goes back to stock.
+export const restoreTagService = async ({ tag_uid, reason }: UnfreezeTagPayload) => {
+  await http.post(`/admin/tokens/${encodeURIComponent(tag_uid)}/restore`, { reason });
 };
 
 // ---------------------------------------------------------------- merchants

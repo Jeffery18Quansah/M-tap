@@ -17,6 +17,7 @@ import {
   unfreezeTagService,
   revealGhanaCardService,
   revokeTagService,
+  restoreTagService,
   lookupTagService,
   getOverviewService,
   getNotificationsService,
@@ -169,6 +170,15 @@ export const useRevokeTag = () => {
 
   return useMutation({
     mutationFn: revokeTagService,
+    onSuccess: (_, { tag_uid }) => refresh(queryClient, keys.telemetry, keys.inventory, keys.tokenList, ["tokens", "lookup", tag_uid]),
+  });
+};
+
+export const useRestoreTag = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: restoreTagService,
     onSuccess: (_, { tag_uid }) => refresh(queryClient, keys.telemetry, keys.inventory, keys.tokenList, ["tokens", "lookup", tag_uid]),
   });
 };

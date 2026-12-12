@@ -1,13 +1,13 @@
 "use client";
 
-import { ProhibitIcon, SnowflakeIcon, SunIcon, XIcon } from "@phosphor-icons/react";
+import { LinkBreakIcon, ProhibitIcon, SnowflakeIcon, SunIcon, XIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { toast } from "sonner";
 
 import { DrawerClose, DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
-import { useRevokeToken, useSetTokenFrozen } from "@/hooks";
+import { useRevokeToken, useSetTokenFrozen, useUnlinkToken } from "@/hooks";
 import { maskUid, tokenTypeLabels } from "@/lib/token";
 import StepTransition from "@/components/step-transition";
 import { getTokenLook } from "@/components/token-card";
@@ -27,11 +27,13 @@ interface CardDetailsInterface {
 
 export default function CardDetails({ token, onClose }: CardDetailsInterface) {
   // state
-  const [isConfirmingRevoke, setIsConfirmingRevoke] = useState(false);
+  // Revoking and unlinking both ask first, on their own screen.
+  const [confirming, setConfirming] = useState<"revoke" | "unlink" | null>(null);
 
   // hooks
   const setFrozen = useSetTokenFrozen();
   const revoke = useRevokeToken();
+  const unlink = useUnlinkToken();
 
   // variables
   const look = getTokenLook(token);
@@ -62,6 +64,15 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
     );
   };
 
+  const handleUnlink = () => {
+    unlink.mutate(token.tag_uid, {
+      onSuccess: () => {
+        toast.success(`${typeLabel} unlinked from your number`);
+        onClose();
+      },
+    });
+  };
+
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4 sm:p-5">
       <div className={cn("relative flex h-48 shrink-0 items-end justify-center overflow-hidden rounded-[1.75rem]", look.background)}>
@@ -79,14 +90,39 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
         </DrawerClose>
       </div>
 
-      <StepTransition stepKey={isConfirmingRevoke ? "confirm" : "details"}>
-        {isConfirmingRevoke ? (
+      <StepTransition stepKey={confirming ?? "details"}>
+        {confirming === "unlink" ? (
+          <div className="flex flex-col gap-6 pt-6">
+            <div>
+              <DrawerTitle className="font-heading text-2xl font-bold">
+                Unlink this {typeLabel.toLowerCase()} from your number?
+              </DrawerTitle>
+              <DrawerDescription className="mt-2">
+                It stops paying from your number straight away, so you can give it to someone else. Your past
+                payments stay in your history. Someone new who links it pays the GH₵ 1.00 linking fee.
+              </DrawerDescription>
+            </div>
+            {unlink.error && (
+              <p role="alert" className="text-sm text-destructive">
+                {getErrorMessage(unlink.error, "We couldn't unlink it. Please try again.")}
+              </p>
+            )}
+            <div className="flex flex-col gap-2">
+              <Button size="lg" onClick={handleUnlink} disabled={unlink.isPending}>
+                {unlink.isPending ? "Unlinking…" : "Unlink from my number"}
+              </Button>
+              <Button size="lg" variant="ghost" onClick={() => setConfirming(null)}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : confirming === "revoke" ? (
           <div className="flex flex-col gap-6 pt-6">
             <div>
               <DrawerTitle className="font-heading text-2xl font-bold">Revoke this {typeLabel.toLowerCase()}?</DrawerTitle>
               <DrawerDescription className="mt-2">
                 It stops working straight away and can&apos;t be turned back on. If you might find it, freeze it
-                instead.
+                instead. Giving it to someone? Unlink it instead.
               </DrawerDescription>
             </div>
             {revoke.error && (
@@ -103,7 +139,7 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
               >
                 {revoke.isPending ? "Revoking…" : "Revoke permanently"}
               </Button>
-              <Button size="lg" variant="ghost" onClick={() => setIsConfirmingRevoke(false)}>
+              <Button size="lg" variant="ghost" onClick={() => setConfirming(null)}>
                 Cancel
               </Button>
             </div>
@@ -159,10 +195,14 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
                     {isFrozen ? <SunIcon data-icon="inline-start" /> : <SnowflakeIcon data-icon="inline-start" />}
                     {isFrozen ? "Unfreeze" : "Freeze"}
                   </Button>
+                  <Button size="lg" variant="outline" onClick={() => setConfirming("unlink")}>
+                    <LinkBreakIcon data-icon="inline-start" />
+                    Unlink from my number
+                  </Button>
                   <Button
                     size="lg"
                     variant="ghost"
-                    onClick={() => setIsConfirmingRevoke(true)}
+                    onClick={() => setConfirming("revoke")}
                     className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                   >
                     <ProhibitIcon data-icon="inline-start" />

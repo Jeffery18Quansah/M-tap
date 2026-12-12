@@ -6,6 +6,7 @@ import { ArrowRight, Nfc, QrCode } from "lucide-react";
 import { formatTagUid, formatTagUidInput } from "@/lib/utils/mask-phone";
 import { formatAsTyped } from "@/lib/utils/format-as-typed";
 import { canUseCamera, normaliseUid } from "@/lib/qr-reader";
+import { checkTag } from "@/lib/linking";
 
 import { primaryButton, secondaryButton, textInput } from "./styles";
 import StepHeading from "./step-heading";
@@ -31,6 +32,7 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
   const [isEditing, setIsEditing] = useState(!uidFromQr);
   const [value, setValue] = useState(uidFromQr ?? "");
   const [error, setError] = useState<string | null>(null);
+  const [isChecking, setIsChecking] = useState(false);
   const [scanner, setScanner] = useState<"qr" | "nfc" | null>(null);
 
   // hooks
@@ -46,8 +48,16 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
       return;
     }
 
+    // Checked before the number: a mistyped or cancelled card is caught here, not after paying.
     setError(null);
-    onContinue(uid);
+    setIsChecking(true);
+    checkTag(uid)
+      .then((checked) => onContinue(checked))
+      .catch((checkError: unknown) => {
+        setError(checkError instanceof Error ? checkError.message : "We couldn't check that card. Please try again.");
+        setIsEditing(true);
+      })
+      .finally(() => setIsChecking(false));
   };
 
   const handleScanned = (uid: string) => {
@@ -92,7 +102,10 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
           <input
             id="tag-id"
             value={value}
-            onChange={(event) => setValue(formatAsTyped(event.target, formatTagUidInput, /[0-9a-f]/i))}
+            onChange={(event) => {
+              setValue(formatAsTyped(event.target, formatTagUidInput, /[0-9a-f]/i));
+              setError(null);
+            }}
             autoComplete="off"
             spellCheck={false}
             placeholder="04A3 8CF2 1968 80"
@@ -124,9 +137,9 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
         </div>
       )}
 
-      <button type="submit" className={primaryButton} hidden={scanner !== null}>
-        Continue
-        <ArrowRight className="size-4" aria-hidden="true" />
+      <button type="submit" className={primaryButton} hidden={scanner !== null} disabled={isChecking}>
+        {isChecking ? "Checking card…" : "Continue"}
+        {!isChecking && <ArrowRight className="size-4" aria-hidden="true" />}
       </button>
     </form>
   );

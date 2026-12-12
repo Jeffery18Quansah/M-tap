@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardTextIcon, ProhibitIcon, StickerIcon } from "@phosphor-icons/react";
+import { ArrowCounterClockwiseIcon, ClipboardTextIcon, ProhibitIcon, StickerIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -16,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api-error";
 import { maskMsisdn } from "@/lib/format";
 import { tokenTypeLabel } from "@/lib/audit";
-import { useRevokeTag, useTagLookup } from "@/hooks";
+import { useRestoreTag, useRevokeTag, useTagLookup } from "@/hooks";
 import ReasonDialog from "@/components/reason-dialog";
 import { routes } from "@/routes";
 
@@ -27,14 +27,17 @@ interface TokenPanelInterface {
   onOpenChange: (open: boolean) => void;
 }
 
-// One card's details, opened from a row in the cards table, with its audit trail and Revoke.
+// One card's details, opened from a row in the cards table, with its audit trail, Revoke, and Restore for a
+// card revoked by mistake.
 export default function TokenPanel({ tagUid, open, onOpenChange }: TokenPanelInterface) {
   // state
   const [isRevoking, setIsRevoking] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
 
   // hooks
   const { data: tag, isPending, isError, error, refetch } = useTagLookup(tagUid);
   const revokeTag = useRevokeTag();
+  const restoreTag = useRestoreTag();
 
   // functions
   const handleRevokeOpenChange = (nextOpen: boolean) => {
@@ -57,6 +60,30 @@ export default function TokenPanel({ tagUid, open, onOpenChange }: TokenPanelInt
         onSuccess: () => {
           toast.success(`${tag.tag_uid} is revoked`);
           handleRevokeOpenChange(false);
+        },
+      },
+    );
+  };
+
+  const handleRestoreOpenChange = (nextOpen: boolean) => {
+    setIsRestoring(nextOpen);
+    if (!nextOpen) restoreTag.reset();
+  };
+
+  const handleStartRestore = () => {
+    onOpenChange(false);
+    setIsRestoring(true);
+  };
+
+  const handleRestore = (reason: string) => {
+    if (!tag) return;
+
+    restoreTag.mutate(
+      { tag_uid: tag.tag_uid, reason },
+      {
+        onSuccess: () => {
+          toast.success(tag.customer_msisdn ? `${tag.tag_uid} is restored and frozen` : `${tag.tag_uid} is back in stock`);
+          handleRestoreOpenChange(false);
         },
       },
     );
@@ -134,6 +161,12 @@ export default function TokenPanel({ tagUid, open, onOpenChange }: TokenPanelInt
                 Revoke card
               </Button>
             )}
+            {tag.status === "REVOKED" && (
+              <Button variant="outline" size="lg" className="bg-card" onClick={handleStartRestore}>
+                <ArrowCounterClockwiseIcon data-icon="inline-start" />
+                Restore card
+              </Button>
+            )}
           </div>
         </div>
       )}
@@ -145,14 +178,29 @@ export default function TokenPanel({ tagUid, open, onOpenChange }: TokenPanelInt
         title={`Revoke ${tag?.tag_uid ?? "card"}?`}
         description={
           tag?.customer_msisdn
-            ? "This can't be undone. The card stops paying straight away and can't be linked again. The customer keeps their account and can link a new card."
-            : "This can't be undone. The card can't be linked or used to pay. Use it for cards that are lost, stolen, damaged or never sold."
+            ? "The card stops paying straight away and can't be linked again. The customer keeps their account and can link a new card. Only ops can undo this, with Restore."
+            : "The card can't be linked or used to pay. Use it for cards that are lost, stolen, damaged or never sold. Only ops can undo this, with Restore."
         }
         confirmLabel="Revoke card"
         isDestructive
         isPending={revokeTag.isPending}
         errorMessage={revokeTag.error ? getErrorMessage(revokeTag.error, "We couldn't revoke that card.") : undefined}
         onConfirm={handleRevoke}
+      />
+
+      <ReasonDialog
+        open={isRestoring}
+        onOpenChange={handleRestoreOpenChange}
+        title={`Restore ${tag?.tag_uid ?? "card"}?`}
+        description={
+          tag?.customer_msisdn
+            ? "For a card revoked by mistake. It comes back to the same customer, frozen: it can't pay until they unfreeze it in their wallet."
+            : "For a card revoked by mistake. It goes back into stock, ready to be sold and linked."
+        }
+        confirmLabel="Restore card"
+        isPending={restoreTag.isPending}
+        errorMessage={restoreTag.error ? getErrorMessage(restoreTag.error, "We couldn't restore that card.") : undefined}
+        onConfirm={handleRestore}
       />
     </>
   );

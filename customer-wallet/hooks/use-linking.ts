@@ -1,6 +1,8 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { getLinkingStatusService, startLinkingService, submitLinkingCodeService } from "@/services/linking";
+import { checkTagService, getLinkingStatusService, startLinkingService, submitLinkingCodeService } from "@/services/linking";
+
+export const useCheckTag = () => useMutation({ mutationFn: checkTagService });
 
 export const useStartLinking = () => useMutation({ mutationFn: startLinkingService });
 
