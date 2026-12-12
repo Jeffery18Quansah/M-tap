@@ -1,6 +1,14 @@
 "use client";
 
-import { LinkBreakIcon, ProhibitIcon, SnowflakeIcon, SunIcon, XIcon } from "@phosphor-icons/react";
+import {
+  CaretRightIcon,
+  LinkBreakIcon,
+  ProhibitIcon,
+  SnowflakeIcon,
+  SunIcon,
+  XIcon,
+  type Icon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,6 +28,8 @@ import { formatDate } from "@/lib/dates";
 import { routes } from "@/routes";
 import { cn } from "@/lib/utils";
 
+type Confirming = "freeze" | "unlink" | "revoke";
+
 interface CardDetailsInterface {
   token: TokenModel;
   onClose: () => void;
@@ -27,8 +37,8 @@ interface CardDetailsInterface {
 
 export default function CardDetails({ token, onClose }: CardDetailsInterface) {
   // state
-  // Revoking and unlinking both ask first, on their own screen.
-  const [confirming, setConfirming] = useState<"revoke" | "unlink" | null>(null);
+  // Freezing, unlinking and revoking each ask first, on their own screen.
+  const [confirming, setConfirming] = useState<Confirming | null>(null);
 
   // hooks
   const setFrozen = useSetTokenFrozen();
@@ -38,16 +48,38 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
   // variables
   const look = getTokenLook(token);
   const typeLabel = tokenTypeLabels[token.token_type];
+  const noun = typeLabel.toLowerCase();
+  const isActive = token.status === "ACTIVE";
   const isFrozen = token.status === "FROZEN";
-  const canFreeze = token.status === "ACTIVE" || isFrozen;
+  const canManage = isActive || isFrozen;
 
   // functions
-  const handleFreezeToggle = () => {
+  const startConfirm = (next: Confirming) => {
+    setFrozen.reset();
+    unlink.reset();
+    revoke.reset();
+    setConfirming(next);
+  };
+
+  const handleFreeze = () => {
     setFrozen.mutate(
-      { tag_uid: token.tag_uid, frozen: !isFrozen },
+      { tag_uid: token.tag_uid, frozen: true },
       {
-        onSuccess: () => toast.success(isFrozen ? `${typeLabel} unfrozen` : `${typeLabel} frozen`),
-        onError: (error) => toast.error(getErrorMessage(error, "That didn't work. Please try again.")),
+        onSuccess: () => {
+          toast.success(`${typeLabel} frozen`);
+          setConfirming(null);
+        },
+      },
+    );
+  };
+
+  // Unfreezing only turns payments back on, so it doesn't ask first.
+  const handleUnfreeze = () => {
+    setFrozen.mutate(
+      { tag_uid: token.tag_uid, frozen: false },
+      {
+        onSuccess: () => toast.success(`${typeLabel} unfrozen. It can pay again.`),
+        onError: (error) => toast.error(getErrorMessage(error, "We couldn't unfreeze it. Please try again.")),
       },
     );
   };
@@ -81,8 +113,14 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
           alt=""
           width={320}
           height={240}
-          className={cn("w-64", look.isMuted && "opacity-40 grayscale")}
+          className={cn("w-64 transition-[filter,opacity] duration-300", (look.isMuted || isFrozen) && "opacity-50 grayscale")}
         />
+        {isFrozen && (
+          <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-background/90 px-3 py-1.5 text-xs font-semibold text-info backdrop-blur">
+            <SnowflakeIcon size={14} weight="bold" aria-hidden="true" />
+            Frozen
+          </span>
+        )}
         <DrawerClose asChild>
           <Button variant="secondary" size="icon" className="absolute top-3 right-3 rounded-full" aria-label="Close">
             <XIcon size={18} />
@@ -91,73 +129,81 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
       </div>
 
       <StepTransition stepKey={confirming ?? "details"}>
-        {confirming === "unlink" ? (
-          <div className="flex flex-col gap-6 pt-6">
-            <div>
-              <DrawerTitle className="font-heading text-2xl font-bold">
-                Unlink this {typeLabel.toLowerCase()} from your number?
-              </DrawerTitle>
-              <DrawerDescription className="mt-2">
-                It stops paying from your number straight away, so you can give it to someone else. Your past
-                payments stay in your history. Someone new who links it pays the GH₵ 1.00 linking fee.
-              </DrawerDescription>
-            </div>
-            {unlink.error && (
-              <p role="alert" className="text-sm text-destructive">
-                {getErrorMessage(unlink.error, "We couldn't unlink it. Please try again.")}
-              </p>
-            )}
-            <div className="flex flex-col gap-2">
-              <Button size="lg" onClick={handleUnlink} disabled={unlink.isPending}>
-                {unlink.isPending ? "Unlinking…" : "Unlink from my number"}
-              </Button>
-              <Button size="lg" variant="ghost" onClick={() => setConfirming(null)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
+        {confirming === "freeze" ? (
+          <ConfirmScreen
+            icon={SnowflakeIcon}
+            tone="info"
+            title={`Freeze this ${noun}?`}
+            description="It stops paying straight away, so nobody can tap with it. Nothing else changes: unfreeze it here whenever you're ready to pay again."
+            confirmLabel={setFrozen.isPending ? "Freezing…" : `Freeze ${noun}`}
+            isPending={setFrozen.isPending}
+            error={setFrozen.error ? getErrorMessage(setFrozen.error, "We couldn't freeze it. Please try again.") : null}
+            onConfirm={handleFreeze}
+            onCancel={() => setConfirming(null)}
+          />
+        ) : confirming === "unlink" ? (
+          <ConfirmScreen
+            icon={LinkBreakIcon}
+            tone="neutral"
+            title={`Unlink this ${noun} from your number?`}
+            description="It stops paying from your number straight away, so you can give it to someone else. Your past payments stay in your history. Someone new who links it pays the GH₵ 1.00 linking fee."
+            confirmLabel={unlink.isPending ? "Unlinking…" : "Unlink from my number"}
+            isPending={unlink.isPending}
+            error={unlink.error ? getErrorMessage(unlink.error, "We couldn't unlink it. Please try again.") : null}
+            onConfirm={handleUnlink}
+            onCancel={() => setConfirming(null)}
+          />
         ) : confirming === "revoke" ? (
-          <div className="flex flex-col gap-6 pt-6">
-            <div>
-              <DrawerTitle className="font-heading text-2xl font-bold">Revoke this {typeLabel.toLowerCase()}?</DrawerTitle>
-              <DrawerDescription className="mt-2">
-                It stops working straight away and can&apos;t be turned back on. If you might find it, freeze it
-                instead. Giving it to someone? Unlink it instead.
-              </DrawerDescription>
-            </div>
-            {revoke.error && (
-              <p role="alert" className="text-sm text-destructive">
-                {getErrorMessage(revoke.error, "We couldn't revoke it. Please try again.")}
-              </p>
-            )}
-            <div className="flex flex-col gap-2">
-              <Button
-                size="lg"
-                onClick={handleRevoke}
-                disabled={revoke.isPending}
-                className="bg-destructive text-white hover:bg-destructive/90"
-              >
-                {revoke.isPending ? "Revoking…" : "Revoke permanently"}
-              </Button>
-              <Button size="lg" variant="ghost" onClick={() => setConfirming(null)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
+          <ConfirmScreen
+            icon={ProhibitIcon}
+            tone="danger"
+            title={`Revoke this ${noun}?`}
+            description="It stops working straight away and can't be turned back on. If you might find it, freeze it instead. Giving it to someone? Unlink it instead."
+            confirmLabel={revoke.isPending ? "Revoking…" : "Revoke permanently"}
+            isPending={revoke.isPending}
+            error={revoke.error ? getErrorMessage(revoke.error, "We couldn't revoke it. Please try again.") : null}
+            onConfirm={handleRevoke}
+            onCancel={() => setConfirming(null)}
+          />
         ) : (
-          <div className="flex flex-col gap-6 pt-6">
-            <div>
-              <DrawerTitle className="font-heading text-2xl font-bold">{typeLabel}</DrawerTitle>
-              <DrawerDescription className="tabular-nums">{maskUid(token.tag_uid)}</DrawerDescription>
+          <div className="flex flex-col gap-5 pt-6">
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <DrawerTitle className="font-heading text-2xl font-bold">{typeLabel}</DrawerTitle>
+                <DrawerDescription className="tabular-nums">{maskUid(token.tag_uid)}</DrawerDescription>
+              </div>
+              <StatusText status={tokenStatusDisplay[token.status]} className="pt-1.5" />
             </div>
 
-            <dl className="divide-y rounded-3xl border bg-card px-5 text-sm">
-              <div className="flex justify-between py-4">
-                <dt className="text-muted-foreground">Status</dt>
-                <dd>
-                  <StatusText status={tokenStatusDisplay[token.status]} />
-                </dd>
+            {isFrozen && (
+              <div className="flex flex-col gap-4 rounded-3xl bg-info-soft p-5">
+                <div className="flex gap-3">
+                  <SnowflakeIcon size={22} weight="duotone" className="mt-0.5 shrink-0 text-info" aria-hidden="true" />
+                  <div>
+                    <p className="font-semibold">This {noun} is frozen</p>
+                    <p className="text-sm text-muted-foreground">It can&apos;t pay until you unfreeze it.</p>
+                  </div>
+                </div>
+                <Button size="lg" onClick={handleUnfreeze} disabled={setFrozen.isPending}>
+                  <SunIcon data-icon="inline-start" />
+                  {setFrozen.isPending ? "Unfreezing…" : `Unfreeze ${noun}`}
+                </Button>
               </div>
+            )}
+
+            {token.status === "REVOKED" && (
+              <p className="rounded-3xl bg-muted p-5 text-sm text-muted-foreground">
+                This {noun} is permanently disabled and can&apos;t be used again.
+              </p>
+            )}
+
+            {token.status === "PENDING_ACTIVATION" && (
+              <Button asChild size="lg">
+                <Link href={`${routes.activate}?uid=${token.tag_uid}`}>Finish activation</Link>
+              </Button>
+            )}
+
+            <dl className="divide-y rounded-3xl border bg-card px-5 text-sm">
               <div className="flex justify-between py-4">
                 <dt className="text-muted-foreground">Type</dt>
                 <dd className="font-medium">{typeLabel}</dd>
@@ -168,52 +214,134 @@ export default function CardDetails({ token, onClose }: CardDetailsInterface) {
               </div>
             </dl>
 
-            {isFrozen && (
-              <p className="text-sm text-muted-foreground">It can&apos;t be used to pay until you unfreeze it.</p>
+            {canManage && (
+              <section aria-labelledby="card-manage" className="flex flex-col gap-2">
+                <h3 id="card-manage" className="px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Manage
+                </h3>
+                <ul className="divide-y overflow-hidden rounded-3xl border bg-card">
+                  {isActive && (
+                    <ActionRow
+                      icon={SnowflakeIcon}
+                      tone="info"
+                      title={`Freeze ${noun}`}
+                      hint="Misplaced it? Stop payments until you find it."
+                      onClick={() => startConfirm("freeze")}
+                    />
+                  )}
+                  <ActionRow
+                    icon={LinkBreakIcon}
+                    tone="neutral"
+                    title="Unlink from my number"
+                    hint="Give it to someone else to link."
+                    onClick={() => startConfirm("unlink")}
+                  />
+                  <ActionRow
+                    icon={ProhibitIcon}
+                    tone="danger"
+                    title={`Revoke ${noun}`}
+                    hint="Lost for good or stolen. Can't be undone."
+                    onClick={() => startConfirm("revoke")}
+                  />
+                </ul>
+              </section>
             )}
-            {token.status === "REVOKED" && (
-              <p className="text-sm text-muted-foreground">
-                This {typeLabel.toLowerCase()} is permanently disabled and can&apos;t be used again.
-              </p>
-            )}
-
-            <div className="flex flex-col gap-2">
-              {token.status === "PENDING_ACTIVATION" && (
-                <Button asChild size="lg">
-                  <Link href={`${routes.activate}?uid=${token.tag_uid}`}>Finish activation</Link>
-                </Button>
-              )}
-
-              {canFreeze && (
-                <>
-                  <Button
-                    size="lg"
-                    variant={isFrozen ? "default" : "outline"}
-                    onClick={handleFreezeToggle}
-                    disabled={setFrozen.isPending}
-                  >
-                    {isFrozen ? <SunIcon data-icon="inline-start" /> : <SnowflakeIcon data-icon="inline-start" />}
-                    {isFrozen ? "Unfreeze" : "Freeze"}
-                  </Button>
-                  <Button size="lg" variant="outline" onClick={() => setConfirming("unlink")}>
-                    <LinkBreakIcon data-icon="inline-start" />
-                    Unlink from my number
-                  </Button>
-                  <Button
-                    size="lg"
-                    variant="ghost"
-                    onClick={() => setConfirming("revoke")}
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  >
-                    <ProhibitIcon data-icon="inline-start" />
-                    Revoke
-                  </Button>
-                </>
-              )}
-            </div>
           </div>
         )}
       </StepTransition>
+    </div>
+  );
+}
+
+type Tone = "info" | "neutral" | "danger";
+
+const toneChip: Record<Tone, string> = {
+  info: "bg-info-soft text-info",
+  neutral: "bg-muted text-foreground",
+  danger: "bg-destructive/10 text-destructive",
+};
+
+interface ActionRowInterface {
+  icon: Icon;
+  tone: Tone;
+  title: string;
+  hint: string;
+  onClick: () => void;
+}
+
+function ActionRow({ icon: RowIcon, tone, title, hint, onClick }: ActionRowInterface) {
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex w-full items-center gap-4 px-4 py-3.5 text-left transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none"
+      >
+        <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full", toneChip[tone])}>
+          <RowIcon size={20} weight="duotone" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className={cn("block font-medium", tone === "danger" && "text-destructive")}>{title}</span>
+          <span className="block text-sm text-muted-foreground">{hint}</span>
+        </span>
+        <CaretRightIcon size={16} className="shrink-0 text-muted-foreground" aria-hidden="true" />
+      </button>
+    </li>
+  );
+}
+
+interface ConfirmScreenInterface {
+  icon: Icon;
+  tone: Tone;
+  title: string;
+  description: string;
+  confirmLabel: string;
+  isPending: boolean;
+  error: string | null;
+  onConfirm: () => void;
+  onCancel: () => void;
+}
+
+function ConfirmScreen({
+  icon: ScreenIcon,
+  tone,
+  title,
+  description,
+  confirmLabel,
+  isPending,
+  error,
+  onConfirm,
+  onCancel,
+}: ConfirmScreenInterface) {
+  return (
+    <div className="flex flex-col gap-6 pt-6">
+      <div className="flex flex-col gap-4">
+        <span className={cn("flex size-12 items-center justify-center rounded-full", toneChip[tone])}>
+          <ScreenIcon size={24} weight="duotone" aria-hidden="true" />
+        </span>
+        <div>
+          <DrawerTitle className="font-heading text-2xl font-bold">{title}</DrawerTitle>
+          <DrawerDescription className="mt-2">{description}</DrawerDescription>
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      <div className="flex flex-col gap-2">
+        <Button
+          size="lg"
+          onClick={onConfirm}
+          disabled={isPending}
+          className={cn(tone === "danger" && "bg-destructive text-white hover:bg-destructive/90")}
+        >
+          {confirmLabel}
+        </Button>
+        <Button size="lg" variant="ghost" onClick={onCancel} disabled={isPending}>
+          Cancel
+        </Button>
+      </div>
     </div>
   );
 }
