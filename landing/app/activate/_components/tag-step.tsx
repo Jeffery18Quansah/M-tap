@@ -3,7 +3,8 @@
 import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowRight, Nfc, QrCode } from "lucide-react";
 
-import { formatTagUid } from "@/lib/utils/mask-phone";
+import { formatTagUid, formatTagUidInput } from "@/lib/utils/mask-phone";
+import { formatAsTyped } from "@/lib/utils/format-as-typed";
 import { canUseCamera, normaliseUid } from "@/lib/qr-reader";
 
 import { primaryButton, secondaryButton, textInput } from "./styles";
@@ -91,7 +92,7 @@ export default function TagStep({ uidFromQr, onContinue }: TagStepInterface) {
           <input
             id="tag-id"
             value={value}
-            onChange={(event) => setValue(event.target.value)}
+            onChange={(event) => setValue(formatAsTyped(event.target, formatTagUidInput, /[0-9a-f]/i))}
             autoComplete="off"
             spellCheck={false}
             placeholder="04A3 8CF2 1968 80"

@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/responsive-sheet";
 import { pairTerminalFormSchema, type PairTerminalFormValues } from "@/schemas/terminal";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
-import { normalisePairingCode } from "@/lib/terminal";
+import { formatPairingCodeInput, normalisePairingCode } from "@/lib/terminal";
+import { formatAsTyped } from "@/lib/format-as-typed";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api-error";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,7 @@ export default function PairTerminalForm({ onDone }: PairTerminalFormInterface) 
 
   // variables
   const codeError = form.formState.errors.pairing_code;
+  const codeField = form.register("pairing_code");
 
   // functions
   const handleSubmit = (values: PairTerminalFormValues) => {
@@ -60,12 +62,16 @@ export default function PairTerminalForm({ onDone }: PairTerminalFormInterface) 
           placeholder="PAIR-9021"
           aria-invalid={Boolean(codeError)}
           className="h-13 rounded-2xl bg-card px-5 font-mono text-lg tracking-[0.3em] uppercase"
-          {...form.register("pairing_code")}
+          {...codeField}
+          onChange={(event) => {
+            formatAsTyped(event.target, formatPairingCodeInput, /[0-9a-z]/i);
+            codeField.onChange(event);
+          }}
         />
         {codeError ? (
           <FieldError errors={[codeError]} />
         ) : (
-          <FieldDescription>Spaces and dashes don&apos;t matter.</FieldDescription>
+          <FieldDescription>Letters and numbers only. We add the dashes for you.</FieldDescription>
         )}
       </Field>
 

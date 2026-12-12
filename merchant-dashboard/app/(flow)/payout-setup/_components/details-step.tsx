@@ -11,9 +11,21 @@ import type { PayoutMethod, ResolvePayoutPayload } from "@/models/payout";
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toGhanaE164 } from "@/lib/phone";
+import { formatPhoneInput, toGhanaE164 } from "@/lib/phone";
+import { formatAsTyped } from "@/lib/format-as-typed";
 import { useBankProviders } from "@/hooks/use-payouts";
 import { cn } from "@/lib/utils";
+
+// Bank account numbers: digits only, 16 at most, in groups of four.
+function formatBankAccountInput(raw: string): string {
+  return (
+    raw
+      .replace(/\D/g, "")
+      .slice(0, 16)
+      .match(/.{1,4}/g)
+      ?.join(" ") ?? ""
+  );
+}
 
 const methodIcons: Record<PayoutMethod, Icon> = { MOMO: DeviceMobileIcon, BANK: BankIcon };
 
@@ -41,6 +53,7 @@ export default function DetailsStep({ initialValues, isChecking, errorMessage, o
 
   // variables
   const { errors } = form.formState;
+  const accountField = form.register("account_number");
   const banks = useBankProviders();
   const providers = providersFor(method, banks);
 
@@ -122,7 +135,11 @@ export default function DetailsStep({ initialValues, isChecking, errorMessage, o
           placeholder={method === "MOMO" ? "024 123 4567" : "1234567890123"}
           aria-invalid={Boolean(errors.account_number)}
           className="h-13 rounded-2xl bg-card px-5 text-base tabular-nums"
-          {...form.register("account_number")}
+          {...accountField}
+          onChange={(event) => {
+            formatAsTyped(event.target, method === "MOMO" ? formatPhoneInput : formatBankAccountInput, /\d/);
+            accountField.onChange(event);
+          }}
         />
         {errors.account_number ? (
           <FieldError errors={[errors.account_number]} />

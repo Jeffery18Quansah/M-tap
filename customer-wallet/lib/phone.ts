@@ -18,6 +18,29 @@ export function toGhanaE164(input: string): string | null {
   return null;
 }
 
+// Splits digits into groups of the given sizes, dropping any extra digits.
+function groupDigits(digits: string, sizes: number[]): string {
+  const parts: string[] = [];
+  let start = 0;
+  for (const size of sizes) {
+    if (start >= digits.length) break;
+    parts.push(digits.slice(start, start + size));
+    start += size;
+  }
+  return parts.join(" ");
+}
+
+// As typed: "024 123 4567", "+233 24 123 4567" or "24 123 4567", capped at a whole Ghana number.
+export function formatPhoneInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.startsWith("233")) {
+    const rest = groupDigits(digits.slice(3), [2, 3, 4]);
+    return `${raw.trimStart().startsWith("+") ? "+" : ""}233${rest ? ` ${rest}` : ""}`;
+  }
+  if (digits.startsWith("0")) return groupDigits(digits, [3, 3, 4]);
+  return groupDigits(digits, [2, 3, 4]);
+}
+
 // 233241234567 -> 024 123 4567
 export function formatLocalPhone(e164: string): string {
   const local = `0${e164.slice(3)}`;

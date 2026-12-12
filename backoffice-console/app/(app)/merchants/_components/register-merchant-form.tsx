@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api-error";
 import { Input } from "@/components/ui/input";
 import { useRegisterMerchant } from "@/hooks";
-import { toGhanaE164 } from "@/lib/phone";
+import { formatPhoneInput, toGhanaE164 } from "@/lib/phone";
+import { formatAsTyped } from "@/lib/format-as-typed";
 
 interface RegisterMerchantFormInterface {
   onDone: () => void;
@@ -50,6 +51,8 @@ export default function RegisterMerchantForm({ onDone }: RegisterMerchantFormInt
       },
     );
   };
+
+  const phoneField = form.register("settlement_msisdn");
 
   return (
     <form onSubmit={form.handleSubmit(handleSubmit)} className="flex flex-col gap-6" noValidate>
@@ -106,7 +109,11 @@ export default function RegisterMerchantForm({ onDone }: RegisterMerchantFormInt
             placeholder="024 123 4567"
             aria-invalid={Boolean(errors.settlement_msisdn)}
             className={inputClassName}
-            {...form.register("settlement_msisdn")}
+            {...phoneField}
+            onChange={(event) => {
+              formatAsTyped(event.target, formatPhoneInput, /\d/);
+              phoneField.onChange(event);
+            }}
           />
           {errors.settlement_msisdn ? (
             <FieldError errors={[errors.settlement_msisdn]} />

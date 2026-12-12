@@ -8,7 +8,8 @@ import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { normaliseUid } from "@/lib/token";
+import { formatUidInput, normaliseUid } from "@/lib/token";
+import { formatAsTyped } from "@/lib/format-as-typed";
 
 interface ManualStepInterface {
   onSubmit: (uid: string) => void;
@@ -23,6 +24,7 @@ export default function ManualStep({ onSubmit }: ManualStepInterface) {
 
   // variables
   const fieldError = form.formState.errors.uid;
+  const uidField = form.register("uid");
 
   return (
     <form
@@ -40,15 +42,20 @@ export default function ManualStep({ onSubmit }: ManualStepInterface) {
           autoComplete="off"
           autoCapitalize="characters"
           spellCheck={false}
-          placeholder="04A38CF2196880"
+          inputMode="text"
+          placeholder="04A3 8CF2 1968 80"
           aria-invalid={Boolean(fieldError)}
           className="h-13 rounded-2xl bg-card px-5 font-mono text-base tracking-widest uppercase"
-          {...form.register("uid")}
+          {...uidField}
+          onChange={(event) => {
+            formatAsTyped(event.target, formatUidInput, /[0-9a-f]/i);
+            uidField.onChange(event);
+          }}
         />
         {fieldError ? (
           <FieldError errors={[fieldError]} />
         ) : (
-          <FieldDescription>14 letters and numbers. Spaces and dashes are fine.</FieldDescription>
+          <FieldDescription>14 letters and numbers. We add the spaces for you.</FieldDescription>
         )}
       </Field>
 

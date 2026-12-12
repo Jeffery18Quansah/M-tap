@@ -29,6 +29,18 @@ export function connectionDisplay(lastHeartbeat: string | null, now: number): St
   return isTerminalOnline(lastHeartbeat, now) ? onlineDisplay : offlineDisplay;
 }
 
+export const PAIRING_CODE_MAX = 16;
+
+// As typed: letters and numbers only, 16 at most, in dashed groups of four ("PAIR-9021").
+export function formatPairingCodeInput(raw: string): string {
+  return (
+    normalisePairingCode(raw)
+      .slice(0, PAIRING_CODE_MAX)
+      .match(/.{1,4}/g)
+      ?.join("-") ?? ""
+  );
+}
+
 // People may type spaces, dashes or lowercase; the backend compares codes the same way.
 export function normalisePairingCode(raw: string): string {
   return raw.replace(/[^0-9a-z]/gi, "").toUpperCase();

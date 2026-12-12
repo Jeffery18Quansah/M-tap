@@ -8,7 +8,8 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import StepHeading from "@/components/step-heading";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toGhanaE164 } from "@/lib/phone";
+import { formatPhoneInput, toGhanaE164 } from "@/lib/phone";
+import { formatAsTyped } from "@/lib/format-as-typed";
 
 interface PhoneStepInterface {
   isSubmitting: boolean;
@@ -25,6 +26,8 @@ export default function PhoneStep({ isSubmitting, errorMessage, onSubmit }: Phon
 
   // variables
   const fieldError = form.formState.errors.phone;
+
+  const phoneField = form.register("phone");
 
   return (
     <form
@@ -48,7 +51,11 @@ export default function PhoneStep({ isSubmitting, errorMessage, onSubmit }: Phon
           autoFocus
           aria-invalid={Boolean(fieldError)}
           className="h-13 rounded-2xl bg-card px-5 text-base"
-          {...form.register("phone")}
+          {...phoneField}
+          onChange={(event) => {
+            formatAsTyped(event.target, formatPhoneInput, /\d/);
+            phoneField.onChange(event);
+          }}
         />
         <FieldError errors={[fieldError]} />
       </Field>

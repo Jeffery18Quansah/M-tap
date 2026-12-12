@@ -32,7 +32,8 @@ import FlowShell from "@/components/flow-shell";
 import { Button } from "@/components/ui/button";
 import { getErrorMessage } from "@/lib/api-error";
 import { Input } from "@/components/ui/input";
-import { maskPhone, toGhanaE164 } from "@/lib/phone";
+import { formatPhoneInput, maskPhone, toGhanaE164 } from "@/lib/phone";
+import { formatAsTyped } from "@/lib/format-as-typed";
 import { siteUrl } from "@/lib/site";
 import Logo from "@/components/logo";
 import { routes } from "@/routes";
@@ -109,6 +110,8 @@ export default function RegisterFlow() {
   if (isSessionPending || session) {
     return <FullScreenLoader />;
   }
+
+  const phoneField = form.register("phone");
 
   return (
     <FlowShell
@@ -275,7 +278,11 @@ export default function RegisterFlow() {
                     placeholder="024 123 4567"
                     aria-invalid={Boolean(errors.phone)}
                     className={inputClass}
-                    {...form.register("phone")}
+                    {...phoneField}
+                    onChange={(event) => {
+                      formatAsTyped(event.target, formatPhoneInput, /\d/);
+                      phoneField.onChange(event);
+                    }}
                   />
                   {errors.phone ? (
                     <FieldError errors={[errors.phone]} />

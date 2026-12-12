@@ -31,6 +31,18 @@ export function maskPhoneNumber(phone: string): string {
  * Formats a 7-byte / 14-char tag UID into readable groups
  * Example: 04A38CF2196880 -> 04A3 8CF2 1968 80
  */
+// As typed: 14 characters at most, in groups of four ("04A3 8CF2 1968 80").
+export function formatTagUidInput(raw: string): string {
+  return (
+    raw
+      .replace(/[^a-fA-F0-9]/g, "")
+      .toUpperCase()
+      .slice(0, 14)
+      .match(/.{1,4}/g)
+      ?.join(" ") ?? ""
+  );
+}
+
 export function formatTagUid(uid: string): string {
   if (!uid) return "";
   const cleaned = uid.replace(/[^a-fA-F0-9]/g, "").toUpperCase();
