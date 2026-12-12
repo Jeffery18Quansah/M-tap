@@ -5,11 +5,12 @@ import { ArrowRight } from "lucide-react";
 
 import { formatAsLocalGhana, normalizeGhanaPhone } from "@/lib/utils/phone";
 import { formatTagUid } from "@/lib/utils/mask-phone";
+import { formatAsTyped } from "@/lib/utils/format-as-typed";
 import type { MomoNetwork } from "@/models/linking";
-import { networkForPhone, networkMismatch } from "@/lib/networks";
+import { networkForPhone } from "@/lib/networks";
 
 import { primaryButton, textInput } from "./styles";
-import NetworkPicker from "./network-picker";
+import NetworkBadge from "./network-badge";
 import StepHeading from "./step-heading";
 
 export interface LinkDetails {
@@ -31,50 +32,33 @@ function toLocal(phone_number: string): string {
 export default function NumberStep({ uid, defaults, onContinue }: NumberStepInterface) {
   // state
   const [phone, setPhone] = useState(defaults ? toLocal(defaults.phone_number) : "");
-  const [network, setNetwork] = useState<MomoNetwork | null>(defaults?.network ?? null);
   const [phoneError, setPhoneError] = useState<string | null>(null);
-  const [networkError, setNetworkError] = useState<string | null>(null);
+
+  // variables
+  // The number's prefix decides the network; the backend refuses any other.
+  const network = phone.replace(/\D/g, "").length >= 3 ? networkForPhone(phone) : null;
 
   // functions
-  const handlePhoneChange = (value: string) => {
-    const formatted = formatAsLocalGhana(value);
-    setPhone(formatted);
+  const handlePhoneChange = (input: HTMLInputElement) => {
+    setPhone(formatAsTyped(input, formatAsLocalGhana, /\d/));
     setPhoneError(null);
-
-    // The number decides the network, so pick it as soon as the prefix is typed.
-    const detected = formatted.replace(/\D/g, "").length >= 3 ? networkForPhone(formatted) : null;
-    if (detected) {
-      setNetwork(detected);
-      setNetworkError(null);
-    } else {
-      // Keep only an error that still applies to the number as it now reads.
-      setNetworkError((current) => (current ? networkMismatch(formatted, network) : null));
-    }
-  };
-
-  const handleNetworkChange = (value: MomoNetwork) => {
-    setNetwork(value);
-    setNetworkError(networkMismatch(phone, value));
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const result = normalizeGhanaPhone(phone);
 
-    const knownNetwork = result.isValid && networkForPhone(result.normalized) !== null;
-    const mismatch = result.isValid ? networkMismatch(result.normalized, network) : null;
+    const detected = result.isValid ? networkForPhone(result.normalized) : null;
 
     setPhoneError(
       !result.isValid
         ? "Enter a valid Ghana mobile number, e.g. 024 123 4567."
-        : !knownNetwork
+        : !detected
           ? "That isn't an MTN, Telecel or AT number. Check the number."
           : null,
     );
-    setNetworkError(network ? mismatch : "Choose your mobile money network.");
-
-    if (result.isValid && knownNetwork && network && !mismatch) {
-      onContinue({ phone_number: result.normalized.replace("+", ""), network });
+    if (result.isValid && detected) {
+      onContinue({ phone_number: result.normalized.replace("+", ""), network: detected });
     }
   };
 
@@ -94,36 +78,29 @@ export default function NumberStep({ uid, defaults, onContinue }: NumberStepInte
         <label htmlFor="momo-number" className="mb-2 block text-sm font-semibold text-black">
           Mobile money number
         </label>
-        <input
-          id="momo-number"
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
-          placeholder="024 123 4567"
-          value={phone}
-          onChange={(event) => handlePhoneChange(event.target.value)}
-          aria-invalid={Boolean(phoneError)}
-          aria-describedby={phoneError ? "momo-number-error" : undefined}
-          className={textInput}
-        />
-        {phoneError && (
-          <p id="momo-number-error" role="alert" className="mt-2 text-sm text-state-danger">
+        <div className="relative">
+          <input
+            id="momo-number"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="024 123 4567"
+            value={phone}
+            onChange={(event) => handlePhoneChange(event.target)}
+            aria-invalid={Boolean(phoneError)}
+            aria-describedby="momo-number-help"
+            className={`${textInput} pr-36`}
+          />
+          <NetworkBadge network={network} className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2" />
+        </div>
+        {phoneError ? (
+          <p id="momo-number-help" role="alert" className="mt-2 text-sm text-state-danger">
             {phoneError}
           </p>
-        )}
-      </div>
-
-      <div>
-        <p id="network-label" className="mb-2 text-sm font-semibold text-black">
-          Network
-        </p>
-        <NetworkPicker value={network} isInvalid={Boolean(networkError)} onChange={handleNetworkChange} />
-        {networkError ? (
-          <p role="alert" className="mt-2 text-sm text-state-danger">
-            {networkError}
-          </p>
         ) : (
-          <p className="mt-2 text-sm text-neutral-500">We pick it from your number. It has to match the number&apos;s network.</p>
+          <p id="momo-number-help" className="mt-2 text-sm text-neutral-500">
+            We&apos;ll charge the network your number is on.
+          </p>
         )}
       </div>
 

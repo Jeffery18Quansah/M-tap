@@ -197,21 +197,21 @@ export function HeroScene() {
         {/* the tapping arm, holding the card: it dips to touch the pod */}
         <g transform={`translate(${SHOULDER.x} ${SHOULDER.y}) scale(${PERSON.scale})`}>
           <g ref={armRef}>
-            <Card x={134} y={-2} width={86} rotate={-8} tone="ink" />
+            <Card x={142} y={-2} width={60} rotate={-8} tone="ink" />
             {/* a faint light rim so the black card shows on a dark page */}
             <rect
-              x={-43}
-              y={-27.1}
-              width={86}
-              height={54.2}
-              rx={6.5}
-              transform="translate(134 -2) rotate(-8)"
+              x={-30}
+              y={-18.9}
+              width={60}
+              height={37.8}
+              rx={4.5}
+              transform="translate(142 -2) rotate(-8)"
               fill="none"
               stroke="#ffffff"
               strokeOpacity="0.18"
               strokeWidth="1.2"
             />
-            <Arm shoulder={[0, 0]} pose={{ elbow: [50, 30], hand: [104, 4] }} sleeve={palette.coral} skin={skins.deep} />
+            <Arm shoulder={[0, 0]} pose={{ elbow: [56, 30], hand: [116, 4] }} sleeve={palette.coral} skin={skins.deep} />
           </g>
         </g>
 
